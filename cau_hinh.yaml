@@ -1,0 +1,28 @@
+seed: 20262
+duong_dan:
+  raw_works: data/raw/openalex_works/
+  bang_quoc_gia: data/external/quoc_gia_nhom_thu_nhap.csv
+  processed: data/processed/cong_bo_theo_quoc_gia.csv
+
+nguon_api:
+  url_goc: https://api.openalex.org/works
+  bien_moi_truong_khoa: OPENALEX_API_KEY
+  so_ban_ghi_moi_trang: 100
+  bo_loc: "primary_topic.id:T11396|T10036|T10616|T10400|T10664|T10203|T10482,type:article,publication_year:2019-2024"
+  toi_da_trang: 800
+  nghi_giua_lan_goi_giay: 0.05
+
+cot_bat_buoc: [id, publication_year, publication_date, is_oa, country_code]
+nam_hop_le: [2019, 2024]
+chuan_hoa_oa:
+  gold: gold
+  green: green
+  hybrid: hybrid
+  bronze: bronze
+  diamond: diamond
+  closed: closed
+
+so_quoc_gia_top: 10
+cach_dem_quoc_gia: day_du
+bieu_do:
+  dpi: 150
