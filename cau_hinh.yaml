@@ -1,28 +1,53 @@
-seed: 20262
-duong_dan:
-  raw_works: data/raw/openalex_works/
-  bang_quoc_gia: data/external/quoc_gia_nhom_thu_nhap.csv
-  processed: data/processed/cong_bo_theo_quoc_gia.csv
+nhom: '08'
+lop : '24TTH'
+thanh_vien:
+ - '24110201 Trần Hùng Luyện'
+ - '24110198 Nguyễn Vương Hữu Lộc'
+ - '24110218 Cam Vĩ Phong'
 
-nguon_api:
-  url_goc: https://api.openalex.org/works
-  bien_moi_truong_khoa: OPENALEX_API_KEY
-  so_ban_ghi_moi_trang: 100
-  bo_loc: "primary_topic.id:T11396|T10036|T10616|T10400|T10664|T10203|T10482,type:article,publication_year:2019-2024"
-  toi_da_trang: 800
-  nghi_giua_lan_goi_giay: 0.05
+seed: 42
+nam: [2019, 2020, 2021, 2022, 2023]
+crossdef: 
+  endpoint:  https://api.crossref.org/works
+  query: machine learning
+  rows: 1000
+  tran_nam: 100000
+  timeout: 60 #thời gian phản hồi tối đa 60s
+  retry: 4    #lỗi thì thử lại tối đa 4 lần
+  mailto: 24110201@student.hcmus.edu.vn 
+  select: DOI,title,author,abstract,published-print,published-online,issued,container-title,ISSN,issn-type,publisher,subject,is-referenced-by-count,references-count,type,license,relation
+    tu_khoa: ['machine learning', 'deep learning', 'neural network', 'random forest', 'support vector machine', 'supervised learning', 'unsupervised learning', 'reinforcement learning', 'semi-supervised learning', 'self-supervised learning', 'representation learning', 'transfer learning', 'federated learning', 'contrastive learning', 'active learning', 'ensemble learning', 'gradient boosting', 'decision tree', 'convolutional neural', 'transformer model', 'xgboost', 'machine-learning', 'deep-learning', 'neural-network', 'support-vector', 'dictionary learning', 'metric learning', 'multi-task learning', 'multitask learning', 'few-shot learning', 'zero-shot learning', 'graph representation learning', 'generative adversarial', 'bayesian optimization', 'gaussian process', 'clustering algorithm', 'natural language processing']
+  tu_khoa_bosung_tu_mau:
+    - 'DR-GAN'
+    - 'deep convolutional networks'
+    - 'federated-edge-learning'
+    - 'adversarial learning'
+    - 'feature learning'
+    - 'multiview clustering'
+    - 'Q-Learning'
+    - 'contrastive predictive coding'
+    - 'dual learning'
+    - 'representations learning'
+    - 'extreme learning machine'
+    - 'sparse representation'
 
-cot_bat_buoc: [id, publication_year, publication_date, is_oa, country_code]
-nam_hop_le: [2019, 2024]
-chuan_hoa_oa:
-  gold: gold
-  green: green
-  hybrid: hybrid
-  bronze: bronze
-  diamond: diamond
-  closed: closed
+phan_tich_nhay_cam: #Các ngưỡng kiểm định độ vững chắc của kết quả
+  min_bai_tap_chi_moi_nam: 30
+  min_ty_le_affiliation: 0.8  #tạp chỉ phải có ít nhất 80% bài báo ghi rõ thông tin cơ quan công tác của tác giả
+  nam_panel_co_dinh: [2022, 2023, 2024] #giai đoạn dữ liệu cân bằng để đối chứng
 
-so_quoc_gia_top: 10
-cach_dem_quoc_gia: day_du
-bieu_do:
-  dpi: 150
+doaj: 
+  url: https://doaj.org/csv
+
+
+retraction_title_pattern: '^\s*(?:retracted(?: article)?\s*[:–-]|\[retracted\]|retraction notice|notice of retraction)'
+
+min_country: 5
+model: 
+  train_years: [2019, 2020, 2021, 2022]
+  test_years: [2023, 2024]
+  random_forest_trees: 150
+  top_quantitile: 0.8 #top 20% bài báo được trích dẫn nhiều nhất sẽ được gán nhãn có tầm ảnh hưởng cao
+
+plot: 
+  dpi: 80
