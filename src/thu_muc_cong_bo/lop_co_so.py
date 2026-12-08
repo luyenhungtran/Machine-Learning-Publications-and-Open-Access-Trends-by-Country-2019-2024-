@@ -1,43 +1,32 @@
-from __future__ import annotations
-
-from abc import ABC, abstractmethod
+"""Giao diện nguồn, bước làm sạch và ngoại lệ dự án"""
 import pandas as pd
-
+from abc import ABC, abstractmethod
 
 class LoiDuAn(Exception):
-    """Ngoại lệ gốc cho toàn bộ lỗi nghiệp vụ và dữ liệu của đồ án."""
-
+    """Lỗi có thể thông báo cho user"""
 
 class ThieuCotError(LoiDuAn):
-    """Báo lỗi khi bảng dữ liệu thiếu cột bắt buộc."""
-
-
-class DuLieuRongError(LoiDuAn):
-    """Báo lỗi khi nguồn dữ liệu rỗng hoặc không có bản ghi hợp lệ."""
-
+    """Lỗi thiếu cột bắt buộc"""
 
 class LoiApiError(LoiDuAn):
-    """Báo lỗi khi gọi API thất bại, thiếu khóa hoặc vượt hạn mức."""
+    """Lỗi Api, không thể tải hoặc kiểm tra nguồn"""
 
+class DuLieuRongError(LoiDuAn):
+    """Data rỗng """
 
 class NguonDuLieu(ABC):
-    """Lớp trừu tượng quy định giao diện đọc dữ liệu thành DataFrame."""
-
+    """Nguồn dữ liệu dọc thành dataframe"""
     @abstractmethod
     def doc(self) -> pd.DataFrame:
-        """Đọc nguồn dữ liệu và trả về DataFrame chuẩn hóa cột cơ bản."""
-
+        """Đọc nguồn"""
+        raise NotImplementedError
 
 class BuocLamSach(ABC):
-    """Lớp trừu tượng cho từng bước tiền xử lý dữ liệu."""
-
-    def __init__(self) -> None:
-        self._da_xu_ly: int = 0
-
-    @property
-    def da_xu_ly(self) -> int:
-        return self._da_xu_ly
-
+    """Xử lý data"""
     @abstractmethod
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Áp dụng quy tắc làm sạch lên bản sao DataFrame và cập nhật bộ đếm."""
+        """Trả về dữ liệu đã biến đổi"""
+        raise NotImplementedError   
+
+
+
