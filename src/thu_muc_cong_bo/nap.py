@@ -1,212 +1,241 @@
-from __future__ import annotations
-
+"""Tải nguồn và đọc cache gốc"""
+from pathlib import Path
+import csv
+import hashlib
 import json
 import logging
 import os
-from pathlib import Path
-import time
-from typing import Any
-
+from datetime import datetime, timezone
 import pandas as pd
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+from .lop_co_so import NguonDuLieu, LoiApiError, DuLieuRongError
 
-from thu_muc_cong_bo.cau_hinh import CauHinh
-from thu_muc_cong_bo.lop_co_so import (
-    DuLieuRongError,
-    LoiApiError,
-    NguonDuLieu,
-    ThieuCotError,
-)
+def now():
+    return datetime.now(timezone.utc).isoformat()
 
-logger = logging.getLogger(__name__)
+def ghi_json(path, data):
+    """ghi file tạm thời rồi đổi tên, tránh file hỏng giữa chừng"""
+    tmp = path.with_suffix('.tmp')                                     # Chuyển đuôi file qua .tmp
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent = 2))   # Ghi các data đã được dumps sang json
+    tmp.replace(path)
 
-TRUONG_CAN_LAY = "id,publication_year,publication_date,open_access,authorships"
+class NguonCrossrefJson(NguonDuLieu):
+    """Đọc các trang JSON Crossref đã lưu."""
+    def __init__(self, path):
+        self.path = Path(path)
+
+    def doc(self):
+        paths = sorted(self.path.glob('*.json')) if self.path.is_dir() else [self.path]
+        rows = []
+        for path in paths:
+            with path.open(encoding='utf-8') as f:
+                rows.extend(json.load(f)['message']['items'])
+        if not rows:
+            raise DuLieuRongError(f'Không có trang Crossref: {self.path}')
+        return pd.DataFrame(rows)
 
 
-class KhachApiOpenAlex:
-    """Gọi OpenAlex theo cursor và lưu mỗi trang thành một tệp JSON bất biến."""
+class NguonDoajCsv(NguonDuLieu):
+    """Đọc CSV DOAJ theo tên cột."""
+    def __init__(self, path):
+        self.path = Path(path)
 
-    def __init__(self, cau_hinh: CauHinh, thu_muc_dem: Path | None = None) -> None:
-        self._ch = cau_hinh
-        self._dem = thu_muc_dem or cau_hinh.raw_works
+    def doc(self):
+        return pd.read_csv(self.path, dtype=str, keep_default_na=False)
 
-    def _lay_headers(self) -> dict[str, str]:
-        ten_bien = self._ch.bien_moi_truong_khoa
-        khoa = os.environ.get(ten_bien)
-        if not khoa:
-            raise LoiApiError(
-                f"Chưa thiết lập biến môi trường '{ten_bien}' chứa API key OpenAlex."
-            )
-        return {"Authorization": f"Bearer {khoa}"}
+class KhachApiCrossref:
+    """Tải crossref theo cursor (mỗi trang lưu một file), cùng ROR và DOAJ"""
+    def __init__(self, config):
+        self.config = config
+        self.session = requests.Session()
+        retry = Retry(
+            total=config.values['crossref']['retry'],
+            backoff_factor=2, #Thời gian chờ giữa mỗi làn Retry để tránh spam
+            status_forcelist=[429, 500, 502, 503, 504],
+            # 429: Too many requests
+            # 500: Lỗi sever
+            # 502: Phản hồi không hợp lệ
+            # 503: Server không phục vụ được
+            # 504: Gateway đợi quá lâu
+            respect_retry_after_header= True # Làm theo lời server
+        )
 
-    def _goi_co_thu_lai(
-        self, params: dict[str, Any], headers: dict[str, str], so_lan_thu: int = 5
-    ) -> dict[str, Any]:
-        for lan in range(1, so_lan_thu + 1):
-            try:
-                resp = requests.get(
-                    self._ch.url_goc,
-                    headers=headers,
-                    params=params,
-                    timeout=30,
-                )
-            except requests.RequestException as exc:
-                if lan == so_lan_thu:
-                    raise LoiApiError(f"Lỗi kết nối mạng tới OpenAlex: {exc}") from exc
-                time.sleep(2**lan)
-                continue
+        self.session.mount('https://', HTTPAdapter(max_retries=retry)) # Gan81 một HTTPAdapter vào các request HTTPS của session để sử dụng retry đã được định nghĩa
+        self.session.headers['User-Agent'] = 'Tran Hung Luyen' # Gửi thông tin người tải tới server
+        self.errors = []
 
-            if resp.status_code == 200:
-                return resp.json()
+    def get(self, url, **kwargs):
+        """Get có timeout, mọi lỗi mạng đều quy thành LoiApiError"""
+        try:
+            r = self.session.get(url, timeout = self.config.values['crossref']['timeout'], **kwargs)
+            r.raise_for_status() # Tự động ném Exception nếu request lỗi
+            return r
+        except requests.RequestException as exc:
+            self.errors.append(str(exc))
+            raise LoiApiError(f'Không tải được {url}: {exc}') from exc
+        
+    def _luu_file(self, url, path, *hash_names):
+        """Tải file lớn theo từng khối, trả về dict các mã băm đã tính."""
+        hashes = {name: hashlib.new(name) for name in hash_names}
+        tmp = path.with_suffix('.tmp')
+        with tmp.open('wb') as f:
+            for chunk in self.get(url, stream=True).iter_content(1024 * 1024): #đọc dữ liệu theo chunk thay vì tải toàn bộ vào ram
+                f.write(chunk)
+                for h in hashes.values():
+                    h.update(chunk)
+        return tmp, {name: h.hexdigest() for name, h in hashes.items()}
 
-            if resp.status_code in (401, 403):
-                raise LoiApiError(
-                    f"Lỗi xác thực HTTP {resp.status_code} tại {self._ch.url_goc}: {resp.text}"
-                )
+    def tai(self, *, toan_bo=False):
+        """Tải từng năm. Năm nào đã xong (ghi trong metadata) thì bỏ qua."""
+        c = self.config.values['crossref']
+        root = self.config.root / 'data/toan_bo_crossref' if toan_bo else self.config.root
+        raw = root / 'data/raw/crossref_works'
+        meta_path = root / 'data/external/crossref_metadata.json'
+        raw.mkdir(parents=True, exist_ok=True)
+        meta_path.parent.mkdir(parents=True, exist_ok=True)
 
-            if resp.status_code == 429 or resp.status_code >= 500:
-                if lan == so_lan_thu:
-                    raise LoiApiError(
-                        f"Hết {so_lan_thu} lần thử lại (HTTP {resp.status_code}): {resp.text}"
-                    )
-                cho = 2**lan
-                logger.warning(
-                    "Gặp HTTP %s, chờ %ss trước khi thử lại (lần %d/%d)...",
-                    resp.status_code,
-                    cho,
-                    lan,
-                    so_lan_thu,
-                )
-                time.sleep(cho)
-                continue
+        mailto = os.getenv('CROSSREF_MAILTO') or c.get('mailto') #tìm mail trong biến môi trường, nếu không có tìm trong config
+        if not mailto:
+            logging.warning('Không có mailto: dùng public pool, không phải polite pool.')
+            #Không dùng raise vì nếu không có mailto thì vẫn chạy được, chỉ giảm chất lượng dịch vụ
+            #Còn dùng raise thì dừng hẳn luôn
 
-            raise LoiApiError(
-                f"Lỗi API không mong đợi HTTP {resp.status_code}: {resp.text}"
-            )
+        cap = None if toan_bo else c['tran_nam']  # trần số bản ghi mỗi năm
+        meta = {'endpoint': c['endpoint'], 'query': c['query'], 'utc': now(),
+                'tran_nam': cap, 'rows': c['rows'], 'years': {}, 'errors': self.errors}
 
-        raise LoiApiError("Không thể nhận phản hồi hợp lệ từ OpenAlex.")
+        # Đổi cấu hình giữa hai lần chạy sẽ trộn dữ liệu khác nhau -> dừng.
+        if meta_path.exists():
+            old = json.loads(meta_path.read_text(encoding='utf-8'))
+            if any(old[k] != meta[k] for k in ('endpoint', 'query', 'rows', 'tran_nam')):
+                raise LoiApiError('Cấu hình tải đã thay đổi. Hãy dùng thư mục tải mới.')
+            meta['years'] = old['years']
 
-    def tai_ve(self) -> int:
-        """Tải các trang chưa có trong bộ đệm. Trả về số trang mới tải."""
-        self._dem.mkdir(parents=True, exist_ok=True)
-        headers: dict[str, str] | None = None
-        con_tro: str | None = "*"
-        so_trang_moi = 0
+        for year in self.config.values['nam']:
+            if str(year) in meta['years']:
+                continue  # năm này đã tải xong
+            meta['years'][str(year)] = self._tai_nam(year, cap, raw, mailto)
+            ghi_json(meta_path, meta)  # lưu sau mỗi năm để chạy lại được
+        return meta
 
-        for stt in range(1, self._ch.toi_da_trang + 1):
-            tep = self._dem / f"trang_{stt:05d}.json"
-            if tep.exists():
-                noi_dung = json.loads(tep.read_text(encoding="utf-8"))
-                con_tro = noi_dung.get("meta", {}).get("next_cursor")
-                if con_tro is None:
-                    break
-                continue
+    def _tai_nam(self, year, cap, raw, mailto):
+        """Tải một năm. Cursor Crossref hết hạn nhanh nên không nối tiếp giữa chừng:
+        nếu năm này còn trang dở từ lần trước, xóa đi và tải lại cả năm."""
+        c = self.config.values['crossref']
+        for old in raw.glob(f'{year}_*.json'):
+            old.unlink()
 
-            if headers is None:
-                headers = self._lay_headers()
+        params = {'query': c['query'],
+                  'filter': f'from-pub-date:{year}-01-01,until-pub-date:{year}-12-31,'
+                            'type:journal-article'}
+        if mailto:
+            params['mailto'] = mailto
+        total = self.get(c['endpoint'], params={**params, 'rows': 0}).json()['message']['total-results']
 
-            params = {
-                "filter": self._ch.bo_loc,
-                "select": TRUONG_CAN_LAY,
-                "per-page": self._ch.so_ban_ghi_moi_trang,
-                "cursor": con_tro,
-            }
-            du_lieu = self._goi_co_thu_lai(params=params, headers=headers)
-            tep.write_text(
-                json.dumps(du_lieu, ensure_ascii=False), encoding="utf-8"
-            )
-            so_trang_moi += 1
-
-            meta = du_lieu.get("meta", {})
-            con_tro = meta.get("next_cursor")
-            if so_trang_moi % 10 == 0 or con_tro is None:
-                logger.info(
-                    "Đã tải trang %d (mới: %d trang, tổng meta.count=%s)",
-                    stt,
-                    so_trang_moi,
-                    meta.get("count"),
-                )
-
-            if con_tro is None:
+        cursor, count, page, dois = '*', 0, 0, set()
+        while cap is None or count < cap:
+            rows = c['rows'] if cap is None else min(c['rows'], cap - count)
+            payload = self.get(c['endpoint'], params={
+                **params, 'rows': rows, 'cursor': cursor, 'select': c['select']}).json()
+            message = payload['message']
+            items = message.get('items', [])
+            if not items:
                 break
-            time.sleep(self._ch.nghi_giua_lan_goi_giay)
 
-        return so_trang_moi
+            ghi_json(raw / f'{year}_{page:04}.json', payload)  # lưu nguyên trạng
+            page += 1
+            count += len(items)
+            dois.update(str(i['DOI']).lower() for i in items if i.get('DOI'))
+            logging.info('Crossref năm %s trang %s: %s', year, page, count)
 
+            if len(items) < rows:  # trang cuối
+                break
+            cursor = message.get('next-cursor')
+            if not cursor and (cap is None or count < cap):
+                raise LoiApiError(f'Crossref thiếu cursor năm {year}, trang {page}.')
 
-class NguonOpenAlexJson(NguonDuLieu):
-    """Đọc bộ đệm JSON OpenAlex từ đĩa và làm phẳng theo cặp (công trình x quốc gia)."""
+        return {'total_results': total, 'downloaded': count, 'unique_doi': len(dois),
+                'pages': page, 'not_downloaded': max(total - count, 0)}
 
-    def __init__(self, thu_muc_raw: Path) -> None:
-        self._thu_muc = thu_muc_raw
+    # ---- ROR
+    def _tai_nam(self, year, cap, raw, mailto):
+        """Tải một năm. Cursor Crossref hết hạn nhanh nên không nối tiếp giữa chừng:
+        nếu năm này còn trang dở từ lần trước, xóa đi và tải lại cả năm."""
+        c = self.config.values['crossref']
+        for old in raw.glob(f'{year}_*.json'):
+            old.unlink()
 
-    @staticmethod
-    def _lam_phang(cong_trinh: dict[str, Any]) -> list[dict[str, Any]]:
-        authorships = cong_trinh.get("authorships") or []
-        quoc_gia = {
-            ma
-            for tg in authorships
-            if isinstance(tg, dict)
-            for ma in (tg.get("countries") or [])
-            if ma
-        }
-        oa = cong_trinh.get("open_access") or {}
-        goc = {
-            "id": cong_trinh.get("id"),
-            "publication_year": cong_trinh.get("publication_year"),
-            "publication_date": cong_trinh.get("publication_date"),
-            "is_oa": oa.get("is_oa"),
-            "oa_status": oa.get("oa_status"),
-            "n_quoc_gia": len(quoc_gia),
-        }
-        if quoc_gia:
-            return [{**goc, "country_code": ma} for ma in sorted(quoc_gia)]
-        return [{**goc, "country_code": None}]
+        params = {'query': c['query'],
+                  'filter': f'from-pub-date:{year}-01-01,until-pub-date:{year}-12-31,'
+                            'type:journal-article'}
+        if mailto:
+            params['mailto'] = mailto
+        total = self.get(c['endpoint'], params={**params, 'rows': 0}).json()['message']['total-results']
 
-    def doc(self) -> pd.DataFrame:
-        if not self._thu_muc.exists():
-            raise DuLieuRongError(f"Thư mục dữ liệu thô không tồn tại: {self._thu_muc}")
+        cursor, count, page, dois = '*', 0, 0, set()
+        while cap is None or count < cap:
+            rows = c['rows'] if cap is None else min(c['rows'], cap - count)
+            payload = self.get(c['endpoint'], params={
+                **params, 'rows': rows, 'cursor': cursor, 'select': c['select']}).json()
+            message = payload['message']
+            items = message.get('items', [])
+            if not items:
+                break
 
-        danh_sach_tep = sorted(self._thu_muc.glob("trang_*.json"))
-        if not danh_sach_tep:
-            raise DuLieuRongError(f"Không có tệp trang_*.json nào trong {self._thu_muc}")
+            ghi_json(raw / f'{year}_{page:04}.json', payload)  # lưu nguyên trạng
+            page += 1
+            count += len(items)
+            dois.update(str(i['DOI']).lower() for i in items if i.get('DOI'))
+            logging.info('Crossref năm %s trang %s: %s', year, page, count)
 
-        cac_dong: list[dict[str, Any]] = []
-        for tep in danh_sach_tep:
-            noi_dung = json.loads(tep.read_text(encoding="utf-8"))
-            for cong_trinh in noi_dung.get("results", []):
-                cac_dong.extend(self._lam_phang(cong_trinh))
+            if len(items) < rows:  # trang cuối
+                break
+            cursor = message.get('next-cursor')
+            if not cursor and (cap is None or count < cap):
+                raise LoiApiError(f'Crossref thiếu cursor năm {year}, trang {page}.')
 
-        if not cac_dong:
-            raise DuLieuRongError(f"Các tệp JSON trong {self._thu_muc} không có bản ghi nào.")
+        return {'total_results': total, 'downloaded': count, 'unique_doi': len(dois),
+                'pages': page, 'not_downloaded': max(total - count, 0)}
 
-        return pd.DataFrame(cac_dong)
+    # ---- ROR
+    def tai_ror(self):
+        """Tải snapshot ROR từ Zenodo nếu chưa có cache; kiểm tra checksum MD5."""
+        path = self.config.root / 'data/external/ror-v2.16.zip'
+        meta_path = self.config.root / 'data/external/ror_metadata.json'
+        if path.exists() and meta_path.exists():
+            return json.loads(meta_path.read_text(encoding='utf-8'))
 
+        record = self.get('https://zenodo.org/api/records/24378467').json()
+        source = next(f for f in record['files'] if f['key'] == 'v2.16-2026-11-19-ror-data.zip')
+        tmp, hashes = self._luu_file(source['links']['self'], path, 'md5', 'sha256')
 
-class NguonBangTraCsv(NguonDuLieu):
-    """Đọc bảng tra quốc gia (mã ISO-2, vùng, nhóm thu nhập) từ CSV."""
+        if 'md5:' + hashes['md5'] != source['checksum']:
+            tmp.unlink(missing_ok=True)
+            raise LoiApiError('Checksum ROR không khớp metadata Zenodo')
+        tmp.replace(path)
 
-    def __init__(self, duong_dan_csv: Path, cot_khoa: str = "iso2") -> None:
-        self._tep = duong_dan_csv
-        self._cot_khoa = cot_khoa
+        meta = {'url': source['links']['self'], 'doi': record['doi'],
+                'version': 'v2.16-2026-11-19', 'utc': now(),
+                'size': path.stat().st_size, **hashes}
+        ghi_json(meta_path, meta)
+        return meta
 
-    def doc(self) -> pd.DataFrame:
-        if not self._tep.exists():
-            raise DuLieuRongError(f"Không tìm thấy bảng tra quốc gia: {self._tep}")
+    # ---- DOAJ
+    def tai_doaj(self):
+        """Tải CSV DOAJ và ghi metadata (băm, số dòng, tiêu đề cột)."""
+        url = self.config.values['doaj']['url']
+        path = self.config.root / 'data/external/doaj_journals.csv'
+        tmp, hashes = self._luu_file(url, path, 'sha256')
+        tmp.replace(path)
 
-        df = pd.read_csv(self._tep, encoding="utf-8", keep_default_na=False)
-        if df.empty:
-            raise DuLieuRongError(f"Bảng tra quốc gia rỗng: {self._tep}")
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            reader = csv.reader(f)
+            header = next(reader)
+            n_rows = sum(1 for _ in reader)
 
-        if self._cot_khoa not in df.columns:
-            raise ThieuCotError(
-                f"Tệp {self._tep} thiếu cột khóa '{self._cot_khoa}'."
-            )
-        return df
-
-
-def nap_du_lieu(cau_hinh: CauHinh) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Hàm công khai chỉ đọc dữ liệu từ bộ đệm JSON và CSV ngoại vi."""
-    df_works = NguonOpenAlexJson(cau_hinh.raw_works).doc()
-    df_quoc_gia = NguonBangTraCsv(cau_hinh.bang_quoc_gia).doc()
-    return df_works, df_quoc_gia
+        meta = {'url': url, 'utc': now(), **hashes,
+                'bytes': path.stat().st_size, 'rows': n_rows, 'header': header}
+        ghi_json(path.parent / 'doaj_metadata.json', meta)
+        return meta  
