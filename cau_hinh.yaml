@@ -7,7 +7,7 @@ thanh_vien:
 
 seed: 42
 nam: [2019, 2020, 2021, 2022, 2023]
-crossdef: 
+crossref: 
   endpoint:  https://api.crossref.org/works
   query: machine learning
   rows: 1000
@@ -16,7 +16,7 @@ crossdef:
   retry: 4    #lỗi thì thử lại tối đa 4 lần
   mailto: 24110201@student.hcmus.edu.vn 
   select: DOI,title,author,abstract,published-print,published-online,issued,container-title,ISSN,issn-type,publisher,subject,is-referenced-by-count,references-count,type,license,relation
-    tu_khoa: ['machine learning', 'deep learning', 'neural network', 'random forest', 'support vector machine', 'supervised learning', 'unsupervised learning', 'reinforcement learning', 'semi-supervised learning', 'self-supervised learning', 'representation learning', 'transfer learning', 'federated learning', 'contrastive learning', 'active learning', 'ensemble learning', 'gradient boosting', 'decision tree', 'convolutional neural', 'transformer model', 'xgboost', 'machine-learning', 'deep-learning', 'neural-network', 'support-vector', 'dictionary learning', 'metric learning', 'multi-task learning', 'multitask learning', 'few-shot learning', 'zero-shot learning', 'graph representation learning', 'generative adversarial', 'bayesian optimization', 'gaussian process', 'clustering algorithm', 'natural language processing']
+  tu_khoa: ['machine learning', 'deep learning', 'neural network', 'random forest', 'support vector machine', 'supervised learning', 'unsupervised learning', 'reinforcement learning', 'semi-supervised learning', 'self-supervised learning', 'representation learning', 'transfer learning', 'federated learning', 'contrastive learning', 'active learning', 'ensemble learning', 'gradient boosting', 'decision tree', 'convolutional neural', 'transformer model', 'xgboost', 'machine-learning', 'deep-learning', 'neural-network', 'support-vector', 'dictionary learning', 'metric learning', 'multi-task learning', 'multitask learning', 'few-shot learning', 'zero-shot learning', 'graph representation learning', 'generative adversarial', 'bayesian optimization', 'gaussian process', 'clustering algorithm', 'natural language processing']
   tu_khoa_bosung_tu_mau:
     - 'DR-GAN'
     - 'deep convolutional networks'

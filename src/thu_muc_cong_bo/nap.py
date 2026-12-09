@@ -18,7 +18,7 @@ def now():
 def ghi_json(path, data):
     """ghi file tạm thời rồi đổi tên, tránh file hỏng giữa chừng"""
     tmp = path.with_suffix('.tmp')                                     # Chuyển đuôi file qua .tmp
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent = 2))   # Ghi các data đã được dumps sang json
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent = 2), encoding = 'utf-8')   # Ghi các data đã được dumps sang json
     tmp.replace(path)
 
 class NguonCrossrefJson(NguonDuLieu):
@@ -78,6 +78,7 @@ class KhachApiCrossref:
         
     def _luu_file(self, url, path, *hash_names):
         """Tải file lớn theo từng khối, trả về dict các mã băm đã tính."""
+        path.parent.mkdir(parents=True, exist_ok=True)
         hashes = {name: hashlib.new(name) for name in hash_names}
         tmp = path.with_suffix('.tmp')
         with tmp.open('wb') as f:
