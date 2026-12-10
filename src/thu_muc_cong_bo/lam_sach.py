@@ -31,11 +31,7 @@ KHUON_DOI = re.compile(r"^10\.\d{4,9}/\S+$")
 KHUON_ISSN = re.compile(r"^\d{4}-\d{3}[\dX]$")
 NGAN = "|"  # ký tự nối nhiều giá trị trong một ô, ví dụ "1234-5678|8765-4321"
 
-
-# ---------------------------------------------------------------------------
 # Hàm phụ dùng chung
-# ---------------------------------------------------------------------------
-
 def _la_thieu(x: Any) -> bool:
     """Giá trị được coi là thiếu: None, NaN, NA, NaT hoặc chuỗi rỗng."""
     if x is None or x is pd.NA or x is pd.NaT:
