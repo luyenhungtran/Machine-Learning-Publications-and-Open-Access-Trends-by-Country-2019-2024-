@@ -1,0 +1,6494 @@
+[
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2003,
+  "external_ids": [
+   {
+    "all": [
+     "grid.464092.d"
+    ],
+    "preferred": "grid.464092.d",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0383 0608"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q30262448"
+    ],
+    "preferred": "Q30262448",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000063q30",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://tima.univ-grenoble-alpes.fr"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "FR",
+     "country_name": "France",
+     "country_subdivision_code": "ARA",
+     "country_subdivision_name": "Rhône-Alpes",
+     "lat": 45.17869,
+     "lng": 5.71479,
+     "name": "Grenoble"
+    },
+    "geonames_id": 3014728
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "TIMA"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "TIMA Laboratory"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "label"
+    ],
+    "value": "Techniques de l'Informatique et de la Microélectronique pour l'Architecture des Systèmes Intégrés"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Techniques of Informatics and Microelectronics for Integrated Systems Architecture"
+   },
+   {
+    "lang": null,
+    "types": [
+     "alias"
+    ],
+    "value": "UMR 5159"
+   },
+   {
+    "lang": null,
+    "types": [
+     "alias"
+    ],
+    "value": "UMR5159"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Institut polytechnique de Grenoble",
+    "type": "parent",
+    "id": "https://ror.org/05sbt2524"
+   },
+   {
+    "label": "Institut des Sciences de l'Information et de leurs Interactions",
+    "type": "parent",
+    "id": "https://ror.org/04z22qz54"
+   },
+   {
+    "label": "Université Grenoble Alpes",
+    "type": "parent",
+    "id": "https://ror.org/02rx3b187"
+   },
+   {
+    "label": "Centre National de la Recherche Scientifique",
+    "type": "parent",
+    "id": "https://ror.org/02feahw73"
+   },
+   {
+    "label": "MADMAX: Moore, Amdahl, Dennard à leur Maximum",
+    "type": "child",
+    "id": "https://ror.org/03tr7mg73"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-10",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "dnoti.de"
+  ],
+  "established": 1993,
+  "external_ids": [
+   {
+    "all": [
+     "Q1205871"
+    ],
+    "preferred": "Q1205871",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/0000y5c57",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.dnoti.de"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://de.wikipedia.org/wiki/Deutsches_Notarinstitut"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "BY",
+     "country_subdivision_name": "Bavaria",
+     "lat": 49.79391,
+     "lng": 9.95121,
+     "name": "Würzburg"
+    },
+    "geonames_id": 2805615
+   }
+  ],
+  "names": [
+   {
+    "lang": "de",
+    "types": [
+     "acronym"
+    ],
+    "value": "DNotI"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Deutsches Notarinstitut"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "German Notarial Institute"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2025-12-15",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "bef.nancy.hub.inrae.fr"
+  ],
+  "established": 2001,
+  "external_ids": [
+   {
+    "all": [
+     "Q51781437"
+    ],
+    "preferred": "Q51781437",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/0001j6c19",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://bef.nancy.hub.inrae.fr"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "FR",
+     "country_name": "France",
+     "country_subdivision_code": "GES",
+     "country_subdivision_name": "Grand Est",
+     "lat": 48.74257,
+     "lng": 6.3483,
+     "name": "Champenoux"
+    },
+    "geonames_id": 3027162
+   }
+  ],
+  "names": [
+   {
+    "lang": "fr",
+    "types": [
+     "acronym"
+    ],
+    "value": "BEF"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Biogéochimie des écosystèmes forestiers"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Institut National de Recherche pour l'Agriculture, l'Alimentation et l'Environnement",
+    "type": "parent",
+    "id": "https://ror.org/003vg9w96"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1986,
+  "external_ids": [
+   {
+    "all": [
+     "grid.436393.8"
+    ],
+    "preferred": "grid.436393.8",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0001 0215 0481"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q1988661"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/0001zgs18",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.umwelt.niedersachsen.de"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "NI",
+     "country_subdivision_name": "Lower Saxony",
+     "lat": 52.37052,
+     "lng": 9.73322,
+     "name": "Hanover"
+    },
+    "geonames_id": 2910831
+   }
+  ],
+  "names": [
+   {
+    "lang": "de",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Niedersächsisches Ministerium für Umwelt, Energie und Klimaschutz"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "alias"
+    ],
+    "value": "Niedersächsisches Ministerium für Umwelt, Energie, Bauen und Klimaschutz"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Alfred Toepfer Akademie für Naturschutz",
+    "type": "child",
+    "id": "https://ror.org/05hq95m36"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "ensait.fr"
+  ],
+  "established": 1889,
+  "external_ids": [
+   {
+    "all": [
+     "grid.434225.6"
+    ],
+    "preferred": "grid.434225.6",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0000 8780 8352"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q273582"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/0002cnv45",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.ensait.fr"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/ENSAIT"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "FR",
+     "country_name": "France",
+     "country_subdivision_code": "HDF",
+     "country_subdivision_name": "Hauts-de-France",
+     "lat": 50.69421,
+     "lng": 3.17456,
+     "name": "Roubaix"
+    },
+    "geonames_id": 2982681
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "ENSAIT"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "École Nationale Supérieure des Arts et Industries Textiles"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "GEnie des Matériaux TEXtiles",
+    "type": "child",
+    "id": "https://ror.org/038sy2k93"
+   },
+   {
+    "label": "Université de Lille",
+    "type": "parent",
+    "id": "https://ror.org/02kzqn938"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "advancell.com.au"
+  ],
+  "established": 2019,
+  "external_ids": [],
+  "id": "https://ror.org/0002gkt77",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.advancell.com.au"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "NSW",
+     "country_subdivision_name": "New South Wales",
+     "lat": -33.86785,
+     "lng": 151.20732,
+     "name": "Sydney"
+    },
+    "geonames_id": 2147714
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label"
+    ],
+    "value": "AdvanCell"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "AdvanCell (Australia)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-10",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "ibugi.de"
+  ],
+  "established": 2018,
+  "external_ids": [],
+  "id": "https://ror.org/0002hcx93",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://ibugi.de"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "NW",
+     "country_subdivision_name": "North Rhine-Westphalia",
+     "lat": 50.73438,
+     "lng": 7.09549,
+     "name": "Bonn"
+    },
+    "geonames_id": 2946447
+   }
+  ],
+  "names": [
+   {
+    "lang": "de",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Institut für Bildung und gesellschaftliche Innovation"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Institute of Conscious Education and Social Transformation"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "acronym"
+    ],
+    "value": "ibugi"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Alanus University of Arts and Social Sciences",
+    "type": "parent",
+    "id": "https://ror.org/01w0fb867"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "sensorica.co"
+  ],
+  "established": 2011,
+  "external_ids": [
+   {
+    "all": [
+     "Q22908637"
+    ],
+    "preferred": "Q22908637",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/0002k9f02",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.sensorica.co"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "QC",
+     "country_subdivision_name": "Quebec",
+     "lat": 45.50884,
+     "lng": -73.58781,
+     "name": "Montreal"
+    },
+    "geonames_id": 6077243
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Sensorica"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "other"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "compassne.ca"
+  ],
+  "established": null,
+  "external_ids": [
+   {
+    "all": [
+     "Q137366174"
+    ],
+    "preferred": "Q137366174",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/0003e0a96",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.compassne.ca/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "ON",
+     "country_subdivision_name": "Ontario",
+     "lat": 46.49,
+     "lng": -80.99001,
+     "name": "Sudbury"
+    },
+    "geonames_id": 5964700
+   }
+  ],
+  "names": [
+   {
+    "lang": "oj",
+    "types": [
+     "label"
+    ],
+    "value": "Akii-Izhinoogan"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "label"
+    ],
+    "value": "Boussole"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "alias"
+    ],
+    "value": "Centre de l’enfant et de la famille"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Child and Family Centre"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Compass"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-10-06",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1994,
+  "external_ids": [],
+  "id": "https://ror.org/0003kr407",
+  "links": [
+   {
+    "type": "wikipedia",
+    "value": "https://nl.wikipedia.org/wiki/Katholieke_Hogeschool_Limburg"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "BE",
+     "country_name": "Belgium",
+     "country_subdivision_code": "VLG",
+     "country_subdivision_name": "Flanders",
+     "lat": 50.90769,
+     "lng": 5.41875,
+     "name": "Diepenbeek"
+    },
+    "geonames_id": 2799412
+   }
+  ],
+  "names": [
+   {
+    "lang": "nl",
+    "types": [
+     "acronym"
+    ],
+    "value": "KHLim"
+   },
+   {
+    "lang": "nl",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Katholieke Hogeschool Limburg"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "UC Limburg"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "University Colleges Leuven-Limburg",
+    "type": "successor",
+    "id": "https://ror.org/03zq0dg86"
+   }
+  ],
+  "status": "inactive",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "lbt.lviv.ua"
+  ],
+  "established": 1940,
+  "external_ids": [],
+  "id": "https://ror.org/0003pvq49",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://lbt.lviv.ua"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "46",
+     "country_subdivision_name": "Lviv",
+     "lat": 49.83826,
+     "lng": 24.02324,
+     "name": "Lviv"
+    },
+    "geonames_id": 702550
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Lviv Applied College of Construction, Architecture and Design"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "Львівський фаховий коледж будівництва, архітектури та дизайну"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2009,
+  "external_ids": [],
+  "id": "https://ror.org/00040pn79",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.griffith.edu.au/science-aviation/queensland-micro-nanotechnology-centre"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "QLD",
+     "country_subdivision_name": "Queensland",
+     "lat": -27.55888,
+     "lng": 153.0623,
+     "name": "Nathan"
+    },
+    "geonames_id": 9885830
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "QMNC"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Queensland Micro- and Nanotechnology Centre"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Griffith University",
+    "type": "parent",
+    "id": "https://ror.org/02sc3r913"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2011,
+  "external_ids": [],
+  "id": "https://ror.org/00046xj93",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.nsw.gov.au/health/nbmlhd"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "NSW",
+     "country_subdivision_name": "New South Wales",
+     "lat": -33.75614,
+     "lng": 150.72346,
+     "name": "Kingswood"
+    },
+    "geonames_id": 2161303
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "NBMLHD"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Nepean Blue Mountains Local Health District"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Nepean Hospital",
+    "type": "child",
+    "id": "https://ror.org/03vb6df93"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "mercer.com"
+  ],
+  "established": 1945,
+  "external_ids": [
+   {
+    "all": [
+     "0000 0004 1248 0224"
+    ],
+    "preferred": "0000 0004 1248 0224",
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q1391599"
+    ],
+    "preferred": "Q1391599",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/0004na317",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.mercer.com"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Mercer_%28consulting_firm%29"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "US",
+     "country_name": "United States",
+     "country_subdivision_code": "NY",
+     "country_subdivision_name": "New York",
+     "lat": 40.71427,
+     "lng": -74.00597,
+     "name": "New York"
+    },
+    "geonames_id": 5128581
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Mercer"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Mercer (US) LLC"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Mercer (United States)"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Mercer, LLC"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "William M. Mercer, Inc."
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "sableislandinstitute.org"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/0004yab87",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://sableislandinstitute.org"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "NS",
+     "country_subdivision_name": "Nova Scotia",
+     "lat": 44.64269,
+     "lng": -63.57688,
+     "name": "Halifax"
+    },
+    "geonames_id": 6324729
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Sable Island Institute"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2025-07-15",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1969,
+  "external_ids": [],
+  "id": "https://ror.org/0005vby86",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://yuhs.severance.healthcare/cancer/index.do"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "AS",
+     "continent_name": "Asia",
+     "country_code": "KR",
+     "country_name": "South Korea",
+     "country_subdivision_code": "11",
+     "country_subdivision_name": "Seoul",
+     "lat": 37.566,
+     "lng": 126.9784,
+     "name": "Seoul"
+    },
+    "geonames_id": 1835848
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Yonsei Cancer Center"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Yonsei Cancer Hospital"
+   },
+   {
+    "lang": "ko",
+    "types": [
+     "alias"
+    ],
+    "value": "연세대학교 암병원"
+   },
+   {
+    "lang": "ko",
+    "types": [
+     "alias"
+    ],
+    "value": "연세대학교 암센터"
+   },
+   {
+    "lang": "ko",
+    "types": [
+     "label"
+    ],
+    "value": "연세암병원"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Severance Hospital",
+    "type": "parent",
+    "id": "https://ror.org/044kjp413"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "pedcollege.kolomyya.org"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/0006aq862",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://pedcollege.kolomyya.org"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "26",
+     "country_subdivision_name": "Ivano-Frankivsk",
+     "lat": 48.52496,
+     "lng": 25.03712,
+     "name": "Kolomyia"
+    },
+    "geonames_id": 705392
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Kolomyia Pedagogical Professional College of the Ivano-Frankivsk Regional Council"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "Коломийський педагогічний фаховий коледж Івано-Франківської обласної ради"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "sunriseem.com"
+  ],
+  "established": 2007,
+  "external_ids": [],
+  "id": "https://ror.org/00082na03",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://sunriseem.com"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "VIC",
+     "country_subdivision_name": "Victoria",
+     "lat": -37.814,
+     "lng": 144.96332,
+     "name": "Melbourne"
+    },
+    "geonames_id": 2158177
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label"
+    ],
+    "value": "Sunrise Energy Metals"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Sunrise Energy Metals (Australia)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "infensabioscience.com"
+  ],
+  "established": 2021,
+  "external_ids": [],
+  "id": "https://ror.org/0008q0005",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.infensabioscience.com"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "QLD",
+     "country_subdivision_name": "Queensland",
+     "lat": -27.46794,
+     "lng": 153.02809,
+     "name": "Brisbane"
+    },
+    "geonames_id": 2174003
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label"
+    ],
+    "value": "Infensa Bioscience"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Infensa Bioscience (Australia)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/000a0ps03",
+  "links": [],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "BC",
+     "country_subdivision_name": "British Columbia",
+     "lat": 49.24966,
+     "lng": -123.11934,
+     "name": "Vancouver"
+    },
+    "geonames_id": 6173331
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Rio Tinto Exploration Canada (Canada)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "nu.edu.ph"
+  ],
+  "established": 1900,
+  "external_ids": [
+   {
+    "all": [
+     "grid.443176.3"
+    ],
+    "preferred": "grid.443176.3",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0513 354X"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q3547601"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000a8qk84",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.nu.edu.ph/"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/National_University_(Philippines)"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "AS",
+     "continent_name": "Asia",
+     "country_code": "PH",
+     "country_name": "Philippines",
+     "country_subdivision_code": "00",
+     "country_subdivision_name": "National Capital Region",
+     "lat": 14.6042,
+     "lng": 120.9822,
+     "name": "Manila"
+    },
+    "geonames_id": 1701668
+   }
+  ],
+  "names": [
+   {
+    "lang": "tl",
+    "types": [
+     "alias"
+    ],
+    "value": "Colegio Filipino"
+   },
+   {
+    "lang": "es",
+    "types": [
+     "alias"
+    ],
+    "value": "Colegio Mercantil"
+   },
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "NU"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "National Academy"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "National University"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "National University Philippines"
+   },
+   {
+    "lang": "tl",
+    "types": [
+     "label"
+    ],
+    "value": "Pamantasang Pambansa"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "NU Clark",
+    "type": "child",
+    "id": "https://ror.org/04eezbc41"
+   },
+   {
+    "label": "NU Dasmariñas",
+    "type": "child",
+    "id": "https://ror.org/02h73yh63"
+   },
+   {
+    "label": "NU Lipa",
+    "type": "child",
+    "id": "https://ror.org/02q2c5775"
+   },
+   {
+    "label": "NU Fairview",
+    "type": "child",
+    "id": "https://ror.org/03jsc8w92"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/000asae48",
+  "links": [],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "QLD",
+     "country_subdivision_name": "Queensland",
+     "lat": -19.26639,
+     "lng": 146.80569,
+     "name": "Townsville"
+    },
+    "geonames_id": 2146142
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Centre for Macroalgal Resources and Biotechnology"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "MACRO"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "James Cook University",
+    "type": "parent",
+    "id": "https://ror.org/04gsp2c11"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "szpitalwolomin.pl"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/000b0g902",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.szpitalwolomin.pl"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "PL",
+     "country_name": "Poland",
+     "country_subdivision_code": "14",
+     "country_subdivision_name": "Mazovia",
+     "lat": 52.34006,
+     "lng": 21.24207,
+     "name": "Wołomin"
+    },
+    "geonames_id": 754800
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Our Lady of Perpetual Help Hospital in Wołomin"
+   },
+   {
+    "lang": "pl",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Szpital Matki Bożej Nieustającej Pomocy w Wołominie"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-09-20",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1974,
+  "external_ids": [
+   {
+    "all": [
+     "501100009079"
+    ],
+    "preferred": "501100009079",
+    "type": "fundref"
+   }
+  ],
+  "id": "https://ror.org/000bjcm56",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://mbf.li/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "LI",
+     "country_name": "Liechtenstein",
+     "country_subdivision_code": "09",
+     "country_subdivision_name": "Triesen",
+     "lat": 47.10752,
+     "lng": 9.52815,
+     "name": "Triesen"
+    },
+    "geonames_id": 3042035
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "MBF Foundation"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Medicor Foundation",
+    "type": "successor",
+    "id": "https://ror.org/0469pxf24"
+   }
+  ],
+  "status": "inactive",
+  "types": [
+   "funder"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1915,
+  "external_ids": [],
+  "id": "https://ror.org/000eabe76",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.mater.org.au/hospitals/mater-private-hospital-rockhampton"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "QLD",
+     "country_subdivision_name": "Queensland",
+     "lat": -23.38032,
+     "lng": 150.50595,
+     "name": "Rockhampton"
+    },
+    "geonames_id": 2151437
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Mater Private Hospital Rockhampton"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Mater Health Services",
+    "type": "parent",
+    "id": "https://ror.org/03mjtdk61"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1918,
+  "external_ids": [
+   {
+    "all": [
+     "grid.426318.a"
+    ],
+    "preferred": "grid.426318.a",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "Q30285435"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000en4h24",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.panasonic.com/de/"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Panasonic"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "HH",
+     "country_subdivision_name": "Hamburg",
+     "lat": 53.55073,
+     "lng": 9.99302,
+     "name": "Hamburg"
+    },
+    "geonames_id": 2911298
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "alias"
+    ],
+    "value": "Matsushita Electric Industrial"
+   },
+   {
+    "lang": null,
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Panasonic (Germany)"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Panasonic Holdings Corporation (Japan)",
+    "type": "parent",
+    "id": "https://ror.org/011tm7n37"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [
+   {
+    "all": [
+     "grid.419126.9"
+    ],
+    "preferred": "grid.419126.9",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0375 9231"
+    ],
+    "preferred": null,
+    "type": "isni"
+   }
+  ],
+  "id": "https://ror.org/000ep5m48",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://portalsalud.navarra.es/es/el-instituto"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "ES",
+     "country_name": "Spain",
+     "country_subdivision_code": "NC",
+     "country_subdivision_name": "Navarre",
+     "lat": 42.81687,
+     "lng": -1.64323,
+     "name": "Pamplona"
+    },
+    "geonames_id": 3114472
+   }
+  ],
+  "names": [
+   {
+    "lang": "es",
+    "types": [
+     "acronym"
+    ],
+    "value": "ISPLN"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Institute of Public and Occupational Health of Navarre"
+   },
+   {
+    "lang": "es",
+    "types": [
+     "alias"
+    ],
+    "value": "Instituto de Salud Pública de Navarra"
+   },
+   {
+    "lang": "es",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Instituto de Salud Pública y Laboral de Navarra"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Servicio Navarro de Salud",
+    "type": "parent",
+    "id": "https://ror.org/005dknr06"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1872,
+  "external_ids": [
+   {
+    "all": [
+     "grid.461658.8"
+    ],
+    "preferred": "grid.461658.8",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0001 0940 4907"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q536163"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000evwg49",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.hfm-weimar.de/de/start.html"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Hochschule_f%C3%BCr_Musik_Franz_Liszt,_Weimar"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "TH",
+     "country_subdivision_name": "Thuringia",
+     "lat": 50.9803,
+     "lng": 11.32903,
+     "name": "Weimar"
+    },
+    "geonames_id": 2812482
+   }
+  ],
+  "names": [
+   {
+    "lang": "de",
+    "types": [
+     "label"
+    ],
+    "value": "Hochschule für Musik Franz Liszt Weimar"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "University of Music FRANZ LISZT Weimar"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Selma Stern Zentrum für Jüdische Studien Berlin-Brandenburg",
+    "type": "child",
+    "id": "https://ror.org/03h9r5002"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "merinoandco.com.au"
+  ],
+  "established": 2013,
+  "external_ids": [],
+  "id": "https://ror.org/000ff4r59",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://merinoandco.com.au"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "WA",
+     "country_subdivision_name": "Western Australia",
+     "lat": -31.79143,
+     "lng": 115.82027,
+     "name": "Wangara"
+    },
+    "geonames_id": 8581509
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Merino & Co"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Merino & Co (Australia)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "cybersecurecatalyst.ca"
+  ],
+  "established": 2018,
+  "external_ids": [],
+  "id": "https://ror.org/000fwyd49",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://cybersecurecatalyst.ca/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "ON",
+     "country_subdivision_name": "Ontario",
+     "lat": 43.68341,
+     "lng": -79.76633,
+     "name": "Brampton"
+    },
+    "geonames_id": 5907364
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Rogers Cybersecure Catalyst"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Toronto Metropolitan University",
+    "type": "parent",
+    "id": "https://ror.org/05g13zd79"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "stlnau.in.ua"
+  ],
+  "established": 1929,
+  "external_ids": [],
+  "id": "https://ror.org/000hgqk39",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://stlnau.in.ua"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "14",
+     "country_subdivision_name": "Donetsk",
+     "lat": 48.84974,
+     "lng": 37.59739,
+     "name": "Slovyansk"
+    },
+    "geonames_id": 693468
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Donbas Agrarian Professional College of Volodymyr Dahl East Ukrainian National University"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Sloviansk College of Luhansk National Agrarian University"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "alias"
+    ],
+    "value": "Донбаський аграрний фаховий коледж Луганського національного аграрного університету"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "Донбаський аграрний фаховий коледж Східноукраїнського національного університету імені Володимира Даля"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "alias"
+    ],
+    "value": "Слов'янський коледж Луганського національного аграрного університету"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Volodymyr Dahl East Ukrainian National University",
+    "type": "parent",
+    "id": "https://ror.org/03arvq761"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-05-04",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1853,
+  "external_ids": [
+   {
+    "all": [
+     "0000 0001 2369 8147"
+    ],
+    "preferred": "0000 0001 2369 8147",
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q819425"
+    ],
+    "preferred": "Q819425",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000hr8046",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.indianrailways.gov.in"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Indian_Railways"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "AS",
+     "continent_name": "Asia",
+     "country_code": "IN",
+     "country_name": "India",
+     "country_subdivision_code": "DL",
+     "country_subdivision_name": "Delhi",
+     "lat": 28.62137,
+     "lng": 77.2148,
+     "name": "New Delhi"
+    },
+    "geonames_id": 1261481
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "IR"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Indian Railways"
+   },
+   {
+    "lang": "hi",
+    "types": [
+     "label"
+    ],
+    "value": "भारतीय रेल"
+   },
+   {
+    "lang": "bn",
+    "types": [
+     "label"
+    ],
+    "value": "ভারতীয় রেল"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Government of India",
+    "type": "parent",
+    "id": "https://ror.org/036h6g940"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "greenlightinnovation.com"
+  ],
+  "established": 1992,
+  "external_ids": [],
+  "id": "https://ror.org/000jhde33",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.greenlightinnovation.com"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "BC",
+     "country_subdivision_name": "British Columbia",
+     "lat": 49.26636,
+     "lng": -122.95263,
+     "name": "Burnaby"
+    },
+    "geonames_id": 5911606
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Greenlight Innovation (Canada)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/000n64458",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/services/hospitals/regional+hospitals+and+health+services/ynlhn+hospitals+and+health+services/port+pirie+regional+health+service/port+pirie+regional+health+service"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "SA",
+     "country_subdivision_name": "South Australia",
+     "lat": -33.19176,
+     "lng": 138.01746,
+     "name": "Port Pirie"
+    },
+    "geonames_id": 2063030
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Port Pirie Regional Health Service"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/000p2vw32",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://ovputtp.odessaedu.net/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "51",
+     "country_subdivision_name": "Odesa",
+     "lat": 46.48572,
+     "lng": 30.74383,
+     "name": "Odesa"
+    },
+    "geonames_id": 698740
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Odesa Higher Vocational School of Trade and Food Technology"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "Одеське вище професійне училище торгівлі та технологій харчування"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "uii.ac.id"
+  ],
+  "established": 1945,
+  "external_ids": [
+   {
+    "all": [
+     "501100019587"
+    ],
+    "preferred": "501100019587",
+    "type": "fundref"
+   },
+   {
+    "all": [
+     "grid.444633.2"
+    ],
+    "preferred": "grid.444633.2",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0000 9879 6211"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q350752"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000pmrk50",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.uii.ac.id"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Islamic_University_of_Indonesia"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "AS",
+     "continent_name": "Asia",
+     "country_code": "ID",
+     "country_name": "Indonesia",
+     "country_subdivision_code": "YO",
+     "country_subdivision_name": "Yogyakarta",
+     "lat": -7.80139,
+     "lng": 110.36472,
+     "name": "Yogyakarta"
+    },
+    "geonames_id": 1621177
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Islamic University of Indonesia"
+   },
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "UII"
+   },
+   {
+    "lang": "id",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Universitas Islam Indonesia"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "education",
+   "funder"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "naati.com.au"
+  ],
+  "established": 1977,
+  "external_ids": [],
+  "id": "https://ror.org/000qdab84",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.naati.com.au/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "ACT",
+     "country_subdivision_name": "Australian Capital Territory",
+     "lat": -35.31927,
+     "lng": 149.10308,
+     "name": "Deakin"
+    },
+    "geonames_id": 8349172
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "NAATI"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "National Accreditation Authority for Translators and Interpreters"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2024-10-29",
+    "schema_version": "2.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2000,
+  "external_ids": [],
+  "id": "https://ror.org/000qg0t28",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.comtesfht.cz"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "CZ",
+     "country_name": "Czechia",
+     "country_subdivision_code": "32",
+     "country_subdivision_name": "Plzeň Region",
+     "lat": 49.65482,
+     "lng": 13.29307,
+     "name": "Dobřany"
+    },
+    "geonames_id": 3077073
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "COMTES FHT"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "COMTES FHT a.s."
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Complete Technological Service - Forming Heat Treatment"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Comtes Fht (Czechia)",
+    "type": "successor",
+    "id": "https://ror.org/00hzjtg80"
+   }
+  ],
+  "status": "withdrawn",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "bccf.com"
+  ],
+  "established": 1969,
+  "external_ids": [],
+  "id": "https://ror.org/000qz2s28",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.bccf.com"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "BC",
+     "country_subdivision_name": "British Columbia",
+     "lat": 49.10635,
+     "lng": -122.82509,
+     "name": "Surrey"
+    },
+    "geonames_id": 6159905
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "BCCF"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "British Columbia Conservation Foundation"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1987,
+  "external_ids": [],
+  "id": "https://ror.org/000w23y35",
+  "links": [],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "GB",
+     "country_name": "United Kingdom",
+     "country_subdivision_code": "ENG",
+     "country_subdivision_name": "England",
+     "lat": 51.50853,
+     "lng": -0.12574,
+     "name": "London"
+    },
+    "geonames_id": 2643743
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "HEA"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Health Education Authority"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "National Institute for Health and Care Excellence",
+    "type": "successor",
+    "id": "https://ror.org/015ah0c92"
+   }
+  ],
+  "status": "inactive",
+  "types": [
+   "funder",
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-10",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "ikpe-erfurt.de"
+  ],
+  "established": 2014,
+  "external_ids": [],
+  "id": "https://ror.org/000wca549",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.ikpe-erfurt.de"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "TH",
+     "country_subdivision_name": "Thuringia",
+     "lat": 50.97734,
+     "lng": 11.03536,
+     "name": "Erfurt"
+    },
+    "geonames_id": 2929670
+   }
+  ],
+  "names": [
+   {
+    "lang": "de",
+    "types": [
+     "acronym"
+    ],
+    "value": "IKPE"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Institut für kommunale Planung und Entwicklung e.V."
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Institute of Local Planning and Development"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "University of Applied Sciences Erfurt",
+    "type": "related",
+    "id": "https://ror.org/01hkc4630"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "ehu.eus"
+  ],
+  "established": 1980,
+  "external_ids": [
+   {
+    "all": [
+     "501100003451"
+    ],
+    "preferred": null,
+    "type": "fundref"
+   },
+   {
+    "all": [
+     "grid.11480.3c"
+    ],
+    "preferred": "grid.11480.3c",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0001 2167 1098"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q1232428",
+     "Q54818537"
+    ],
+    "preferred": "Q1232428",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000xsnr85",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.ehu.eus"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/University_of_the_Basque_Country"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "ES",
+     "country_name": "Spain",
+     "country_subdivision_code": "PV",
+     "country_subdivision_name": "Basque Country",
+     "lat": 43.32686,
+     "lng": -2.98884,
+     "name": "Leioa"
+    },
+    "geonames_id": 3118554
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "EHU"
+   },
+   {
+    "lang": "eu",
+    "types": [
+     "label"
+    ],
+    "value": "Euskal Herriko Unibertsitatea"
+   },
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "UPV"
+   },
+   {
+    "lang": "es",
+    "types": [
+     "label"
+    ],
+    "value": "Universidad del País Vasco"
+   },
+   {
+    "lang": "ca",
+    "types": [
+     "label"
+    ],
+    "value": "Universitat del País Basc"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "University of the Basque Country"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Instituto Biofisika",
+    "type": "child",
+    "id": "https://ror.org/01pf2cj55"
+   },
+   {
+    "label": "Material Physics Center",
+    "type": "child",
+    "id": "https://ror.org/02hpa6m94"
+   },
+   {
+    "label": "ORFEO-CINQA Research Network",
+    "type": "child",
+    "id": "https://ror.org/03xw5ev35"
+   },
+   {
+    "label": "Oñati International Institute for the Sociology of Law Foundation",
+    "type": "child",
+    "id": "https://ror.org/05fe3qr79"
+   },
+   {
+    "label": "Donostiako Unibertsitate Ospitalea",
+    "type": "child",
+    "id": "https://ror.org/04fkwzm96"
+   },
+   {
+    "label": "Donostia International Physics Center",
+    "type": "related",
+    "id": "https://ror.org/02e24yw40"
+   },
+   {
+    "label": "Hospital Txagorritxu",
+    "type": "related",
+    "id": "https://ror.org/01pzjt917"
+   },
+   {
+    "label": "Hospital Universitario Araba",
+    "type": "related",
+    "id": "https://ror.org/01zc1f144"
+   },
+   {
+    "label": "Polymat",
+    "type": "related",
+    "id": "https://ror.org/00yz2sm97"
+   },
+   {
+    "label": "European Marine Biological Resource Centre",
+    "type": "related",
+    "id": "https://ror.org/0038zss60"
+   },
+   {
+    "label": "Basque Center for Integrative Environmental and Human Health",
+    "type": "child",
+    "id": "https://ror.org/054phpp95"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education",
+   "funder"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [
+   {
+    "all": [
+     "Q115017493"
+    ],
+    "preferred": "Q115017493",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/000xx7v93",
+  "links": [],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "QC",
+     "country_subdivision_name": "Quebec",
+     "lat": 46.81228,
+     "lng": -71.21454,
+     "name": "Québec"
+    },
+    "geonames_id": 6325494
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "CIRSA"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Centre interuniversitaire de recherche sur le saumon atlantique"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "tamaraprivate.com.au"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/000yw6389",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.tamaraprivate.com.au/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "NSW",
+     "country_subdivision_name": "New South Wales",
+     "lat": -31.09048,
+     "lng": 150.92905,
+     "name": "Tamworth"
+    },
+    "geonames_id": 2147497
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Tamara Private Hospital"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Ramsay Health Care (Australia)",
+    "type": "parent",
+    "id": "https://ror.org/01b05bn14"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2021-09-23",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "naas.gov.ua"
+  ],
+  "established": 1931,
+  "external_ids": [
+   {
+    "all": [
+     "grid.512254.5"
+    ],
+    "preferred": "grid.512254.5",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "Q74555710"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001040111",
+  "links": [
+   {
+    "type": "website",
+    "value": "http://naas.gov.ua"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "30",
+     "country_subdivision_name": "Kyiv City",
+     "lat": 50.45466,
+     "lng": 30.5238,
+     "name": "Kyiv"
+    },
+    "geonames_id": 703448
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "NAAS"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "National Academy of Agrarian Sciences of Ukraine"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "НАЦІОНАЛЬНА АКАДЕМІЯ АГРАРНИХ НАУК УКРАЇНИ"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "V.Ye. Tairov Institute of Viticulture and Winemaking",
+    "type": "child",
+    "id": "https://ror.org/00x5cwj10"
+   },
+   {
+    "label": "Institute of Bioenergy Crops and Sugar Beet",
+    "type": "child",
+    "id": "https://ror.org/020s2ee41"
+   },
+   {
+    "label": "Polissya Institute of Agriculture of National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/00w3jeh04"
+   },
+   {
+    "label": "Institute of Pig Breeding and Agroindustrial Production of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/00r693281"
+   },
+   {
+    "label": "Institute of Oilseed Crops of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/05tm1p212"
+   },
+   {
+    "label": "Institute of Vegetable and Melon Growing NAAS",
+    "type": "child",
+    "id": "https://ror.org/02gvm1k21"
+   },
+   {
+    "label": "Institute of Agrarian Resources and Regional Development NAASU",
+    "type": "child",
+    "id": "https://ror.org/049va0671"
+   },
+   {
+    "label": "National Scientific Center \"Institute of Experimental and Clinical Veterinary Medicine\"",
+    "type": "child",
+    "id": "https://ror.org/04prq1595"
+   },
+   {
+    "label": "Institute of Accounting and Finance",
+    "type": "child",
+    "id": "https://ror.org/03wvvht30"
+   },
+   {
+    "label": "Institute of Agroecology and Environmental Management of the National Academy of Agrarian Sciences of Ukraine (NAAS)",
+    "type": "child",
+    "id": "https://ror.org/05a81sk89"
+   },
+   {
+    "label": "Institute of Fisheries of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/04jrf5w40"
+   },
+   {
+    "label": "The V. M. Remeslo Myronivka Institute of Wheat",
+    "type": "child",
+    "id": "https://ror.org/02agdqs91"
+   },
+   {
+    "label": "Institute of Horticulture",
+    "type": "child",
+    "id": "https://ror.org/02n5m2450"
+   },
+   {
+    "label": "Institute of Animal Breeding and Genetics named after M. V. Zubets, National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/02k6dnd05"
+   },
+   {
+    "label": "Falz-Fein Biosphere Reserve \"Askania Nova\"",
+    "type": "child",
+    "id": "https://ror.org/00r4bgx66"
+   },
+   {
+    "label": "Ukrainian Research Institute of Oils and Fats of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/0109mtm32"
+   },
+   {
+    "label": "Livestock Farming Institute of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/01cb32d56"
+   },
+   {
+    "label": "Agrarian Science State Publishing House of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/01c9tsg19"
+   },
+   {
+    "label": "National Scientific Center Institute of Agriculture of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/03g25yq57"
+   },
+   {
+    "label": "State Enterprise Institute of Grain Crops of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/04pn85248"
+   },
+   {
+    "label": "Institute of Bioresources of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/034813220"
+   },
+   {
+    "label": "Institute of Agricultural Microbiology and Agro-industrial Manufacture of National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/03m511156"
+   },
+   {
+    "label": "Institute of Food Resources of National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/00ccqnx36"
+   },
+   {
+    "label": "Institute of Agriculture of Carpathian Region of National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/0062xp078"
+   },
+   {
+    "label": "Institute of Animal Biology NAAS",
+    "type": "child",
+    "id": "https://ror.org/028ap6052"
+   },
+   {
+    "label": "Institute of Climate-Smart Agriculture of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/03a5bvk43"
+   },
+   {
+    "label": "Institute of Mechanics and Automatics of Agroindustrial Production of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/04r5nzd42"
+   },
+   {
+    "label": "Plant Breeding and Genetics Institute - National Center of Seed and Cultivar Investigation",
+    "type": "child",
+    "id": "https://ror.org/0584sxt78"
+   },
+   {
+    "label": "Institute of Potato Growing of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/040mfsw71"
+   },
+   {
+    "label": "M.F. Ivanov Institute of Animal Husbandry of the Steppe Regions Askania-Nova",
+    "type": "child",
+    "id": "https://ror.org/03awq9j05"
+   },
+   {
+    "label": "Kyiv Agrarian University of the National Academy of Agrarian Sciences of Ukraine",
+    "type": "child",
+    "id": "https://ror.org/04bd6vb36"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "ghyc.org.au"
+  ],
+  "established": 2020,
+  "external_ids": [],
+  "id": "https://ror.org/0010rz103",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.ghyc.org.au/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "VIC",
+     "country_subdivision_name": "Victoria",
+     "lat": -37.8,
+     "lng": 144.96667,
+     "name": "Carlton"
+    },
+    "geonames_id": 2172293
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "GHYC"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Global Health Youth Connect"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/00126kt30",
+  "links": [],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "US",
+     "country_name": "United States",
+     "country_subdivision_code": "MD",
+     "country_subdivision_name": "Maryland",
+     "lat": 39.084,
+     "lng": -77.15276,
+     "name": "Rockville"
+    },
+    "geonames_id": 4367175
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "OAS"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Office of Applied Studies"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Substance Abuse and Mental Health Services Administration",
+    "type": "parent",
+    "id": "https://ror.org/03t3qg659"
+   }
+  ],
+  "status": "inactive",
+  "types": [
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "allegro.energy"
+  ],
+  "established": 2021,
+  "external_ids": [],
+  "id": "https://ror.org/00133np02",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.allegro.energy"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "NSW",
+     "country_subdivision_name": "New South Wales",
+     "lat": -32.78333,
+     "lng": 151.63333,
+     "name": "Thornton"
+    },
+    "geonames_id": 2146777
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label"
+    ],
+    "value": "Allegro Energy"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Allegro Energy (Australia)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1668,
+  "external_ids": [
+   {
+    "all": [
+     "grid.473108.9"
+    ],
+    "preferred": "grid.473108.9",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0440 0730"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q28971002"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/00148fb49",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.merckgroup.com"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Merck_Group"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "GB",
+     "country_name": "United Kingdom",
+     "country_subdivision_code": "ENG",
+     "country_subdivision_name": "England",
+     "lat": 51.4462,
+     "lng": -0.41388,
+     "name": "Feltham"
+    },
+    "geonames_id": 2649571
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Merck (United Kingdom)"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Merck Serono Ltd. (United Kingdom)"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Merck KGaA, Darmstadt (Germany)",
+    "type": "parent",
+    "id": "https://ror.org/04b2dty93"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-02-24",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "casgem.gov.tr"
+  ],
+  "established": 1955,
+  "external_ids": [],
+  "id": "https://ror.org/0014d7y47",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://casgem.gov.tr"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "AS",
+     "continent_name": "Asia",
+     "country_code": "TR",
+     "country_name": "Türkiye",
+     "country_subdivision_code": "06",
+     "country_subdivision_name": "Ankara",
+     "lat": 39.91987,
+     "lng": 32.85427,
+     "name": "Ankara"
+    },
+    "geonames_id": 323786
+   }
+  ],
+  "names": [
+   {
+    "lang": "tr",
+    "types": [
+     "acronym"
+    ],
+    "value": "ÇASGEM"
+   },
+   {
+    "lang": "tr",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Çalışma ve Sosyal Güvenlik Eğitim ve Araştırma Merkezi"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "vgpk.edu.ua"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/00156da40",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://vgpk.edu.ua/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "05",
+     "country_subdivision_name": "Vinnytsia",
+     "lat": 49.2322,
+     "lng": 28.46871,
+     "name": "Vinnytsia"
+    },
+    "geonames_id": 689558
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Vinnytsia Humanities Pedagogical College"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "Вінницький гуманітарно-педагогічний коледж"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "alias"
+    ],
+    "value": "Комунальний заклад вищої освіти \"Вінницький гуманітарно-педагогічний коледж\""
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "hsrlce.utoronto.ca"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/00158s243",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://hsrlce.utoronto.ca"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "ON",
+     "country_subdivision_name": "Ontario",
+     "lat": 43.70643,
+     "lng": -79.39864,
+     "name": "Toronto"
+    },
+    "geonames_id": 6167865
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "HSRLCE"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Heart & Stroke / Richard Lewar Centre of Excellence in Cardiovascular Research"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Heart and Stroke/Richard Lewar Centres of Excellence in Cardiovascular Research"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Richard Lewar Centres of Excellence in Cardiovascular Research"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "University of Toronto",
+    "type": "parent",
+    "id": "https://ror.org/03dbr7087"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "chic.cv.ua"
+  ],
+  "established": 1940,
+  "external_ids": [],
+  "id": "https://ror.org/0016jr034",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://chic.cv.ua"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "77",
+     "country_subdivision_name": "Chernivtsi",
+     "lat": 48.29045,
+     "lng": 25.93241,
+     "name": "Chernivtsi"
+    },
+    "geonames_id": 710719
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Chernivtsi Industrial Professional College"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "Чернівецький індустріальний фаховий коледж"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "portmacquarieprivate.com.au"
+  ],
+  "established": 1979,
+  "external_ids": [],
+  "id": "https://ror.org/0018p2151",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.portmacquarieprivate.com.au"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "NSW",
+     "country_subdivision_name": "New South Wales",
+     "lat": -31.43084,
+     "lng": 152.90894,
+     "name": "Port Macquarie"
+    },
+    "geonames_id": 2152659
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Port Macquarie Private Hospital"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Ramsay Health Care (Australia)",
+    "type": "parent",
+    "id": "https://ror.org/01b05bn14"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2007,
+  "external_ids": [
+   {
+    "all": [
+     "100000923"
+    ],
+    "preferred": null,
+    "type": "fundref"
+   },
+   {
+    "all": [
+     "grid.453535.1"
+    ],
+    "preferred": "grid.453535.1",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0416 0511"
+    ],
+    "preferred": null,
+    "type": "isni"
+   }
+  ],
+  "id": "https://ror.org/001ader08",
+  "links": [
+   {
+    "type": "website",
+    "value": "http://www.siliconvalleycf.org/"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Silicon_Valley_Community_Foundation"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "US",
+     "country_name": "United States",
+     "country_subdivision_code": "CA",
+     "country_subdivision_name": "California",
+     "lat": 37.38605,
+     "lng": -122.08385,
+     "name": "Mountain View"
+    },
+    "geonames_id": 5375480
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "SVCF"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Silicon Valley Community Foundation"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "funder",
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "ukri.org"
+  ],
+  "established": 2018,
+  "external_ids": [
+   {
+    "all": [
+     "100014013",
+     "100016270",
+     "501100022370"
+    ],
+    "preferred": "100014013",
+    "type": "fundref"
+   },
+   {
+    "all": [
+     "grid.496779.2"
+    ],
+    "preferred": "grid.496779.2",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 9453 5400"
+    ],
+    "preferred": "0000 0004 9453 5400",
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q38609561"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001aqnf71",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.ukri.org"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/United_Kingdom_Research_and_Innovation"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "GB",
+     "country_name": "United Kingdom",
+     "country_subdivision_code": "ENG",
+     "country_subdivision_name": "England",
+     "lat": 51.55797,
+     "lng": -1.78116,
+     "name": "Swindon"
+    },
+    "geonames_id": 2636389
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "UK Research and Innovation"
+   },
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "UKRI"
+   },
+   {
+    "lang": null,
+    "types": [
+     "alias"
+    ],
+    "value": "United Kingdom Research and Innovation"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Arts and Humanities Research Council",
+    "type": "child",
+    "id": "https://ror.org/0505m1554"
+   },
+   {
+    "label": "Biotechnology and Biological Sciences Research Council",
+    "type": "child",
+    "id": "https://ror.org/00cwqg982"
+   },
+   {
+    "label": "Economic and Social Research Council",
+    "type": "child",
+    "id": "https://ror.org/03n0ht308"
+   },
+   {
+    "label": "Engineering and Physical Sciences Research Council",
+    "type": "child",
+    "id": "https://ror.org/0439y7842"
+   },
+   {
+    "label": "Innovate UK",
+    "type": "child",
+    "id": "https://ror.org/05ar5fy68"
+   },
+   {
+    "label": "Medical Research Council",
+    "type": "child",
+    "id": "https://ror.org/03x94j517"
+   },
+   {
+    "label": "Natural Environment Research Council",
+    "type": "child",
+    "id": "https://ror.org/02b5d8509"
+   },
+   {
+    "label": "Research England",
+    "type": "child",
+    "id": "https://ror.org/02wxr8x18"
+   },
+   {
+    "label": "Science and Technology Facilities Council",
+    "type": "child",
+    "id": "https://ror.org/057g20z61"
+   },
+   {
+    "label": "European X-Ray Free-Electron Laser",
+    "type": "child",
+    "id": "https://ror.org/01wp2jz98"
+   },
+   {
+    "label": "BioFAIR",
+    "type": "related",
+    "id": "https://ror.org/0280jna48"
+   },
+   {
+    "label": "Science Europe",
+    "type": "related",
+    "id": "https://ror.org/00jrey675"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "funder",
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2021-04-06",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "kaisei-hp.co.jp"
+  ],
+  "established": 1900,
+  "external_ids": [
+   {
+    "all": [
+     "grid.510255.6"
+    ],
+    "preferred": "grid.510255.6",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0631 9872"
+    ],
+    "preferred": null,
+    "type": "isni"
+   }
+  ],
+  "id": "https://ror.org/001bdsd09",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://kaisei-hp.co.jp/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "AS",
+     "continent_name": "Asia",
+     "country_code": "JP",
+     "country_name": "Japan",
+     "country_subdivision_code": "27",
+     "country_subdivision_name": "Osaka",
+     "lat": 34.69379,
+     "lng": 135.50107,
+     "name": "Osaka"
+    },
+    "geonames_id": 1853909
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Gokeikai Osaka Kaisei Hospital"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Osaka Kaisei Hospital"
+   },
+   {
+    "lang": "ja",
+    "types": [
+     "label"
+    ],
+    "value": "大阪回生病院"
+   },
+   {
+    "lang": "ja",
+    "types": [
+     "alias"
+    ],
+    "value": "株式会社互恵会大阪回生病院"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "healthcare"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "lightsource.ca"
+  ],
+  "established": 1999,
+  "external_ids": [
+   {
+    "all": [
+     "100008512"
+    ],
+    "preferred": null,
+    "type": "fundref"
+   },
+   {
+    "all": [
+     "grid.423571.6"
+    ],
+    "preferred": "grid.423571.6",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0443 7584"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q1032188"
+    ],
+    "preferred": null,
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001bvc968",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.lightsource.ca"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Canadian_Light_Source"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "SK",
+     "country_subdivision_name": "Saskatchewan",
+     "lat": 52.13238,
+     "lng": -106.66892,
+     "name": "Saskatoon"
+    },
+    "geonames_id": 6141256
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "CCRS"
+   },
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "CLS"
+   },
+   {
+    "lang": null,
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Canadian Light Source (Canada)"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "label"
+    ],
+    "value": "Centre Canadien de Rayonnement Synchrotron"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "University of Saskatchewan",
+    "type": "parent",
+    "id": "https://ror.org/010x8gc63"
+   },
+   {
+    "label": "Saskatchewan Accelerator Laboratory",
+    "type": "predecessor",
+    "id": "https://ror.org/04hm6v727"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "company",
+   "funder"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "meakinsmcgill.com"
+  ],
+  "established": 1972,
+  "external_ids": [],
+  "id": "https://ror.org/001c9ay63",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://meakinsmcgill.com/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "QC",
+     "country_subdivision_name": "Quebec",
+     "lat": 45.50884,
+     "lng": -73.58781,
+     "name": "Montreal"
+    },
+    "geonames_id": 6077243
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Meakins Christie Labs"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Meakins-Christie Laboratories"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Research Institute of the McGill University Health Centre",
+    "type": "parent",
+    "id": "https://ror.org/04pemf943"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-07-06",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [
+   {
+    "all": [
+     "501100014158"
+    ],
+    "preferred": "501100014158",
+    "type": "fundref"
+   }
+  ],
+  "id": "https://ror.org/001dd1229",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://hautkrebsstiftung.de"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "HH",
+     "country_subdivision_name": "Hamburg",
+     "lat": 53.55073,
+     "lng": 9.99302,
+     "name": "Hamburg"
+    },
+    "geonames_id": 2911298
+   }
+  ],
+  "names": [
+   {
+    "lang": "de",
+    "types": [
+     "label"
+    ],
+    "value": "Deutsche Hautkrebs-Stiftung"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "alias"
+    ],
+    "value": "Deutschen Hautkrebsstiftung"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "German Skin Cancer Foundation"
+   }
+  ],
+  "relationships": [],
+  "status": "inactive",
+  "types": [
+   "funder",
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "royallifesavingwa.com.au"
+  ],
+  "established": 1909,
+  "external_ids": [],
+  "id": "https://ror.org/001de7752",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.royallifesavingwa.com.au"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Royal_Life_Saving_Western_Australia"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "WA",
+     "country_subdivision_name": "Western Australia",
+     "lat": -31.93862,
+     "lng": 115.79211,
+     "name": "Floreat"
+    },
+    "geonames_id": 8349363
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Royal Life Saving Society - Western Australia"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Royal Life Saving Society of WA"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Royal Life Saving Society - Australia",
+    "type": "related",
+    "id": "https://ror.org/04yyxs118"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1995,
+  "external_ids": [],
+  "id": "https://ror.org/001desw07",
+  "links": [],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "UA",
+     "country_name": "Ukraine",
+     "country_subdivision_code": "59",
+     "country_subdivision_name": "Sumy",
+     "lat": 50.91741,
+     "lng": 34.79906,
+     "name": "Sumy"
+    },
+    "geonames_id": 692194
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Sumy Branch of Kharkiv National University of Internal Affairs"
+   },
+   {
+    "lang": "uk",
+    "types": [
+     "label"
+    ],
+    "value": "Сумська філія Харківського національного університету внутрішніх справ"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Kharkiv National University of Internal Affairs",
+    "type": "parent",
+    "id": "https://ror.org/02pkshz09"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2023-07-27",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1928,
+  "external_ids": [
+   {
+    "all": [
+     "Q1453964"
+    ],
+    "preferred": "Q1453964",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001e43z98",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.freie-hochschule-stuttgart.de"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://de.wikipedia.org/wiki/Freie_Hochschule_Stuttgart"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "BW",
+     "country_subdivision_name": "Baden-Wurttemberg",
+     "lat": 48.78232,
+     "lng": 9.17702,
+     "name": "Stuttgart"
+    },
+    "geonames_id": 2825297
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Free University of Stuttgart"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Freie Hochschule Stuttgart"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "alias"
+    ],
+    "value": "Freie Hochschule Stuttgart – Seminar für Waldorfpädagogik"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Philosophisches Seminar e.V.",
+    "type": "related",
+    "id": "https://ror.org/01vs45a04"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2023-07-06",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1888,
+  "external_ids": [
+   {
+    "all": [
+     "0000 0001 0305 9495"
+    ],
+    "preferred": "0000 0001 0305 9495",
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q16585973"
+    ],
+    "preferred": "Q16585973",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001e78g50",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://juntadebeneficencia.org.ec"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://es.wikipedia.org/wiki/Junta_de_Beneficencia_de_Guayaquil"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "SA",
+     "continent_name": "South America",
+     "country_code": "EC",
+     "country_name": "Ecuador",
+     "country_subdivision_code": "G",
+     "country_subdivision_name": "Guayas",
+     "lat": -2.19616,
+     "lng": -79.88621,
+     "name": "Guayaquil"
+    },
+    "geonames_id": 3657509
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "JBG"
+   },
+   {
+    "lang": "es",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Junta de Beneficencia de Guayaquil"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Hospital de Especialidades Alfredo Paulson",
+    "type": "child",
+    "id": "https://ror.org/022a49d33"
+   },
+   {
+    "label": "Hospital de Niños Dr. Roberto Gilbert Elizalde",
+    "type": "child",
+    "id": "https://ror.org/02znqf758"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "other"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-01-15",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1913,
+  "external_ids": [],
+  "id": "https://ror.org/001fxzj49",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.baycrest.org/all-entities/baycrest-academy-for-research-and-education/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "ON",
+     "country_subdivision_name": "Ontario",
+     "lat": 43.70643,
+     "lng": -79.39864,
+     "name": "Toronto"
+    },
+    "geonames_id": 6167865
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "BARE"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Baycrest Academy for Research and Education"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Baycrest Health Sciences"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Rotman Research Institute",
+    "type": "child",
+    "id": "https://ror.org/01kvpec59"
+   },
+   {
+    "label": "Baycrest Hospital",
+    "type": "related",
+    "id": "https://ror.org/03gp5b411"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-10",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "legalprofession.uni-koeln.de"
+  ],
+  "established": 1996,
+  "external_ids": [],
+  "id": "https://ror.org/001gd4b70",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://legalprofession.uni-koeln.de"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "NW",
+     "country_subdivision_name": "North Rhine-Westphalia",
+     "lat": 50.93333,
+     "lng": 6.95,
+     "name": "Cologne"
+    },
+    "geonames_id": 2886242
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Documentation Centre for European Notary Law"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Dokumentationszentrum für Europäisches Anwalts- und Notarrecht"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "University of Cologne",
+    "type": "parent",
+    "id": "https://ror.org/00rcxh774"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1947,
+  "external_ids": [
+   {
+    "all": [
+     "grid.410795.e"
+    ],
+    "preferred": "grid.410795.e",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0001 2220 1880"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q10855561"
+    ],
+    "preferred": "Q10855561",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001ggbx22",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.niid.jihs.go.jp/"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "AS",
+     "continent_name": "Asia",
+     "country_code": "JP",
+     "country_name": "Japan",
+     "country_subdivision_code": "13",
+     "country_subdivision_name": "Tokyo",
+     "lat": 35.6895,
+     "lng": 139.69171,
+     "name": "Tokyo"
+    },
+    "geonames_id": 1850147
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "NIID"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "National Institute of Infectious Diseases"
+   },
+   {
+    "lang": "ja",
+    "types": [
+     "label"
+    ],
+    "value": "厚生労働省国立感染症研究所"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Ministry of Health Labour and Welfare",
+    "type": "parent",
+    "id": "https://ror.org/03mwa7s65"
+   },
+   {
+    "label": "Japan Institute for Health Security",
+    "type": "successor",
+    "id": "https://ror.org/03c8bq125"
+   }
+  ],
+  "status": "inactive",
+  "types": [
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "imdex.com"
+  ],
+  "established": 1980,
+  "external_ids": [],
+  "id": "https://ror.org/001gn9267",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.imdex.com"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "WA",
+     "country_subdivision_name": "Western Australia",
+     "lat": -31.87501,
+     "lng": 115.82839,
+     "name": "Balcatta"
+    },
+    "geonames_id": 8299269
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label"
+    ],
+    "value": "IMDEX"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "IMDEX (Australia)"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label"
+    ],
+    "value": "IMDEX Limited"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "kindcutsforkids.net"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/001h1cb39",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://kindcutsforkids.net"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "VIC",
+     "country_subdivision_name": "Victoria",
+     "lat": -37.75819,
+     "lng": 145.00583,
+     "name": "Thornbury"
+    },
+    "geonames_id": 2146793
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Kind Cuts For Kids"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2024-09-14",
+    "schema_version": "2.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2020,
+  "external_ids": [
+   {
+    "all": [
+     "Q98276929"
+    ],
+    "preferred": "Q98276929",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001jhv750",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://nfdi4culture.de"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://de.wikipedia.org/wiki/NFDI4Culture"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "DE",
+     "country_name": "Germany",
+     "country_subdivision_code": "RP",
+     "country_subdivision_name": "Rheinland-Pfalz",
+     "lat": 49.98185,
+     "lng": 8.28008,
+     "name": "Mainz"
+    },
+    "geonames_id": 2874225
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "NFDI4Culture"
+   },
+   {
+    "lang": "de",
+    "types": [
+     "alias"
+    ],
+    "value": "NFDI4Culture - Konsortium für Forschungsdaten zu materiellen und immateriellen Kulturgütern"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Nationale Forschungsdateninfrastruktur",
+    "type": "parent",
+    "id": "https://ror.org/05qj6w324"
+   }
+  ],
+  "status": "withdrawn",
+  "types": [
+   "other"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-10-06",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2004,
+  "external_ids": [],
+  "id": "https://ror.org/001kpp280",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://abicollege.org.uk"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "GB",
+     "country_name": "United Kingdom",
+     "country_subdivision_code": "ENG",
+     "country_subdivision_name": "England",
+     "lat": 51.50853,
+     "lng": -0.12574,
+     "name": "London"
+    },
+    "geonames_id": 2643743
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "ABI College"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "QCOL"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Queensland College London"
+   }
+  ],
+  "relationships": [],
+  "status": "inactive",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1996,
+  "external_ids": [
+   {
+    "all": [
+     "grid.420430.1"
+    ],
+    "preferred": "grid.420430.1",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "Q30282536"
+    ],
+    "preferred": "Q30282536",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001m9j981",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.irisys.net/"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Irisys"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "GB",
+     "country_name": "United Kingdom",
+     "country_subdivision_code": "ENG",
+     "country_subdivision_name": "England",
+     "lat": 52.25,
+     "lng": -0.88333,
+     "name": "Northampton"
+    },
+    "geonames_id": 2641430
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "InfraRed Integrated Systems Ltd (Irisys)"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Integrated Systems Ltd"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "IriSys"
+   }
+  ],
+  "relationships": [],
+  "status": "inactive",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "shield.ai"
+  ],
+  "established": 2015,
+  "external_ids": [
+   {
+    "all": [
+     "Q114658539"
+    ],
+    "preferred": "Q114658539",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001mfz119",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://shield.ai"
+   },
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Shield_AI"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "US",
+     "country_name": "United States",
+     "country_subdivision_code": "CA",
+     "country_subdivision_name": "California",
+     "lat": 32.71571,
+     "lng": -117.16472,
+     "name": "San Diego"
+    },
+    "geonames_id": 5391811
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label"
+    ],
+    "value": "Shield AI"
+   },
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Shield AI (United States)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-17",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "broomelotterieshouse.org.au"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/001mmre36",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://www.broomelotterieshouse.org.au"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "OC",
+     "continent_name": "Oceania",
+     "country_code": "AU",
+     "country_name": "Australia",
+     "country_subdivision_code": "WA",
+     "country_subdivision_name": "Western Australia",
+     "lat": -17.95538,
+     "lng": 122.23922,
+     "name": "Broome"
+    },
+    "geonames_id": 2075720
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Broome Lotteries House"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "nonprofit"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/001mv5z93",
+  "links": [],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "QC",
+     "country_subdivision_name": "Quebec",
+     "lat": 45.50884,
+     "lng": -73.58781,
+     "name": "Montreal"
+    },
+    "geonames_id": 6077243
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "AMT"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Agence métropolitaine de transport"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 2012,
+  "external_ids": [
+   {
+    "all": [
+     "grid.462045.1"
+    ],
+    "preferred": "grid.462045.1",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0001 1958 3996"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q3151983"
+    ],
+    "preferred": "Q3151983",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001n7ee52",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://ic2mp.labo.univ-poitiers.fr"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "FR",
+     "country_name": "France",
+     "country_subdivision_code": "NAQ",
+     "country_subdivision_name": "New Aquitaine",
+     "lat": 46.58261,
+     "lng": 0.34348,
+     "name": "Poitiers"
+    },
+    "geonames_id": 2986495
+   }
+  ],
+  "names": [
+   {
+    "lang": "fr",
+    "types": [
+     "acronym"
+    ],
+    "value": "IC2MP"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "ror_display",
+     "label"
+    ],
+    "value": "Institut de Chimie des Milieux et des Matériaux de Poitiers"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Poitiers Chemistry Institute Materials and Natural Resources"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Poitiers Institute of Chemistry: Materials and Natural Resources"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "alias"
+    ],
+    "value": "UMR 7285"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "alias"
+    ],
+    "value": "UMR7285"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Institut de Chimie",
+    "type": "parent",
+    "id": "https://ror.org/02cte4b68"
+   },
+   {
+    "label": "Université de Poitiers",
+    "type": "parent",
+    "id": "https://ror.org/04xhy8q59"
+   },
+   {
+    "label": "Centre National de la Recherche Scientifique",
+    "type": "parent",
+    "id": "https://ror.org/02feahw73"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "islandstudies.com"
+  ],
+  "established": 1985,
+  "external_ids": [
+   {
+    "all": [
+     "Q74537582"
+    ],
+    "preferred": "Q74537582",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001n8eq57",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://islandstudies.com"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "PE",
+     "country_subdivision_name": "Prince Edward Island",
+     "lat": 46.23459,
+     "lng": -63.1256,
+     "name": "Charlottetown"
+    },
+    "geonames_id": 5920288
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "acronym"
+    ],
+    "value": "IIS"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Institute of Island Studies"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "University of Prince Edward Island",
+    "type": "parent",
+    "id": "https://ror.org/02xh9x144"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "education"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-10-18",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [],
+  "established": 1970,
+  "external_ids": [
+   {
+    "all": [
+     "501100005983"
+    ],
+    "preferred": "501100005983",
+    "type": "fundref"
+   },
+   {
+    "all": [
+     "grid.424111.3"
+    ],
+    "preferred": "grid.424111.3",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0001 2162 5438"
+    ],
+    "preferred": "0000 0001 2162 5438",
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q584148"
+    ],
+    "preferred": "Q584148",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001p5h669",
+  "links": [
+   {
+    "type": "wikipedia",
+    "value": "https://en.wikipedia.org/wiki/Department_of_Trade_and_Industry_%28United_Kingdom%29"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "GB",
+     "country_name": "United Kingdom",
+     "country_subdivision_code": "ENG",
+     "country_subdivision_name": "England",
+     "lat": 51.50853,
+     "lng": -0.12574,
+     "name": "London"
+    },
+    "geonames_id": 2643743
+   }
+  ],
+  "names": [
+   {
+    "lang": "en",
+    "types": [
+     "acronym"
+    ],
+    "value": "DTI"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Department of Trade and Industry"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Department of Trade and Industry (United Kingdom)"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "Great Britain Department of Trade and Industry"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "UK Department of Trade and Industry"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "alias"
+    ],
+    "value": "United Kingdom Department of Trade and Industry"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Government of the United Kingdom",
+    "type": "parent",
+    "id": "https://ror.org/05wnh3t63"
+   },
+   {
+    "label": "Department for Business, Energy and Industrial Strategy",
+    "type": "successor",
+    "id": "https://ror.org/019ya6433"
+   }
+  ],
+  "status": "inactive",
+  "types": [
+   "funder",
+   "government"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2018-11-14",
+    "schema_version": "1.0"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "umr7141.ibpc.fr"
+  ],
+  "established": 2005,
+  "external_ids": [
+   {
+    "all": [
+     "grid.462626.2"
+    ],
+    "preferred": "grid.462626.2",
+    "type": "grid"
+   },
+   {
+    "all": [
+     "0000 0004 0445 9804"
+    ],
+    "preferred": null,
+    "type": "isni"
+   },
+   {
+    "all": [
+     "Q30261513"
+    ],
+    "preferred": "Q30261513",
+    "type": "wikidata"
+   }
+  ],
+  "id": "https://ror.org/001r32c80",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://umr7141.ibpc.fr"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "EU",
+     "continent_name": "Europe",
+     "country_code": "FR",
+     "country_name": "France",
+     "country_subdivision_code": "IDF",
+     "country_subdivision_name": "Île-de-France",
+     "lat": 48.85341,
+     "lng": 2.3488,
+     "name": "Paris"
+    },
+    "geonames_id": 2988507
+   }
+  ],
+  "names": [
+   {
+    "lang": "fr",
+    "types": [
+     "acronym"
+    ],
+    "value": "BCPLM"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "alias"
+    ],
+    "value": "Biologie du Chloroplaste et Perception de la Lumière chez les Microalgues"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "alias"
+    ],
+    "value": "Biologie du chloroplaste et perception de la lumière chez les micro-algues"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "acronym"
+    ],
+    "value": "P3M"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "Photobiologie et Physiologie des Plastes et Microalgues"
+   },
+   {
+    "lang": "en",
+    "types": [
+     "label"
+    ],
+    "value": "Photobiology and Physiology of Plastids and Microalgae"
+   },
+   {
+    "lang": "fr",
+    "types": [
+     "alias"
+    ],
+    "value": "Physiologie membranaire et moléculaire du chloroplaste"
+   },
+   {
+    "lang": null,
+    "types": [
+     "alias"
+    ],
+    "value": "UMR 7141"
+   },
+   {
+    "lang": null,
+    "types": [
+     "alias"
+    ],
+    "value": "UMR7141"
+   }
+  ],
+  "relationships": [
+   {
+    "label": "Institut des Sciences Biologiques",
+    "type": "parent",
+    "id": "https://ror.org/00rydyx93"
+   },
+   {
+    "label": "Sorbonne Université",
+    "type": "parent",
+    "id": "https://ror.org/02en5vm52"
+   },
+   {
+    "label": "Centre National de la Recherche Scientifique",
+    "type": "parent",
+    "id": "https://ror.org/02feahw73"
+   }
+  ],
+  "status": "active",
+  "types": [
+   "facility"
+  ]
+ },
+ {
+  "admin": {
+   "created": {
+    "date": "2026-11-09",
+    "schema_version": "2.1"
+   },
+   "last_modified": {
+    "date": "2026-11-19",
+    "schema_version": "2.1"
+   }
+  },
+  "domains": [
+   "brainboxai.com"
+  ],
+  "established": null,
+  "external_ids": [],
+  "id": "https://ror.org/001rkcs78",
+  "links": [
+   {
+    "type": "website",
+    "value": "https://brainboxai.com"
+   }
+  ],
+  "locations": [
+   {
+    "geonames_details": {
+     "continent_code": "NA",
+     "continent_name": "North America",
+     "country_code": "CA",
+     "country_name": "Canada",
+     "country_subdivision_code": "QC",
+     "country_subdivision_name": "Quebec",
+     "lat": 45.50884,
+     "lng": -73.58781,
+     "name": "Montreal"
+    },
+    "geonames_id": 6077243
+   }
+  ],
+  "names": [
+   {
+    "lang": null,
+    "types": [
+     "label",
+     "ror_display"
+    ],
+    "value": "BrainBox AI (Canada)"
+   }
+  ],
+  "relationships": [],
+  "status": "active",
+  "types": [
+   "company"
+  ]
+ }
+]
