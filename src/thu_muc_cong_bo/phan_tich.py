@@ -400,3 +400,237 @@ class BoTongHop:
             "so_quoc_gia": int(df.loc[~khong_ro, "country_code"].nunique()),
             "pham_vi": self._pham_vi,
         }])
+
+    # ----------------------------------------------------------------- Q3
+    def nhom_dan_dau(self, df: pd.DataFrame, cach_dem: str = DEM_DAY_DU) -> list[str]:
+        """Ma ISO-2 cua `so_quoc_gia_top` quoc gia co diem cao nhat.
+
+        Tham so:
+            df: bang da xu ly.
+            cach_dem: 'day_du' hoac 'phan_doan'.
+
+        Tra ve:
+            Danh sach ma ISO-2, cao nhat truoc.
+        """
+        bang = self.thi_phan(df, cach_dem)
+        return list(bang.head(self._top)["country_code"])
+
+    @staticmethod
+    def gan_nhom_dan_dau(df: pd.DataFrame, dan_dau: list[str]) -> pd.DataFrame:
+        """Moi cong trinh mot dong, cot nhom = 'dan_dau' neu co tac gia thuoc nhom dan dau.
+
+        Cong trinh chi co quoc gia 'khong_ro' bi loai vi khong xep duoc nhom.
+
+        Tham so:
+            df: bang da xu ly.
+            dan_dau: ma ISO-2 cua nhom dan dau.
+
+        Tra ve:
+            Bang moi cong trinh mot dong, them cot nhom.
+        """
+        co_qg = df[df["country_code"] != KHONG_RO]
+        id_dan_dau = set(co_qg.loc[co_qg["country_code"].isin(dan_dau), "id"])
+        ct = co_qg.drop_duplicates("id").copy()
+        cac_nhom = []
+        for ma_id in ct["id"]:
+            if ma_id in id_dan_dau:
+                cac_nhom.append(NHOM_DAN_DAU)
+            else:
+                cac_nhom.append(NHOM_CON_LAI)
+        ct["nhom"] = cac_nhom
+        return ct
+
+    def hinh_thuc_oa_theo_nhom(
+        self, df: pd.DataFrame, dan_dau: list[str], hinh_thuc: dict[str, str]
+    ) -> pd.DataFrame:
+        """Co cau hinh thuc truy cap mo (%) cua nhom dan dau va phan con lai theo nam.
+
+        Tham so:
+            df: bang da ghep nguon.
+            dan_dau: ma quoc gia nhom dan dau.
+            hinh_thuc: anh xa oa_status sang hinh thuc (tra_phi, kim_cuong, dong).
+
+        Tra ve:
+            Bang dai: nhom, publication_year, hinh_thuc, so_cong_trinh, ty_le_pct;
+            dong publication_year = 0 la ca giai doan.
+        """
+        ct = self.gan_nhom_dan_dau(df, dan_dau)
+        ct = ct[ct["oa_status"].notna()].copy()
+
+        # gold/hybrid -> tra_phi; diamond -> kim_cuong; closed -> dong; lạ -> khong_ro.
+        cac_hinh_thuc = []
+        for oa in ct["oa_status"]:
+            cac_hinh_thuc.append(hinh_thuc.get(oa, KHONG_RO))
+        ct["hinh_thuc"] = cac_hinh_thuc
+
+        # Mẹo: thêm một bản sao có năm = 0 để một lần groupby ra cả từng năm lẫn cả giai đoạn.
+        ca_giai_doan = ct.copy()
+        ca_giai_doan["publication_year"] = 0
+        bo = pd.concat([ct, ca_giai_doan], ignore_index=True)
+
+        bang = bo.groupby(["nhom", "publication_year", "hinh_thuc"]).size()
+        bang = bang.reset_index(name="so_cong_trinh")
+        # Tổng số bài theo (nhóm, năm) để chia ra phần trăm.
+        tong = bo.groupby(["nhom", "publication_year"]).size()
+        cac_ty_le = []
+        for nhom, nam, so in zip(bang["nhom"], bang["publication_year"], bang["so_cong_trinh"]):
+            cac_ty_le.append(100 * so / tong[(nhom, nam)])
+        bang["ty_le_pct"] = cac_ty_le
+
+        return _sap_xep_theo_thu_tu(bang, ["nhom", "publication_year", "hinh_thuc"],
+                                    "hinh_thuc", THU_TU_HINH_THUC)
+
+    def oa_theo_nam_theo_nhom(self, df: pd.DataFrame, dan_dau: list[str]) -> pd.DataFrame:
+        """Ty le OA (%) theo nam cua nhom dan dau va phan con lai.
+
+        Tham so:
+            df: bang da xu ly.
+            dan_dau: ma ISO-2 cua nhom dan dau.
+
+        Tra ve:
+            Bang moi (nam, nhom) mot dong.
+        """
+        ct = self.gan_nhom_dan_dau(df, dan_dau)
+        ct = ct[ct["la_oa"].notna()]
+        theo_nhom = ct.groupby(["nhom", "publication_year"])
+        bang = pd.DataFrame({
+            "so_cong_trinh": theo_nhom.size(),
+            "so_oa": theo_nhom["la_oa"].sum(),
+        }).reset_index()
+        bang["ty_le_oa_pct"] = self._ty_le_oa(bang["so_oa"], bang["so_cong_trinh"])
+        return bang
+
+    # ----------------------------------------------------------------- Đối chiếu nguồn
+    @staticmethod
+    def _dem_gia_tri(cot: pd.Series) -> pd.DataFrame:
+        """Bang 2 cot: nguon, so_cong_trinh (dem moi gia tri xuat hien bao nhieu lan)."""
+        dem = cot.value_counts()
+        return pd.DataFrame({"nguon": list(dem.index), "so_cong_trinh": list(dem.values)})
+
+    @staticmethod
+    def doi_chieu_nguon(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
+        """Bang kiem tra nguon: nguon quyet dinh phan loai OA, nguon quoc gia.
+
+        Tham so:
+            df: bang da ghep nguon.
+
+        Tra ve:
+            {ten bang: DataFrame}; bang nao thieu cot thi bo qua.
+        """
+        ct = df.drop_duplicates("id")
+        bang: dict[str, pd.DataFrame] = {}
+        if "nguon_phan_loai" in ct.columns:
+            bang["nguon_phan_loai_oa"] = BoTongHop._dem_gia_tri(ct["nguon_phan_loai"])
+        if "nguon_quoc_gia" in ct.columns:
+            bang["nguon_quoc_gia"] = BoTongHop._dem_gia_tri(ct["nguon_quoc_gia"])
+        return bang
+
+    # ----------------------------------------------------------------- Tổng hợp tuỳ ý
+    def theo_cot(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tong hop so cong trinh, so OA, ty le OA va diem phan doan theo cac cot cho truoc.
+
+        Tham so:
+            df: bang da xu ly.
+            theo: danh sach ten cot dung de nhom.
+
+        Tra ve:
+            Bang moi nhom mot dong.
+
+        Ngoai le:
+            LoiDuAn: khi `theo` rong.
+            ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
+        """
+        if len(theo) == 0:
+            raise LoiDuAn("tong_hop: danh sách cột 'theo' rỗng.")
+        thieu = []
+        for cot in theo:
+            if cot not in df.columns:
+                thieu.append(cot)
+        if thieu:
+            raise ThieuCotError(f"tong_hop: không có cột {thieu} trong bảng.")
+
+        bo = df.drop_duplicates(["id"] + list(theo))
+        # dropna=False: giữ cả nhóm có giá trị thiếu (mặc định pandas lặng lẽ bỏ nhóm đó).
+        theo_nhom = bo.groupby(list(theo), dropna=False)
+        bang = pd.DataFrame({
+            "so_cong_trinh": theo_nhom["id"].nunique(),
+            "so_oa": theo_nhom["la_oa"].sum(),
+            "diem_phan_doan": theo_nhom["trong_so"].sum(),
+        }).reset_index()
+        bang["ty_le_oa_pct"] = self._ty_le_oa(bang["so_oa"], bang["so_cong_trinh"])
+        return bang.sort_values(list(theo), kind="stable").reset_index(drop=True)
+
+
+def tao_bang_tong_hop(df: pd.DataFrame, cau_hinh: CauHinh) -> dict[str, pd.DataFrame]:
+    """Tao moi bang tong hop phuc vu tra loi cau hoi va ve bieu do.
+
+    Tham so:
+        df: bang da lam sach va ghep nguon.
+        cau_hinh: tham so phan tich (top, nguong, nhom quan tam, hinh thuc OA).
+
+    Tra ve:
+        Tu dien ten bang -> DataFrame.
+
+    Ngoai le:
+        DuLieuRongError, ThieuCotError: khi bang dau vao khong hop le.
+    """
+    _, ma_nhom = cau_hinh.nhom_quan_tam
+    bo = BoTongHop(ma_nhom, cau_hinh.pham_vi, cau_hinh.so_quoc_gia_top)
+    bo.kiem_tra(df)
+    du_lieu = bo.loc_pham_vi(df)
+    if du_lieu.empty:
+        raise DuLieuRongError("tong_hop: không còn công trình nào trong phạm vi phân tích.")
+
+    # Nhóm dẫn đầu tính một lần, dùng chung cho các bảng Q3.
+    dan_dau = bo.nhom_dan_dau(du_lieu, cau_hinh.cach_dem_quoc_gia)
+    bang_dan_dau = pd.DataFrame({
+        "xep_hang": list(range(1, len(dan_dau) + 1)),
+        "country_code": dan_dau,
+    })
+
+    bang = {}
+    bang["tong_quan"] = bo.tong_quan(du_lieu)
+    bang[f"thi_phan_{DEM_DAY_DU}"] = bo.thi_phan(du_lieu, DEM_DAY_DU)
+    bang[f"thi_phan_{DEM_PHAN_DOAN}"] = bo.thi_phan(du_lieu, DEM_PHAN_DOAN)
+    bang["oa_theo_nam"] = bo.oa_theo_nam(du_lieu)
+    bang["co_cau_oa"] = bo.co_cau_oa(du_lieu)
+    bang["so_sanh_phuong_phap"] = bo.so_sanh_phuong_phap(du_lieu, cau_hinh.cac_nguong)
+    bang["nhom_dan_dau"] = bang_dan_dau
+    bang["oa_theo_nam_theo_nhom"] = bo.oa_theo_nam_theo_nhom(du_lieu, dan_dau)
+    bang["hinh_thuc_oa_theo_nhom"] = bo.hinh_thuc_oa_theo_nhom(
+        du_lieu, dan_dau, cau_hinh.hinh_thuc_oa)
+
+    # Bảng nhóm quan tâm chỉ có khi cấu hình có khai báo nhóm.
+    if ma_nhom:
+        bang["so_sanh_nhom_quan_tam"] = bo.so_sanh_nhom_quan_tam(df)
+
+    cac_bang_doi_chieu = bo.doi_chieu_nguon(du_lieu)
+    for ten, bang_con in cac_bang_doi_chieu.items():
+        bang[ten] = bang_con
+    bang["doi_chieu_co_quoc_gia"] = bo.doi_chieu_co_quoc_gia(du_lieu)
+    bang["oa_theo_nam_co_quoc_gia"] = bo.oa_theo_nam_co_quoc_gia(du_lieu)
+    if "nha_xuat_ban" in du_lieu.columns:
+        bang["co_quoc_gia_theo_nha_xuat_ban"] = bo.theo_nha_xuat_ban(du_lieu)
+    return bang
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop so lieu theo cac cot duoc chi dinh.
+
+    Tham so:
+        df: bang du lieu da lam sach (va ghep nguon).
+        theo: danh sach ten cot dung de nhom.
+
+    Tra ve:
+        Bang moi, moi dong la mot nhom, kem so_cong_trinh, so_oa, diem_phan_doan,
+        ty_le_oa_pct.
+
+    Ngoai le:
+        ThieuCotError: khi mot ten cot trong `theo` hoac cot phan tich khong co trong df.
+        DuLieuRongError: khi df rong.
+        LoiDuAn: khi `theo` rong.
+    """
+    kiem_tra_bang(df, ["id", "la_oa", "trong_so"], "tong_hop")
+    bo = BoTongHop()
+    return bo.theo_cot(df, theo)
+
