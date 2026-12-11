@@ -221,3 +221,182 @@ class BoTongHop:
         # crosstab: bảng chéo năm × hình thức; normalize="index" chia mỗi dòng cho tổng dòng.
         bang = pd.crosstab(ct["publication_year"], ct["oa_status"], normalize="index") * 100
         return bang.reset_index()
+
+# ----------------------------------------------------------------- Nhóm quan tâm
+    def so_sanh_nhom_quan_tam(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Theo năm: thị phần và tỷ lệ OA của nhóm quan tâm (ASEAN) so với toàn bộ.
+
+        Tham so:
+            df: bang da xu ly.
+
+        Tra ve:
+            Bang moi nam mot dong.
+        """
+        ct = self.cong_trinh(df)
+        ct = ct[ct["la_oa"].notna()].copy()
+        id_trong_nhom = set(df.loc[df["country_code"].isin(self._nhom), "id"])
+        ct["thuoc_nhom"] = ct["id"].isin(id_trong_nhom)
+
+        tat_ca = ct.groupby("publication_year")
+        tong = pd.DataFrame({
+            "so_cong_trinh": tat_ca.size(),
+            "ty_le_oa_pct": tat_ca["la_oa"].mean(),   # trung bình của 0/1 = tỷ lệ
+        })
+        trong_nhom = ct[ct["thuoc_nhom"]].groupby("publication_year")
+        nhom = pd.DataFrame({
+            "so_cong_trinh_nhom": trong_nhom.size(),
+            "ty_le_oa_nhom_pct": trong_nhom["la_oa"].mean(),
+        })
+
+        # Ghép hai bảng theo năm; năm nhóm không có bài thì số bài = 0.
+        bang = tong.join(nhom, how="left")
+        bang["so_cong_trinh_nhom"] = bang["so_cong_trinh_nhom"].fillna(0)
+        bang["ty_le_oa_pct"] = 100 * bang["ty_le_oa_pct"].astype(float)
+        bang["ty_le_oa_nhom_pct"] = 100 * bang["ty_le_oa_nhom_pct"].astype(float)
+        bang["thi_phan_nhom_pct"] = 100 * bang["so_cong_trinh_nhom"] / bang["so_cong_trinh"]
+        return bang.reset_index()
+
+    # ----------------------------------------------------------------- So sánh phương pháp
+    def so_sanh_phuong_phap(self, df: pd.DataFrame, cac_nguong: list[int]) -> pd.DataFrame:
+        """Đổi cách đếm và ngưỡng xem kết luận Q1 có đổi không.
+
+        Tỷ số trong top-N thường không đổi theo ngưỡng (nước top-N đều vượt ngưỡng), nên
+        bảng ghi thêm tỷ số trên mọi quốc gia đạt ngưỡng: đây mới là chỗ ngưỡng có tác dụng.
+
+        Tham so:
+            df: bang da xu ly.
+            cac_nguong: cac nguong so cong trinh can thu.
+
+        Tra ve:
+            Bang moi (cach dem, nguong) mot dong.
+        """
+        dong = []
+        for cach in CAC_CACH_DEM:
+            bang = self.thi_phan(df, cach)
+            for nguong in cac_nguong:
+                ts = self.ty_so_cao_thap(bang, nguong, self._top)
+                ts_toan_bo = self.ty_so_cao_thap(bang, nguong)
+                dong.append({
+                    "cach_dem": cach,
+                    "nguong": nguong,
+                    "quoc_gia_1": bang.iloc[0]["country_code"],
+                    "thi_phan_1_pct": round(float(bang.iloc[0]["thi_phan_pct"]), 2),
+                    "thi_phan_top_cong_lai_pct": round(
+                        float(bang.head(self._top)["thi_phan_pct"].sum()), 2),
+                    "ty_so_cao_thap_top": ts["ty_so"],
+                    "so_quoc_gia_xet": ts["so_quoc_gia_xet"],
+                    "ty_so_cao_thap_toan_bo": ts_toan_bo["ty_so"],
+                    "so_quoc_gia_xet_toan_bo": ts_toan_bo["so_quoc_gia_xet"],
+                })
+        return pd.DataFrame(dong)
+
+    def doi_chieu_co_quoc_gia(self, df: pd.DataFrame) -> pd.DataFrame:
+        """So sánh bài suy được quốc gia với bài 'khong_ro' để xem Q1, Q3 có bị lệch mẫu.
+
+        Q1 và Q3 chỉ dùng bài có quốc gia. Nếu hai nhóm khác nhau rõ về tỷ lệ OA hay hình thức
+        OA thì kết luận Q1, Q3 không đại diện cho toàn bộ bài.
+
+        Trả về:
+            Bảng hai dòng (co_quoc_gia True/False): so_cong_trinh, ty_trong_pct, ty_le_oa_pct
+            và tỷ lệ (%) từng oa_status.
+
+        Tham so:
+            df: bang da xu ly.
+
+        Tra ve:
+            Bang hai dong: co quoc gia va khong_ro.
+        """
+        ct = self._gan_co_quoc_gia(df)
+        theo_nhom = ct.groupby("co_quoc_gia")
+        bang = pd.DataFrame({
+            "so_cong_trinh": theo_nhom.size(),
+            "ty_le_oa_pct": 100 * theo_nhom["la_oa"].mean().astype(float),
+        })
+        bang["ty_trong_pct"] = 100 * bang["so_cong_trinh"] / len(ct)
+        co_cau = pd.crosstab(ct["co_quoc_gia"], ct["oa_status"], normalize="index") * 100
+        co_cau.columns = [f"{cot}_pct" for cot in co_cau.columns]
+        bang = bang.join(co_cau)
+        return bang.reset_index()
+
+    def _gan_co_quoc_gia(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Mỗi công trình một dòng, thêm cột co_quoc_gia (True nếu suy được ít nhất một nước)."""
+        ct = self.cong_trinh(df).copy()
+        id_co_qg = set(df.loc[df["country_code"] != KHONG_RO, "id"])
+        ct["co_quoc_gia"] = ct["id"].isin(id_co_qg)
+        return ct
+
+    def oa_theo_nam_co_quoc_gia(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tỷ lệ OA theo năm, tách bài có quốc gia và bài 'khong_ro'.
+
+        Tham so:
+            df: bang da xu ly.
+
+        Tra ve:
+            Bang moi (nam, nhom) mot dong.
+        """
+        ct = self._gan_co_quoc_gia(df)
+        ct = ct[ct["la_oa"].notna()]
+        theo_nhom = ct.groupby(["co_quoc_gia", "publication_year"])
+        bang = pd.DataFrame({
+            "so_cong_trinh": theo_nhom.size(),
+            "so_oa": theo_nhom["la_oa"].sum(),
+        }).reset_index()
+        bang["ty_le_oa_pct"] = self._ty_le_oa(bang["so_oa"], bang["so_cong_trinh"])
+        return bang
+
+    def theo_nha_xuat_ban(self, df: pd.DataFrame, so_nxb: int = 15) -> pd.DataFrame:
+        """Nhà xuất bản nào có (và không có) đơn vị công tác: giải thích vì sao thiếu quốc gia.
+
+        Mỗi dòng một nhà xuất bản (top `so_nxb` theo số bài, còn lại gộp 'Khác'): số bài, tỷ
+        trọng trong toàn bộ, % bài suy được quốc gia, tỷ trọng trong mẫu có quốc gia (mẫu của
+        Q1, Q3) và tỷ lệ OA.
+
+        Tham so:
+            df: bang da xu ly.
+            so_nxb: so nha xuat ban lon nhat duoc tach rieng.
+
+        Tra ve:
+            Bang moi nha xuat ban mot dong, dong 'Khac' o cuoi.
+        """
+        ct = self._gan_co_quoc_gia(df)
+        nxb = ct["nha_xuat_ban"].fillna("(không rõ)").astype(str)
+        top = list(nxb.value_counts().head(so_nxb).index)
+        ct["nxb"] = nxb.where(nxb.isin(top), "Khác")
+
+        theo_nxb = ct.groupby("nxb")
+        bang = pd.DataFrame({
+            "so_cong_trinh": theo_nxb.size(),
+            "so_co_quoc_gia": theo_nxb["co_quoc_gia"].sum(),
+            "ty_le_oa_pct": 100 * theo_nxb["la_oa"].mean().astype(float),
+        })
+        bang["ty_trong_toan_bo_pct"] = 100 * bang["so_cong_trinh"] / len(ct)
+        bang["ty_le_co_quoc_gia_pct"] = 100 * bang["so_co_quoc_gia"] / bang["so_cong_trinh"]
+        tong_co_qg = int(ct["co_quoc_gia"].sum())
+        if tong_co_qg:
+            bang["ty_trong_mau_co_quoc_gia_pct"] = 100 * bang["so_co_quoc_gia"] / tong_co_qg
+        else:
+            bang["ty_trong_mau_co_quoc_gia_pct"] = 0.0
+        # 'Khác' luôn đứng cuối; các nhà xuất bản khác xếp theo số bài giảm dần.
+        bang["_khac"] = bang.index == "Khác"
+        bang = bang.sort_values(["_khac", "so_cong_trinh"], ascending=[True, False])
+        bang = bang.drop(columns=["_khac"])
+        bang.index.name = "nha_xuat_ban"
+        return bang.reset_index()
+
+    def tong_quan(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Một dòng: số dòng, số bài, số bài không rõ quốc gia, số quốc gia, phạm vi.
+
+        Tham so:
+            df: bang da xu ly.
+
+        Tra ve:
+            Bang mot dong.
+        """
+        khong_ro = df["country_code"] == KHONG_RO
+        return pd.DataFrame([{
+            "so_dong": len(df),
+            "so_cong_trinh": int(df["id"].nunique()),
+            "so_cong_trinh_khong_ro_quoc_gia": int(df.loc[khong_ro, "id"].nunique()),
+            "so_quoc_gia": int(df.loc[~khong_ro, "country_code"].nunique()),
+            "pham_vi": self._pham_vi,
+        }])
