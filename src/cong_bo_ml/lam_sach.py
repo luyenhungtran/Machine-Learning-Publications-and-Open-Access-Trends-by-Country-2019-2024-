@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import numpy as np
 import pandas as pd
+import pycountry
 
-from thu_muc_cong_bo.lop_co_so import (
+from .lop_co_so import (
     BuocLamSach,
     DuLieuRongError,
     LoiDuAn,
@@ -21,6 +23,40 @@ COT_MAC_DINH = ["id", "publication_year", "publication_date", "is_oa", "country_
 OA_MAC_DINH = {k: k for k in ("gold", "green", "hybrid", "bronze", "diamond", "closed")}
 CHUOI_DUNG = {"true", "1", "yes", "y", "co", "có"}
 CHUOI_SAI = {"false", "0", "no", "n", "khong", "không"}
+
+
+def doi_chuan(value):
+    if not isinstance(value, str):
+        return None
+    value = re.sub(r'^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)', '',
+                   value.strip(), flags=re.I).lower()
+    return value or None
+
+
+def quoc_gia(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return pycountry.countries.lookup(value.strip()).alpha_3
+    except LookupError:
+        return None
+
+
+def countries(authors):
+    codes = set()
+    for author in authors if isinstance(authors, list) else []:
+        if not isinstance(author, dict):
+            continue
+        affs = author.get('affiliation')
+        for aff in affs if isinstance(affs, list) else []:
+            if not isinstance(aff, dict):
+                continue
+            name = aff.get('name')
+            if isinstance(name, str):
+                code = quoc_gia(re.split(r'[,;]', name)[-1].strip().rstrip('.'))
+                if code:
+                    codes.add(code)
+    return sorted(codes), len(codes) if codes else None
 
 
 def _la_thieu(x: Any) -> bool:
@@ -134,7 +170,8 @@ class BuocXuLyThieu(BuocLamSach):
         suy_ra = thieu_ngay & ket_qua["publication_year"].notna()
         ket_qua["ngay_suy_ra"] = suy_ra.astype(bool)
         ket_qua.loc[suy_ra, "publication_date"] = pd.to_datetime(
-            ket_qua.loc[suy_ra, "publication_year"].astype(int).astype(str) + "-01-01"
+            ket_qua.loc[suy_ra, "publication_year"].astype(int).astype(str) + "-01-01",
+            errors="coerce",
         )
 
         self._da_xu_ly = int(thieu_qg.sum() + thieu_ngay.sum())

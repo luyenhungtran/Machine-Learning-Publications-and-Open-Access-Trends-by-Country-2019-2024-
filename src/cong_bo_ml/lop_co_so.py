@@ -23,10 +23,27 @@ class NguonDuLieu(ABC):
 
 class BuocLamSach(ABC):
     """Xử lý data"""
+    def __init__(self):
+        self._da_xu_ly = 0
+
+    @property
+    def da_xu_ly(self):
+        return self._da_xu_ly
+
     @abstractmethod
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
         """Trả về dữ liệu đã biến đổi"""
         raise NotImplementedError   
+
+
+def kiem_tra_bang(df, cot_bat_buoc, nguon):
+    if not isinstance(df, pd.DataFrame):
+        raise LoiDuAn(f'{nguon}: dữ liệu phải là DataFrame.')
+    thieu = [cot for cot in cot_bat_buoc if cot not in df.columns]
+    if thieu:
+        raise ThieuCotError(f'{nguon}: thiếu cột {thieu}.')
+    if df.empty:
+        raise DuLieuRongError(f'{nguon}: dữ liệu rỗng.')
 
 
 

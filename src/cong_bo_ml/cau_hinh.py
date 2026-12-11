@@ -5,8 +5,10 @@ import yaml
 class CauHinh:
     """Cấu hình được đọc từ yaml, các đường dẫn tương đối gốc dự án"""
     def __init__(self, values, root):
+        if not isinstance(values, dict):
+            raise ValueError('Cấu hình YAML phải là bảng khóa và giá trị.')
         self.values = values #nội dung trong yaml
-        self.root = root
+        self.root = Path(root)
 
     @classmethod
     def tu_tep(cls, path):

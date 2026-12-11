@@ -81,11 +81,16 @@ class KhachApiCrossref:
         path.parent.mkdir(parents=True, exist_ok=True)
         hashes = {name: hashlib.new(name) for name in hash_names}
         tmp = path.with_suffix('.tmp')
-        with tmp.open('wb') as f:
-            for chunk in self.get(url, stream=True).iter_content(1024 * 1024): #đọc dữ liệu theo chunk thay vì tải toàn bộ vào ram
-                f.write(chunk)
-                for h in hashes.values():
-                    h.update(chunk)
+        try:
+            with self.get(url, stream=True) as response, tmp.open('wb') as f:
+                for chunk in response.iter_content(64 * 1024):
+                    f.write(chunk)
+                    for h in hashes.values():
+                        h.update(chunk)
+        except requests.RequestException as exc:
+            tmp.unlink(missing_ok=True)
+            self.errors.append(str(exc))
+            raise LoiApiError(f'Không tải được {url}: {exc}') from exc
         return tmp, {name: h.hexdigest() for name, h in hashes.items()}
 
     def tai(self, *, toan_bo=False):
@@ -121,46 +126,8 @@ class KhachApiCrossref:
             ghi_json(meta_path, meta)  # lưu sau mỗi năm để chạy lại được
         return meta
 
-    def _tai_nam(self, year, cap, raw, mailto):
-        """Tải một năm. Cursor Crossref hết hạn nhanh nên không nối tiếp giữa chừng:
-        nếu năm này còn trang dở từ lần trước, xóa đi và tải lại cả năm."""
-        c = self.config.values['crossref']
-        for old in raw.glob(f'{year}_*.json'):
-            old.unlink()
 
-        params = {'query': c['query'],
-                  'filter': f'from-pub-date:{year}-01-01,until-pub-date:{year}-12-31,'
-                            'type:journal-article'}
-        if mailto:
-            params['mailto'] = mailto
-        total = self.get(c['endpoint'], params={**params, 'rows': 0}).json()['message']['total-results']
-
-        cursor, count, page, dois = '*', 0, 0, set()
-        while cap is None or count < cap:
-            rows = c['rows'] if cap is None else min(c['rows'], cap - count)
-            payload = self.get(c['endpoint'], params={
-                **params, 'rows': rows, 'cursor': cursor, 'select': c['select']}).json()
-            message = payload['message']
-            items = message.get('items', [])
-            if not items:
-                break
-
-            ghi_json(raw / f'{year}_{page:04}.json', payload)  # lưu nguyên trạng
-            page += 1
-            count += len(items)
-            dois.update(str(i['DOI']).lower() for i in items if i.get('DOI'))
-            logging.info('Crossref năm %s trang %s: %s', year, page, count)
-
-            if len(items) < rows:  # trang cuối
-                break
-            cursor = message.get('next-cursor')
-            if not cursor and (cap is None or count < cap):
-                raise LoiApiError(f'Crossref thiếu cursor năm {year}, trang {page}.')
-
-        return {'total_results': total, 'downloaded': count, 'unique_doi': len(dois),
-                'pages': page, 'not_downloaded': max(total - count, 0)}
-
-    # ---- ROR
+    # ---- Crossref
     def _tai_nam(self, year, cap, raw, mailto):
         """Tải một năm. Cursor Crossref hết hạn nhanh nên không nối tiếp giữa chừng:
         nếu năm này còn trang dở từ lần trước, xóa đi và tải lại cả năm."""

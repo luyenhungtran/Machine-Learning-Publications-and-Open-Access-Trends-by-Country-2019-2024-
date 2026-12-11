@@ -6,13 +6,13 @@ thanh_vien:
  - '24110218 Cam Vĩ Phong'
 
 seed: 42
-nam: [2019, 2020, 2021, 2022, 2023]
+nam: [2019, 2020, 2021, 2022, 2023, 2024]
 crossref: 
   endpoint:  https://api.crossref.org/works
   query: machine learning
   rows: 1000
-  tran_nam: 100000
-  timeout: 60 #thời gian phản hồi tối đa 60s
+  tran_nam: 200000
+  timeout: 100 #thời gian phản hồi tối đa 100s
   retry: 4    #lỗi thì thử lại tối đa 4 lần
   mailto: 24110201@student.hcmus.edu.vn 
   select: DOI,title,author,abstract,published-print,published-online,issued,container-title,ISSN,issn-type,publisher,subject,is-referenced-by-count,references-count,type,license,relation

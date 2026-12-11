@@ -6,8 +6,10 @@ from typing import Any
 
 import pandas as pd
 
-from thu_muc_cong_bo.lam_sach import CHUA_PHAN_LOAI, KHONG_RO
-from thu_muc_cong_bo.lop_co_so import DuLieuRongError, LoiDuAn, kiem_tra_bang
+from .lam_sach import CHUA_PHAN_LOAI, KHONG_RO
+from .lop_co_so import DuLieuRongError, LoiDuAn, kiem_tra_bang
+
+STATUSES = ('DOAJ_APC_YES', 'DOAJ_APC_NO', 'DOAJ_APC_UNKNOWN', 'NOT_MATCHED_DOAJ')
 
 COT_PHAN_TICH = [
     "id", "publication_year", "country_code", "oa_status",

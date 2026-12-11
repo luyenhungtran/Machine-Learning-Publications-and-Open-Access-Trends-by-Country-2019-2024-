@@ -1,6 +1,6 @@
 import logging
-from src.thu_muc_cong_bo.cau_hinh import mac_dinh
-from src.thu_muc_cong_bo.nap import KhachApiCrossref
+from src.cong_bo_ml.cau_hinh import mac_dinh
+from src.cong_bo_ml.nap import KhachApiCrossref
 
 # Bật hiển thị log ra màn hình để theo dõi tiến trình tải từng trang/từng năm
 logging.basicConfig(
@@ -27,7 +27,7 @@ def main():
     print("\n--- 3. Đang tải dữ liệu bài báo Crossref ---")
     # toan_bo=False: tải giới hạn theo 'tran_nam' trong configs.yaml (chạy nhanh để test)
     # toan_bo=True: tải toàn bộ dữ liệu thật
-    meta_crossref = khach_api.tai(toan_bo=False)
+    meta_crossref = khach_api.tai(toan_bo=True)
     print("Xong Crossref! Thống kê:", meta_crossref['years'])
 
 if __name__ == '__main__':
