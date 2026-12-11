@@ -222,7 +222,7 @@ class BoTongHop:
         bang = pd.crosstab(ct["publication_year"], ct["oa_status"], normalize="index") * 100
         return bang.reset_index()
 
-# ----------------------------------------------------------------- Nhóm quan tâm
+    # ----------------------------------------------------------------- Nhóm quan tâm
     def so_sanh_nhom_quan_tam(self, df: pd.DataFrame) -> pd.DataFrame:
         """Theo năm: thị phần và tỷ lệ OA của nhóm quan tâm (ASEAN) so với toàn bộ.
 
@@ -634,3 +634,211 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
     bo = BoTongHop()
     return bo.theo_cot(df, theo)
 
+
+class BoTraLoiCauHoi:
+    """Rút các con số trả lời Q1–Q3 từ bảng tổng hợp, thành từ điển ghi ra tom_tat.json."""
+
+    def __init__(
+        self, cach_dem: str, nguong: int, so_quoc_gia_top: int, seed: int, ten_nhom: str = ""
+    ) -> None:
+        self._cach_dem = cach_dem
+        self._nguong = nguong
+        self._top = so_quoc_gia_top
+        self._seed = seed
+        self._ten_nhom = ten_nhom
+
+    @staticmethod
+    def _lam_tron(x: float) -> float:
+        """Làm tròn 2 chữ số; ép float vì kiểu số của NumPy không ghi JSON gọn."""
+        return round(float(x), 2)
+
+    @classmethod
+    def _theo_nam(cls, bang: pd.DataFrame) -> dict[int, float]:
+        """{nam: ty_le_oa_pct lam tron} tu bang co cot publication_year, ty_le_oa_pct."""
+        ket_qua = {}
+        for nam, ty_le in zip(bang["publication_year"], bang["ty_le_oa_pct"]):
+            ket_qua[int(nam)] = cls._lam_tron(ty_le)
+        return ket_qua
+
+    def _q1(self, bang: dict[str, pd.DataFrame]) -> dict[str, Any]:
+        tp = bang[f"thi_phan_{self._cach_dem}"]
+        top = tp.head(self._top)
+        danh_sach_top = []
+        for ma, diem, thi_phan in zip(top["country_code"], top["diem"], top["thi_phan_pct"]):
+            danh_sach_top.append({
+                "quoc_gia": ma,
+                "diem": self._lam_tron(diem),
+                "thi_phan_pct": self._lam_tron(thi_phan),
+            })
+        # Đếm đầy đủ: bài nhiều nước tính cho mỗi nước nên tổng thị phần mọi nước > 100%.
+        # Ghi tổng này để người đọc không hiểu nhầm thị phần top-N là "% số bài".
+        tong_moi_qg = self._lam_tron(tp["thi_phan_pct"].sum())
+        if self._cach_dem == DEM_DAY_DU:
+            ghi_chu = (f"Đếm đầy đủ: tổng thị phần mọi quốc gia là {tong_moi_qg}% (> 100% do "
+                       "bài hợp tác nhiều nước). Thị phần là % số bài có mặt quốc gia đó, "
+                       "không cộng dồn thành % số bài.")
+        else:
+            ghi_chu = "Đếm phân đoạn: tổng thị phần mọi quốc gia bằng 100%."
+        return {
+            "cach_dem": self._cach_dem,
+            "top": danh_sach_top,
+            "thi_phan_top_cong_lai_pct": self._lam_tron(top["thi_phan_pct"].sum()),
+            "tong_thi_phan_moi_quoc_gia_pct": tong_moi_qg,
+            "ghi_chu_thi_phan": ghi_chu,
+            "nguong_toi_thieu": self._nguong,
+            "ty_so_cao_thap_top": BoTongHop.ty_so_cao_thap(tp, self._nguong, self._top),
+            "ty_so_cao_thap_toan_bo": BoTongHop.ty_so_cao_thap(tp, self._nguong),
+        }
+
+    def _q2(self, bang: dict[str, pd.DataFrame]) -> dict[str, Any]:
+        oa = bang["oa_theo_nam"].sort_values("publication_year")
+        dau = oa.iloc[0]
+        cuoi = oa.iloc[-1]
+        return {
+            "ty_le_oa_theo_nam_pct": self._theo_nam(oa),
+            "nam_dau": int(dau["publication_year"]),
+            "nam_cuoi": int(cuoi["publication_year"]),
+            "thay_doi_diem_pct": self._lam_tron(cuoi["ty_le_oa_pct"] - dau["ty_le_oa_pct"]),
+        }
+
+    def _nhom_quan_tam(self, bang: dict[str, pd.DataFrame]) -> dict[str, Any] | None:
+        if "so_sanh_nhom_quan_tam" not in bang:
+            return None
+        ss = bang["so_sanh_nhom_quan_tam"]
+        theo_nam = []
+        for i in range(len(ss)):
+            hang = ss.iloc[i]
+            ty_le_nhom = hang["ty_le_oa_nhom_pct"]
+            if pd.isna(ty_le_nhom):
+                ty_le_nhom = None
+            else:
+                ty_le_nhom = self._lam_tron(ty_le_nhom)
+            theo_nam.append({
+                "nam": int(hang["publication_year"]),
+                "thi_phan_nhom_pct": self._lam_tron(hang["thi_phan_nhom_pct"]),
+                "ty_le_oa_nhom_pct": ty_le_nhom,
+                "ty_le_oa_toan_bo_pct": self._lam_tron(hang["ty_le_oa_pct"]),
+            })
+        return {"ten": self._ten_nhom, "theo_nam": theo_nam}
+
+    def _doi_chieu_quoc_gia(self, bang: dict[str, pd.DataFrame]) -> dict[str, Any] | None:
+        """{co_quoc_gia / khong_ro_quoc_gia: so bai, ty trong, ty le OA, co cau oa_status}."""
+        if "doi_chieu_co_quoc_gia" not in bang:
+            return None
+        ket_qua: dict[str, Any] = {}
+        for _, hang in bang["doi_chieu_co_quoc_gia"].iterrows():
+            ten = "co_quoc_gia" if bool(hang["co_quoc_gia"]) else "khong_ro_quoc_gia"
+            muc: dict[str, Any] = {"so_cong_trinh": int(hang["so_cong_trinh"])}
+            for cot, gia_tri in hang.items():
+                if cot.endswith("_pct") and not pd.isna(gia_tri):
+                    muc[cot] = self._lam_tron(gia_tri)
+            ket_qua[ten] = muc
+        if "co_quoc_gia_theo_nha_xuat_ban" in bang:
+            nxb = bang["co_quoc_gia_theo_nha_xuat_ban"]
+            nxb = nxb[nxb["nha_xuat_ban"] != "Khác"].head(5)
+            ket_qua["theo_nha_xuat_ban_top5"] = [
+                {"nha_xuat_ban": str(h["nha_xuat_ban"]),
+                 "so_cong_trinh": int(h["so_cong_trinh"]),
+                 "ty_le_co_quoc_gia_pct": self._lam_tron(h["ty_le_co_quoc_gia_pct"]),
+                 "ty_trong_mau_co_quoc_gia_pct": self._lam_tron(h["ty_trong_mau_co_quoc_gia_pct"])}
+                for _, h in nxb.iterrows()
+            ]
+        return ket_qua
+
+    def _q3(self, bang: dict[str, pd.DataFrame]) -> dict[str, Any] | None:
+        if "hinh_thuc_oa_theo_nhom" not in bang:
+            return None
+        ht = bang["hinh_thuc_oa_theo_nhom"]
+        ca_ky = ht[ht["publication_year"] == 0]           # năm 0 = cả giai đoạn
+
+        # Cơ cấu hình thức OA cả giai đoạn: {nhóm: {hình thức: %}}.
+        co_cau: dict[str, dict[str, float]] = {}
+        for nhom, g in ca_ky.groupby("nhom", sort=True):
+            co_cau[nhom] = {}
+            for hinh_thuc, ty_le in zip(g["hinh_thuc"], g["ty_le_pct"]):
+                co_cau[nhom][hinh_thuc] = self._lam_tron(ty_le)
+
+        oa_nhom = bang["oa_theo_nam_theo_nhom"]
+        ty_le_oa = {}
+        so_ct = {}
+        for nhom, g in oa_nhom.groupby("nhom", sort=True):
+            ty_le_oa[nhom] = self._theo_nam(g)
+            so_ct[nhom] = int(g["so_cong_trinh"].sum())
+
+        ket_qua: dict[str, Any] = {
+            "nhom_dan_dau": list(bang["nhom_dan_dau"]["country_code"]),
+            "so_cong_trinh": so_ct,
+            "co_cau_hinh_thuc_oa_ca_giai_doan_pct": co_cau,
+            "ty_le_oa_theo_nam_pct": ty_le_oa,
+        }
+        # Chênh lệch (điểm %) = nhóm dẫn đầu - phần còn lại.
+        if NHOM_DAN_DAU in co_cau and NHOM_CON_LAI in co_cau:
+            for ten in (TRA_PHI, KIM_CUONG):
+                chenh = (co_cau[NHOM_DAN_DAU].get(ten, 0.0)
+                         - co_cau[NHOM_CON_LAI].get(ten, 0.0))
+                ket_qua[f"chenh_lech_{ten}_dan_dau_tru_con_lai_diem_pct"] = self._lam_tron(chenh)
+        return ket_qua
+
+    def tra_loi(self, bang: dict[str, pd.DataFrame]) -> dict[str, Any]:
+        """Rut cac con so tra loi tu bang tong hop.
+
+        Tham so:
+            bang: tu dien bang do tao_bang_tong_hop tra ve.
+
+        Tra ve:
+            Tu dien ket qua san sang ghi JSON.
+
+        Ngoai le:
+            LoiDuAn: khi thieu mot bang bat buoc.
+        """
+        can = ["tong_quan", f"thi_phan_{self._cach_dem}", "oa_theo_nam"]
+        thieu = []
+        for ten in can:
+            if ten not in bang:
+                thieu.append(ten)
+        if thieu:
+            raise LoiDuAn(f"tra_loi_cau_hoi: thiếu bảng {thieu}.")
+
+        tq = bang["tong_quan"].iloc[0]
+        so_sanh = []
+        if "so_sanh_phuong_phap" in bang:
+            so_sanh = bang["so_sanh_phuong_phap"].to_dict(orient="records")
+        return {
+            "seed": self._seed,
+            "pham_vi": str(tq["pham_vi"]),
+            "so_dong": int(tq["so_dong"]),
+            "so_cong_trinh": int(tq["so_cong_trinh"]),
+            "so_quoc_gia": int(tq["so_quoc_gia"]),
+            "ket_qua": {
+                "q1_thi_phan_quoc_gia": self._q1(bang),
+                "q2_oa_theo_nam": self._q2(bang),
+                "q3_hinh_thuc_oa_dan_dau_va_con_lai": self._q3(bang),
+                "nhom_quan_tam": self._nhom_quan_tam(bang),
+                "doi_chieu_co_quoc_gia": self._doi_chieu_quoc_gia(bang),
+            },
+            "so_sanh_phuong_phap": so_sanh,
+        }
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tinh cac con so tra loi cau hoi phan tich.
+
+    Tham so:
+        df: bang da lam sach va ghep nguon (cot trong COT_PHAN_TICH).
+
+    Tra ve:
+        Tu dien ket qua (seed, so_cong_trinh, ket_qua q1..q3, so_sanh_phuong_phap)
+        dung de ghi khoa "ket_qua" cua ket_qua/tom_tat.json.
+
+    Ngoai le:
+        DuLieuRongError: khi bang rong hoac la_oa thieu toan bo.
+        ThieuCotError: khi thieu cot phan tich.
+    """
+    cau_hinh = CauHinh.hien_hanh()
+    bang = tao_bang_tong_hop(df, cau_hinh)
+    ten_nhom, _ = cau_hinh.nhom_quan_tam
+    bo = BoTraLoiCauHoi(
+        cau_hinh.cach_dem_quoc_gia, cau_hinh.nguong_toi_thieu,
+        cau_hinh.so_quoc_gia_top, cau_hinh.seed, ten_nhom,
+    )
+    return bo.tra_loi(bang)
