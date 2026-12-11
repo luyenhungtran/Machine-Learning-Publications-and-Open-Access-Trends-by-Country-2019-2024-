@@ -1,0 +1,175 @@
+{"utc": "2026-11-28T13:39:04.831542+00:00", "url": "https://api.crossref.org/works?query=machine+learning&rows=1", "status": 200, "content_type": "application/json", "sample": "{\"status\":\"ok\",\"message-type\":\"work-list\",\"message-version\":\"1.0.0\",\"message\":{\"facets\":{},\"total-results\":3116980,\"items\":[{\"indexed\":{\"date-parts\":[[2026,11,14]],\"date-time\":\"2026-11-14T02:01:07Z\",\"timestamp\":1794621667744,\"version\":\"4.9.1\"},\"reference-count\":0,\"publisher\":\"Oxford University Press\",\"isbn-type\":[{\"value\":\"9780198828044\",\"type\":\"print\"},{\"value\":\"9780191883873\",\"type\":\"electronic\"}],\"content-domain\":{\"domain\":[],\"crossmark-restriction\":false},\"published-print\":{\"date-parts\":[[2019,11,28]]},\"abstract\":\"<p>This chapter\\u2019s goal is to show how to apply machine learning algorithms in a general setting using some classic methods. In particular, it demonstrates how to apply three important machine learning algorithms, a support vector classifier (SVC), a random forest classifier (RFC), and a multilayer perceptron (MLP). While many of the methods studied later go beyond these now classic methods, this does not mean that these methods are obsolete. Also, the algorithms discussed here provide some form of baseline to discuss advanced methods like probabilistic reasoning and deep learning. The aim here is to demonstrate that applying machine learning methods based on mach"}
+{"utc": "2026-11-28T13:39:06.433835+00:00", "url": "https://doaj.org/csv", "status": 200, "content_type": "binary/octet-stream", "sample": "Journal title,Journal URL,URL in DOAJ,When did the journal start to publish all content using an open license?,Alternative title,Journal ISSN (print version),Journal EISSN (online version),Keywords,Languages in which the journal accepts manuscripts,Publisher,Country of publisher,Other organisation,Country of other organisation,Journal license,License attributes,URL for license terms,Machine-readable CC licensing information embedded or displayed in articles,Author holds copyright without restrictions,Copyright information URL,Review process,Review process information URL,Journal plagiarism screening policy,URL for journal's aims & scope,URL for the Editorial Board page,URL for journal's instructions for authors,Average number of weeks between article submission and publication,APC,APC information URL,APC amount,Journal waiver policy (for developing country authors etc),Waiver policy information URL,Has other fees,Other fees information URL,Preservation Services,Preservation Service: national library,Preservation information URL,Deposit policy directory,URL for deposit policy,Persistent article identifiers,Does the journal comply to DOAJ's definition of open access?,Continues,Contin"}
+{"utc": "2026-11-28T13:39:07.239134+00:00", "url": "https://api.ror.org/", "status": 200, "content_type": "application/json", "sample": "{\"organizations\":\"https://api.ror.org/v2/organizations\"}"}
+2026-11-28 13:40:13,697 WARNING Không có mailto: dùng public pool, không phải polite pool.
+2026-11-28 13:40:15,713 ERROR Lỗi dự án
+Traceback (most recent call last):
+  File "/workspace/work/nhom08_cong_bo_hoc_may/src/cong_bo_ml/nap.py", line 61, in get
+    r.raise_for_status()
+  File "/workspace/work/nhom08_cong_bo_hoc_may/.venv/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.crossref.org/works?query=machine+learning&filter=from-pub-date%3A2019-01-01%2Cuntil-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&rows=200&cursor=%2A&select=DOI%2Ctitle%2Cauthor%2Cabstract%2Cpublished-print%2Cpublished-online%2Cissued%2Ccontainer-title%2CISSN%2Cissn-type%2Cpublisher%2Csubject%2Cis-referenced-by-count%2Creference-count%2Ctype%2Clicense%2Crelation
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/work/nhom08_cong_bo_hoc_may/chay.py", line 28, in main
+    api.tai()
+  File "/workspace/work/nhom08_cong_bo_hoc_may/src/cong_bo_ml/nap.py", line 92, in tai
+    payload = self.get(c['endpoint'], params=params).json()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/nhom08_cong_bo_hoc_may/src/cong_bo_ml/nap.py", line 65, in get
+    raise LoiApiError(f'Không tải được {url}: {exc}') from exc
+cong_bo_ml.lop_co_so.LoiApiError: Không tải được https://api.crossref.org/works: 400 Client Error: Bad Request for url: https://api.crossref.org/works?query=machine+learning&filter=from-pub-date%3A2019-01-01%2Cuntil-pub-date%3A2019-12-31%2Ctype%3Ajournal-article&rows=200&cursor=%2A&select=DOI%2Ctitle%2Cauthor%2Cabstract%2Cpublished-print%2Cpublished-online%2Cissued%2Ccontainer-title%2CISSN%2Cissn-type%2Cpublisher%2Csubject%2Cis-referenced-by-count%2Creference-count%2Ctype%2Clicense%2Crelation
+2026-11-28 13:40:36,283 WARNING Không có mailto: dùng public pool, không phải polite pool.
+2026-11-28 13:40:38,002 INFO Crossref năm 2019 trang 1: 200
+2026-11-28 13:40:38,450 INFO Crossref năm 2019 trang 2: 400
+2026-11-28 13:40:39,943 INFO Crossref năm 2019 trang 3: 600
+2026-11-28 13:40:41,331 INFO Crossref năm 2019 trang 4: 800
+2026-11-28 13:40:42,087 INFO Crossref năm 2019 trang 5: 1000
+2026-11-28 13:40:47,638 INFO Crossref năm 2020 trang 1: 200
+2026-11-28 13:40:48,318 INFO Crossref năm 2020 trang 2: 400
+2026-11-28 13:40:49,007 INFO Crossref năm 2020 trang 3: 600
+2026-11-28 13:40:49,470 INFO Crossref năm 2020 trang 4: 800
+2026-11-28 13:40:51,562 INFO Crossref năm 2020 trang 5: 1000
+2026-11-28 13:40:52,302 INFO Crossref năm 2021 trang 1: 200
+2026-11-28 13:40:52,851 INFO Crossref năm 2021 trang 2: 400
+2026-11-28 13:40:53,355 INFO Crossref năm 2021 trang 3: 600
+2026-11-28 13:40:53,916 INFO Crossref năm 2021 trang 4: 800
+2026-11-28 13:40:54,358 INFO Crossref năm 2021 trang 5: 1000
+2026-11-28 13:40:55,152 INFO Crossref năm 2022 trang 1: 200
+2026-11-28 13:40:55,899 INFO Crossref năm 2022 trang 2: 400
+2026-11-28 13:40:56,560 INFO Crossref năm 2022 trang 3: 600
+2026-11-28 13:40:57,156 INFO Crossref năm 2022 trang 4: 800
+2026-11-28 13:40:57,706 INFO Crossref năm 2022 trang 5: 1000
+2026-11-28 13:40:58,460 INFO Crossref năm 2023 trang 1: 200
+2026-11-28 13:40:59,306 INFO Crossref năm 2023 trang 2: 400
+2026-11-28 13:40:59,812 INFO Crossref năm 2023 trang 3: 600
+2026-11-28 13:41:00,254 INFO Crossref năm 2023 trang 4: 800
+2026-11-28 13:41:00,753 INFO Crossref năm 2023 trang 5: 1000
+2026-11-28 13:41:01,819 INFO Crossref năm 2024 trang 1: 200
+2026-11-28 13:41:02,560 INFO Crossref năm 2024 trang 2: 400
+2026-11-28 13:41:03,125 INFO Crossref năm 2024 trang 3: 600
+2026-11-28 13:41:03,581 INFO Crossref năm 2024 trang 4: 800
+2026-11-28 13:41:04,154 INFO Crossref năm 2024 trang 5: 1000
+2026-11-28 13:41:12,818 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:12,818 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:12,821 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:12,824 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:12,827 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:24,149 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:24,150 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:24,154 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:24,157 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:24,160 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:59,095 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:59,095 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:59,098 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:59,101 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:41:59,104 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:13,606 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:13,607 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:13,610 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:13,613 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:13,616 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:32,523 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:32,524 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:32,527 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:32,530 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:43:32,533 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:46:57,978 WARNING Không có mailto: dùng public pool, không phải polite pool.
+2026-11-28 13:47:00,387 INFO Crossref năm 2019 trang 1: 1000
+2026-11-28 13:47:02,287 INFO Crossref năm 2019 trang 2: 2000
+2026-11-28 13:47:04,208 INFO Crossref năm 2019 trang 3: 3000
+2026-11-28 13:47:05,952 INFO Crossref năm 2019 trang 4: 4000
+2026-11-28 13:47:07,268 INFO Crossref năm 2019 trang 5: 5000
+2026-11-28 13:47:08,446 INFO Crossref năm 2019 trang 6: 6000
+2026-11-28 13:47:09,411 INFO Crossref năm 2019 trang 7: 7000
+2026-11-28 13:47:10,475 INFO Crossref năm 2019 trang 8: 8000
+2026-11-28 13:47:11,611 INFO Crossref năm 2019 trang 9: 9000
+2026-11-28 13:47:12,908 INFO Crossref năm 2019 trang 10: 10000
+2026-11-28 13:47:14,384 INFO Crossref năm 2020 trang 1: 1000
+2026-11-28 13:47:15,515 INFO Crossref năm 2020 trang 2: 2000
+2026-11-28 13:47:16,519 INFO Crossref năm 2020 trang 3: 3000
+2026-11-28 13:47:17,651 INFO Crossref năm 2020 trang 4: 4000
+2026-11-28 13:47:18,847 INFO Crossref năm 2020 trang 5: 5000
+2026-11-28 13:47:19,885 INFO Crossref năm 2020 trang 6: 6000
+2026-11-28 13:47:20,829 INFO Crossref năm 2020 trang 7: 7000
+2026-11-28 13:47:22,299 INFO Crossref năm 2020 trang 8: 8000
+2026-11-28 13:47:23,506 INFO Crossref năm 2020 trang 9: 9000
+2026-11-28 13:47:24,411 INFO Crossref năm 2020 trang 10: 10000
+2026-11-28 13:47:25,715 INFO Crossref năm 2021 trang 1: 1000
+2026-11-28 13:47:27,042 INFO Crossref năm 2021 trang 2: 2000
+2026-11-28 13:47:28,169 INFO Crossref năm 2021 trang 3: 3000
+2026-11-28 13:47:29,235 INFO Crossref năm 2021 trang 4: 4000
+2026-11-28 13:47:30,228 INFO Crossref năm 2021 trang 5: 5000
+2026-11-28 13:47:31,414 INFO Crossref năm 2021 trang 6: 6000
+2026-11-28 13:47:32,350 INFO Crossref năm 2021 trang 7: 7000
+2026-11-28 13:47:33,761 INFO Crossref năm 2021 trang 8: 8000
+2026-11-28 13:47:36,632 INFO Crossref năm 2021 trang 9: 9000
+2026-11-28 13:47:37,746 INFO Crossref năm 2021 trang 10: 10000
+2026-11-28 13:47:39,104 INFO Crossref năm 2022 trang 1: 1000
+2026-11-28 13:47:40,418 INFO Crossref năm 2022 trang 2: 2000
+2026-11-28 13:47:41,724 INFO Crossref năm 2022 trang 3: 3000
+2026-11-28 13:47:43,625 INFO Crossref năm 2022 trang 4: 4000
+2026-11-28 13:47:44,806 INFO Crossref năm 2022 trang 5: 5000
+2026-11-28 13:47:46,116 INFO Crossref năm 2022 trang 6: 6000
+2026-11-28 13:47:47,361 INFO Crossref năm 2022 trang 7: 7000
+2026-11-28 13:47:48,620 INFO Crossref năm 2022 trang 8: 8000
+2026-11-28 13:47:49,986 INFO Crossref năm 2022 trang 9: 9000
+2026-11-28 13:47:50,853 INFO Crossref năm 2022 trang 10: 10000
+2026-11-28 13:47:52,193 INFO Crossref năm 2023 trang 1: 1000
+2026-11-28 13:47:55,178 INFO Crossref năm 2023 trang 2: 2000
+2026-11-28 13:47:56,304 INFO Crossref năm 2023 trang 3: 3000
+2026-11-28 13:47:57,355 INFO Crossref năm 2023 trang 4: 4000
+2026-11-28 13:47:58,683 INFO Crossref năm 2023 trang 5: 5000
+2026-11-28 13:48:00,243 INFO Crossref năm 2023 trang 6: 6000
+2026-11-28 13:48:01,716 INFO Crossref năm 2023 trang 7: 7000
+2026-11-28 13:48:03,027 INFO Crossref năm 2023 trang 8: 8000
+2026-11-28 13:48:04,247 INFO Crossref năm 2023 trang 9: 9000
+2026-11-28 13:48:05,303 INFO Crossref năm 2023 trang 10: 10000
+2026-11-28 13:48:06,890 INFO Crossref năm 2024 trang 1: 1000
+2026-11-28 13:48:08,102 INFO Crossref năm 2024 trang 2: 2000
+2026-11-28 13:48:08,991 INFO Crossref năm 2024 trang 3: 3000
+2026-11-28 13:48:10,198 INFO Crossref năm 2024 trang 4: 4000
+2026-11-28 13:48:11,725 INFO Crossref năm 2024 trang 5: 5000
+2026-11-28 13:48:13,044 INFO Crossref năm 2024 trang 6: 6000
+2026-11-28 13:48:14,188 INFO Crossref năm 2024 trang 7: 7000
+2026-11-28 13:48:15,617 INFO Crossref năm 2024 trang 8: 8000
+2026-11-28 13:48:16,963 INFO Crossref năm 2024 trang 9: 9000
+2026-11-28 13:48:19,415 INFO Crossref năm 2024 trang 10: 10000
+2026-11-28 13:48:51,155 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:48:51,156 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:48:51,159 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:48:51,162 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:48:51,165 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:50:27,515 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:50:27,515 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:50:27,519 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:50:27,522 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:50:27,525 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:51:16,525 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:51:16,526 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:51:16,529 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:51:16,532 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:51:16,535 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:52:18,025 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:52:18,026 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:52:18,029 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:52:18,032 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 13:52:18,035 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:13:34,961 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:13:34,961 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:13:34,964 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:13:34,967 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:13:34,970 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:15:01,809 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:15:01,810 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:15:01,813 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:15:01,817 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-28 14:15:01,819 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-30 22:37:50,098 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-30 22:37:50,100 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-30 22:37:50,104 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-30 22:37:50,106 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-11-30 22:37:50,106 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.

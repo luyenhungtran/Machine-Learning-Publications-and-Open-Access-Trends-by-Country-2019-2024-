@@ -1,0 +1,91 @@
+"""Tra cứu ROR offline từ snapshot chính thức; chỉ ghép chính xác và đơn nghĩa."""
+import csv
+import io
+import re
+import unicodedata
+import zipfile
+from collections import defaultdict
+import pandas as pd
+import pycountry
+from .lam_sach import countries, quoc_gia, doi_chuan
+
+
+def normalize(value):
+    return re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', value).strip()).casefold()
+
+
+class ChiMucRor:
+    """Chỉ mục ID và tên chính thức ROR, bỏ tên không đơn nghĩa theo quốc gia."""
+    def __init__(self, path):
+        self.by_id = {}
+        names = defaultdict(set)
+        with zipfile.ZipFile(path) as archive:
+            fname = next(n for n in archive.namelist() if n.endswith('.csv'))
+            with archive.open(fname) as stream:
+                for row in csv.DictReader(io.TextIOWrapper(stream, encoding='utf-8')):
+                    cc = row['locations.geonames_details.country_code'].strip()
+                    if not re.fullmatch('[A-Z]{2}', cc):
+                        continue
+                    country = pycountry.countries.get(alpha_2=cc)
+                    if not country:
+                        continue
+                    code = country.alpha_3
+                    self.by_id[row['id'].lower()] = code
+                    name = normalize(row['names.types.ror_display'])
+                    if row['status'] == 'active' and len(name) >= 15:
+                        names[name].add(code)
+        self.by_name = {k: next(iter(v)) for k, v in names.items() if len(v) == 1}
+
+    def affiliation(self, aff):
+        code_id = set()
+        for entry in aff.get('id', []):
+            if isinstance(entry, dict) and str(entry.get('id-type', '')).lower() == 'ror':
+                val = str(entry.get('id', '')).strip().lower()
+                val = val if val.startswith('https://ror.org/') else 'https://ror.org/' + val
+                if val in self.by_id:
+                    code_id.add(self.by_id[val])
+        places = aff.get('place', [])
+        if isinstance(places, str):
+            places = [places]
+        place_codes = {quoc_gia(re.split(r'[,;]', p)[-1]) for p in places if isinstance(p, str)} - {None}
+        raw_name = aff.get('name', '')
+        name = raw_name if isinstance(raw_name, str) else ''
+        name_codes = set()
+        for part in (name, re.split(r'[,;]', name)[0]):
+            match = self.by_name.get(normalize(part))
+            if match:
+                name_codes.add(match)
+        # Lấy ID trước, sau đó tên; khi tên xung đột địa điểm khai báo, bỏ ghép tên.
+        from_ror = code_id if code_id else name_codes
+        if not code_id and place_codes and from_ror and not (from_ror & place_codes):
+            from_ror = set()
+        return from_ror, place_codes, bool(code_id), bool(name_codes and not code_id)
+
+    def enrich(self, raw, cleaned):
+        authors_by_doi = {}
+        for row in raw.to_dict('records'):
+            key = doi_chuan(row.get('DOI'))
+            if key and key not in authors_by_doi:
+                authors_by_doi[key] = row.get('author', [])
+        values = []
+        for row in cleaned.to_dict('records'):
+            authors = authors_by_doi.get(row['doi'], [])
+            old, _ = countries(authors)
+            ror_codes, places = set(), set()
+            id_hit = name_hit = False
+            for author in authors if isinstance(authors, list) else []:
+                if not isinstance(author, dict):
+                    continue
+                for aff in author.get('affiliation', []):
+                    if isinstance(aff, dict):
+                        r, p, i, n = self.affiliation(aff)
+                        ror_codes.update(r); places.update(p)
+                        id_hit |= i; name_hit |= n and bool(r)
+            baseline = set(old)
+            with_ror = baseline | ror_codes
+            final = with_ror | places
+            values.append({'doi': row['doi'], 'country_before': '|'.join(sorted(baseline)),
+                           'country_after_ror': '|'.join(sorted(with_ror)),
+                           'country_codes': '|'.join(sorted(final)), 'ror_id_match': id_hit,
+                           'ror_name_match': name_hit, 'place_match': bool(places)})
+        return pd.DataFrame(values)

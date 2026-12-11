@@ -1,0 +1,189 @@
+{
+  "nhom": "08",
+  "thanh_vien": [
+    "24110201 Trần Hùng Luyện",
+    "24110198 Nguyễn Vương Hữu Lộc",
+    "24110218 Cam Vĩ Phong"
+  ],
+  "cau_hoi": "Phân bố công bố học máy, hợp tác và khác biệt trích dẫn theo snapshot DOAJ/APC",
+  "nguon_du_lieu": {
+    "crossref_metadata": {
+      "endpoint": "https://api.crossref.org/works",
+      "query": "machine learning",
+      "utc": "2026-11-28T13:46:57.981950+00:00",
+      "tran_nam": 10000,
+      "rows": 1000,
+      "years": {
+        "2019": {
+          "total_results": 69528,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 59528
+        },
+        "2020": {
+          "total_results": 89981,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 79981
+        },
+        "2021": {
+          "total_results": 115727,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 105727
+        },
+        "2022": {
+          "total_results": 138761,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 128761
+        },
+        "2023": {
+          "total_results": 159080,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 149080
+        },
+        "2024": {
+          "total_results": 191754,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 181754
+        }
+      },
+      "errors": []
+    },
+    "doaj_metadata": {
+      "url": "https://doaj.org/csv",
+      "utc": "2026-11-28T13:46:57.978071+00:00",
+      "sha256": "ad2ab675f5a9df9938c16645d1a0b5b8491c8dd20f3feb3e5a8815892e07eba3",
+      "bytes": 26044241,
+      "rows": 23672,
+      "header": [
+        "Journal title",
+        "Journal URL",
+        "URL in DOAJ",
+        "When did the journal start to publish all content using an open license?",
+        "Alternative title",
+        "Journal ISSN (print version)",
+        "Journal EISSN (online version)",
+        "Keywords",
+        "Languages in which the journal accepts manuscripts",
+        "Publisher",
+        "Country of publisher",
+        "Other organisation",
+        "Country of other organisation",
+        "Journal license",
+        "License attributes",
+        "URL for license terms",
+        "Machine-readable CC licensing information embedded or displayed in articles",
+        "Author holds copyright without restrictions",
+        "Copyright information URL",
+        "Review process",
+        "Review process information URL",
+        "Journal plagiarism screening policy",
+        "URL for journal's aims & scope",
+        "URL for the Editorial Board page",
+        "URL for journal's instructions for authors",
+        "Average number of weeks between article submission and publication",
+        "APC",
+        "APC information URL",
+        "APC amount",
+        "Journal waiver policy (for developing country authors etc)",
+        "Waiver policy information URL",
+        "Has other fees",
+        "Other fees information URL",
+        "Preservation Services",
+        "Preservation Service: national library",
+        "Preservation information URL",
+        "Deposit policy directory",
+        "URL for deposit policy",
+        "Persistent article identifiers",
+        "Does the journal comply to DOAJ's definition of open access?",
+        "Continues",
+        "Continued By",
+        "LCC Codes",
+        "Subscribe to Open",
+        "Mirror Journal",
+        "Open Journals Collective",
+        "Subjects",
+        "Added on Date",
+        "Last updated Date",
+        "Last Full Review Date",
+        "Number of Article Records",
+        "Most Recent Article Added"
+      ]
+    },
+    "ror_metadata": {
+      "url": "https://zenodo.org/api/records/24378467/files/v2.16-2026-11-19-ror-data.zip/content",
+      "doi": "10.5281/zenodo.24378467",
+      "version": "v2.16-2026-11-19",
+      "utc": "2026-11-28T13:47:23.800805+00:00",
+      "size": 40861154,
+      "md5": "0769f596ca9e8ebf87224a1ad93a7722",
+      "sha256": "40bdfe53bcf8c5216ce9f1af35ab07b4851aa6083738654ac6c570834f98136b"
+    }
+  },
+  "so_dong_tho": 60000,
+  "so_dong_sach": 28525,
+  "thong_ke_lam_sach": {
+    "gia_tri_thieu": 43977,
+    "ban_ghi_trung": 0,
+    "kieu_sai": 0,
+    "danh_muc_chuan_hoa": 131
+  },
+  "loai_khong_lien_quan": 31356,
+  "loai_nam_ngoai_pham_vi": 13,
+  "loai_tieu_de_rut_bai": 106,
+  "ket_qua": {
+    "so_bai": 28525,
+    "so_bai_co_quoc_gia": 8379,
+    "so_bai_hop_tac_quoc_te": 2695,
+    "quoc_gia_dan_dau": "China",
+    "cr5_full": 0.6427199064405646,
+    "doaj": {
+      "NOT_MATCHED_DOAJ": 24686,
+      "DOAJ_APC_YES": 3380,
+      "DOAJ_APC_NO": 459
+    }
+  },
+  "hinh": [
+    "ket_qua/hinh/h1_top10_quoc_gia.png",
+    "ket_qua/hinh/h2_xu_huong_oa_2019_2024.png",
+    "ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png",
+    "ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png"
+  ],
+  "quoc_gia_truoc_ror": 7973,
+  "quoc_gia_sau_ror": 8343,
+  "quoc_gia_sau_cung": 8379,
+  "ly_do_loc": {
+    "loai_khong_khop_tu_khoa": 31356,
+    "giu_title": 28059,
+    "giu_abstract": 585
+  },
+  "kiem_tra_mau_100": {
+    "n": 100,
+    "bang_cheo": {
+      "(False, 'khong_chac')": 10,
+      "(False, 'khong_lien_quan')": 31,
+      "(False, 'lien_quan')": 12,
+      "(True, 'khong_lien_quan')": 1,
+      "(True, 'lien_quan')": 46
+    }
+  },
+  "bang": [
+    "ket_qua/bang/b1_san_luong_quoc_gia.csv",
+    "ket_qua/bang/b2_xu_huong_oa_theo_nam.csv",
+    "ket_qua/bang/b3_co_cau_oa_theo_nhom_quoc_gia.csv",
+    "ket_qua/bang/b4_trich_dan_theo_hinh_thuc.csv"
+  ],
+  "seed": 42,
+  "phien_ban_python": "3.12.14",
+  "thoi_gian_chay_giay": 30.076707349000003
+}

@@ -1,0 +1,381 @@
+{
+  "nhom": "08",
+  "thanh_vien": [
+    "24110201 Trần Hùng Luyện",
+    "24110198 Nguyễn Vương Hữu Lộc",
+    "24110218 Cam Vĩ Phong"
+  ],
+  "cau_hoi": "Quốc gia, hợp tác và trích dẫn theo DOAJ/APC trong mẫu truy vấn machine learning",
+  "nguon_du_lieu": {
+    "crossref_metadata": {
+      "endpoint": "https://api.crossref.org/works",
+      "query": "machine learning",
+      "utc": "2026-11-28T13:46:57.981950+00:00",
+      "tran_nam": 10000,
+      "rows": 1000,
+      "years": {
+        "2019": {
+          "total_results": 69528,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 59528
+        },
+        "2020": {
+          "total_results": 89981,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 79981
+        },
+        "2021": {
+          "total_results": 115727,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 105727
+        },
+        "2022": {
+          "total_results": 138761,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 128761
+        },
+        "2023": {
+          "total_results": 159080,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 149080
+        },
+        "2024": {
+          "total_results": 191754,
+          "downloaded": 10000,
+          "unique_doi": 10000,
+          "pages": 10,
+          "not_downloaded": 181754
+        }
+      },
+      "errors": []
+    },
+    "doaj_metadata": {
+      "url": "https://doaj.org/csv",
+      "utc": "2026-11-28T13:46:57.978071+00:00",
+      "sha256": "ad2ab675f5a9df9938c16645d1a0b5b8491c8dd20f3feb3e5a8815892e07eba3",
+      "bytes": 26044241,
+      "rows": 23672,
+      "header": [
+        "Journal title",
+        "Journal URL",
+        "URL in DOAJ",
+        "When did the journal start to publish all content using an open license?",
+        "Alternative title",
+        "Journal ISSN (print version)",
+        "Journal EISSN (online version)",
+        "Keywords",
+        "Languages in which the journal accepts manuscripts",
+        "Publisher",
+        "Country of publisher",
+        "Other organisation",
+        "Country of other organisation",
+        "Journal license",
+        "License attributes",
+        "URL for license terms",
+        "Machine-readable CC licensing information embedded or displayed in articles",
+        "Author holds copyright without restrictions",
+        "Copyright information URL",
+        "Review process",
+        "Review process information URL",
+        "Journal plagiarism screening policy",
+        "URL for journal's aims & scope",
+        "URL for the Editorial Board page",
+        "URL for journal's instructions for authors",
+        "Average number of weeks between article submission and publication",
+        "APC",
+        "APC information URL",
+        "APC amount",
+        "Journal waiver policy (for developing country authors etc)",
+        "Waiver policy information URL",
+        "Has other fees",
+        "Other fees information URL",
+        "Preservation Services",
+        "Preservation Service: national library",
+        "Preservation information URL",
+        "Deposit policy directory",
+        "URL for deposit policy",
+        "Persistent article identifiers",
+        "Does the journal comply to DOAJ's definition of open access?",
+        "Continues",
+        "Continued By",
+        "LCC Codes",
+        "Subscribe to Open",
+        "Mirror Journal",
+        "Open Journals Collective",
+        "Subjects",
+        "Added on Date",
+        "Last updated Date",
+        "Last Full Review Date",
+        "Number of Article Records",
+        "Most Recent Article Added"
+      ]
+    },
+    "ror_metadata": {
+      "url": "https://zenodo.org/api/records/24378467/files/v2.16-2026-11-19-ror-data.zip/content",
+      "doi": "10.5281/zenodo.24378467",
+      "version": "v2.16-2026-11-19",
+      "utc": "2026-11-28T13:47:23.800805+00:00",
+      "size": 40861154,
+      "md5": "0769f596ca9e8ebf87224a1ad93a7722",
+      "sha256": "40bdfe53bcf8c5216ce9f1af35ab07b4851aa6083738654ac6c570834f98136b"
+    }
+  },
+  "so_dong_tho": 60000,
+  "so_dong_sach": 59847,
+  "thong_ke_lam_sach": {
+    "gia_tri_thieu": 43977,
+    "ban_ghi_trung": 0,
+    "kieu_sai": 0,
+    "danh_muc_chuan_hoa": 131
+  },
+  "loai_nam_ngoai_pham_vi": 17,
+  "loai_tieu_de_rut_bai": 136,
+  "ket_qua": {
+    "so_bai": 59847,
+    "so_bai_co_quoc_gia": 17100,
+    "so_bai_hop_tac_quoc_te": 5235,
+    "quoc_gia_dan_dau": "China",
+    "cr5_full": 0.6424272818455367,
+    "doaj": {
+      "NOT_MATCHED_DOAJ": 53116,
+      "DOAJ_APC_YES": 5412,
+      "DOAJ_APC_NO": 1319
+    }
+  },
+  "hinh": [
+    "ket_qua\\hinh\\h1_top10_quoc_gia.png",
+    "ket_qua\\hinh\\h2_xu_huong_oa_2019_2024.png",
+    "ket_qua\\hinh\\h3_co_cau_oa_top10_vs_con_lai.png",
+    "ket_qua\\hinh\\h4_trich_dan_theo_hinh_thuc.png",
+    "ket_qua\\hinh\\h5_nhay_cam_affiliation.png"
+  ],
+  "quoc_gia_truoc_ror": 15993,
+  "quoc_gia_sau_ror": 17022,
+  "quoc_gia_sau_cung": 17100,
+  "ly_do_loc": {
+    "loai_nam_ngoai_pham_vi": 17,
+    "loai_tieu_de_rut_bai": 136,
+    "giu": 59847
+  },
+  "nhay_cam_affiliation": {
+    "cau_hinh": {
+      "min_bai_moi_tap_chi_nam": 30,
+      "min_ty_le_affiliation": 0.8,
+      "nam_panel_co_dinh": [
+        2022,
+        2023,
+        2024
+      ]
+    },
+    "so_tap_chi_panel_co_dinh": 6,
+    "tap_chi_panel_co_dinh": [
+      "Academy of Management Learning &amp; Education",
+      "IEEE Transactions on Circuits and Systems for Video Technology",
+      "IEEE Transactions on Cognitive and Developmental Systems",
+      "IEEE Transactions on Cybernetics",
+      "IEEE Transactions on Intelligent Transportation Systems",
+      "IEEE Transactions on Neural Networks and Learning Systems"
+    ],
+    "mau_so_theo_nam": [
+      {
+        "tap": "toan_bo",
+        "nam": 2019,
+        "so_doi": 9706,
+        "so_tap_chi": 2856,
+        "so_day_du_tat_ca_tac_gia": 1997,
+        "ty_le_day_du_tat_ca_tac_gia": 0.20574902122398517,
+        "so_doi_biet_quoc_gia": 1324,
+        "ty_le_biet_quoc_gia": 0.13641046775190604
+      },
+      {
+        "tap": "toan_bo",
+        "nam": 2020,
+        "so_doi": 10012,
+        "so_tap_chi": 2783,
+        "so_day_du_tat_ca_tac_gia": 2033,
+        "ty_le_day_du_tat_ca_tac_gia": 0.20305633240111864,
+        "so_doi_biet_quoc_gia": 1372,
+        "ty_le_biet_quoc_gia": 0.13703555733120257
+      },
+      {
+        "tap": "toan_bo",
+        "nam": 2021,
+        "so_doi": 9948,
+        "so_tap_chi": 2502,
+        "so_day_du_tat_ca_tac_gia": 1840,
+        "ty_le_day_du_tat_ca_tac_gia": 0.18496180136710896,
+        "so_doi_biet_quoc_gia": 1389,
+        "ty_le_biet_quoc_gia": 0.1396260554885404
+      },
+      {
+        "tap": "toan_bo",
+        "nam": 2022,
+        "so_doi": 10146,
+        "so_tap_chi": 2050,
+        "so_day_du_tat_ca_tac_gia": 3806,
+        "ty_le_day_du_tat_ca_tac_gia": 0.37512320126158094,
+        "so_doi_biet_quoc_gia": 3403,
+        "ty_le_biet_quoc_gia": 0.3354031145278928
+      },
+      {
+        "tap": "toan_bo",
+        "nam": 2023,
+        "so_doi": 10033,
+        "so_tap_chi": 1844,
+        "so_day_du_tat_ca_tac_gia": 4896,
+        "ty_le_day_du_tat_ca_tac_gia": 0.4879896342071165,
+        "so_doi_biet_quoc_gia": 4498,
+        "ty_le_biet_quoc_gia": 0.44832054221070466
+      },
+      {
+        "tap": "toan_bo",
+        "nam": 2024,
+        "so_doi": 10002,
+        "so_tap_chi": 1548,
+        "so_day_du_tat_ca_tac_gia": 5401,
+        "ty_le_day_du_tat_ca_tac_gia": 0.5399920015996801,
+        "so_doi_biet_quoc_gia": 5114,
+        "ty_le_biet_quoc_gia": 0.5112977404519096
+      },
+      {
+        "tap": "tap_chi_nam_day_du",
+        "nam": 2019,
+        "so_doi": 34,
+        "so_tap_chi": 1,
+        "so_day_du_tat_ca_tac_gia": 33,
+        "ty_le_day_du_tat_ca_tac_gia": 0.9705882352941176,
+        "so_doi_biet_quoc_gia": 23,
+        "ty_le_biet_quoc_gia": 0.6764705882352942
+      },
+      {
+        "tap": "tap_chi_nam_day_du",
+        "nam": 2020,
+        "so_doi": 71,
+        "so_tap_chi": 2,
+        "so_day_du_tat_ca_tac_gia": 71,
+        "ty_le_day_du_tat_ca_tac_gia": 1.0,
+        "so_doi_biet_quoc_gia": 61,
+        "ty_le_biet_quoc_gia": 0.8591549295774648
+      },
+      {
+        "tap": "tap_chi_nam_day_du",
+        "nam": 2021,
+        "so_doi": 102,
+        "so_tap_chi": 1,
+        "so_day_du_tat_ca_tac_gia": 101,
+        "ty_le_day_du_tat_ca_tac_gia": 0.9901960784313726,
+        "so_doi_biet_quoc_gia": 95,
+        "ty_le_biet_quoc_gia": 0.9313725490196079
+      },
+      {
+        "tap": "tap_chi_nam_day_du",
+        "nam": 2022,
+        "so_doi": 1254,
+        "so_tap_chi": 9,
+        "so_day_du_tat_ca_tac_gia": 1110,
+        "ty_le_day_du_tat_ca_tac_gia": 0.8851674641148325,
+        "so_doi_biet_quoc_gia": 1084,
+        "ty_le_biet_quoc_gia": 0.8644338118022329
+      },
+      {
+        "tap": "tap_chi_nam_day_du",
+        "nam": 2023,
+        "so_doi": 2968,
+        "so_tap_chi": 33,
+        "so_day_du_tat_ca_tac_gia": 2968,
+        "ty_le_day_du_tat_ca_tac_gia": 1.0,
+        "so_doi_biet_quoc_gia": 2908,
+        "ty_le_biet_quoc_gia": 0.9797843665768194
+      },
+      {
+        "tap": "tap_chi_nam_day_du",
+        "nam": 2024,
+        "so_doi": 3675,
+        "so_tap_chi": 33,
+        "so_day_du_tat_ca_tac_gia": 3671,
+        "ty_le_day_du_tat_ca_tac_gia": 0.9989115646258503,
+        "so_doi_biet_quoc_gia": 3597,
+        "ty_le_biet_quoc_gia": 0.9787755102040816
+      },
+      {
+        "tap": "tap_chi_co_dinh",
+        "nam": 2019,
+        "so_doi": 0,
+        "so_tap_chi": 0,
+        "so_day_du_tat_ca_tac_gia": 0,
+        "ty_le_day_du_tat_ca_tac_gia": null,
+        "so_doi_biet_quoc_gia": 0,
+        "ty_le_biet_quoc_gia": null
+      },
+      {
+        "tap": "tap_chi_co_dinh",
+        "nam": 2020,
+        "so_doi": 0,
+        "so_tap_chi": 0,
+        "so_day_du_tat_ca_tac_gia": 0,
+        "ty_le_day_du_tat_ca_tac_gia": null,
+        "so_doi_biet_quoc_gia": 0,
+        "ty_le_biet_quoc_gia": null
+      },
+      {
+        "tap": "tap_chi_co_dinh",
+        "nam": 2021,
+        "so_doi": 0,
+        "so_tap_chi": 0,
+        "so_day_du_tat_ca_tac_gia": 0,
+        "ty_le_day_du_tat_ca_tac_gia": null,
+        "so_doi_biet_quoc_gia": 0,
+        "ty_le_biet_quoc_gia": null
+      },
+      {
+        "tap": "tap_chi_co_dinh",
+        "nam": 2022,
+        "so_doi": 1129,
+        "so_tap_chi": 6,
+        "so_day_du_tat_ca_tac_gia": 1001,
+        "ty_le_day_du_tat_ca_tac_gia": 0.8866253321523472,
+        "so_doi_biet_quoc_gia": 979,
+        "ty_le_biet_quoc_gia": 0.8671390611160319
+      },
+      {
+        "tap": "tap_chi_co_dinh",
+        "nam": 2023,
+        "so_doi": 1153,
+        "so_tap_chi": 6,
+        "so_day_du_tat_ca_tac_gia": 1153,
+        "ty_le_day_du_tat_ca_tac_gia": 1.0,
+        "so_doi_biet_quoc_gia": 1135,
+        "ty_le_biet_quoc_gia": 0.98438855160451
+      },
+      {
+        "tap": "tap_chi_co_dinh",
+        "nam": 2024,
+        "so_doi": 1703,
+        "so_tap_chi": 6,
+        "so_day_du_tat_ca_tac_gia": 1701,
+        "ty_le_day_du_tat_ca_tac_gia": 0.998825601879037,
+        "so_doi_biet_quoc_gia": 1664,
+        "ty_le_biet_quoc_gia": 0.9770992366412213
+      }
+    ]
+  },
+  "bang": [
+    "ket_qua\\bang\\b1_san_luong_quoc_gia.csv",
+    "ket_qua\\bang\\b2_xu_huong_oa_theo_nam.csv",
+    "ket_qua\\bang\\b3_co_cau_oa_theo_nhom_quoc_gia.csv",
+    "ket_qua\\bang\\b4_trich_dan_theo_hinh_thuc.csv"
+  ],
+  "seed": 42,
+  "phien_ban_python": "3.12.14",
+  "thoi_gian_chay_giay": 210.4690000000046
+}

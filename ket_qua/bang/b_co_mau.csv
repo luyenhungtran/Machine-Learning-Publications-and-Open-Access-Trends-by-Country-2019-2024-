@@ -1,0 +1,9 @@
+bang,so_doi,so_dong_nhom,ghi_chu
+b1_san_luong_quoc_gia,17100,139.0,Full counting có thể cộng nhiều lượt trên một DOI; nhóm dưới 30 cờ duoi_30.
+b2_xu_huong_oa_theo_nam,59847,6.0,"6 năm, cờ dưới 30 cho từng nhãn."
+b3_co_cau_oa_theo_nhom_quoc_gia,59847,15.0,2 ô hiện diện dưới 30; ô không xuất hiện là 0.
+b4_trich_dan_theo_hinh_thuc,59847,18.0,0 ô hiện diện dưới 30; nhóm không xuất hiện là 0.
+nhay_cam_tap_chi_nam_day_du,8104,,"Các cặp tạp chí–năm đạt ngưỡng, xem mẫu số từng năm"
+nhay_cam_panel_co_dinh,3985,,"Các tạp chí cố định 2022–2024, xem mẫu số từng năm"
+ML_train,39812,,"2019–2022, mỗi DOI một quan sát"
+ML_test,20035,,"2023–2024; dương 4072, âm 15963"

@@ -1,0 +1,52 @@
+{
+  "endpoint": "https://api.crossref.org/works",
+  "query": "machine learning",
+  "utc": "2026-11-28T13:40:36.283216+00:00",
+  "tran_nam": 1000,
+  "rows": 200,
+  "years": {
+    "2019": {
+      "total_results": 69528,
+      "downloaded": 1000,
+      "unique_doi": 1000,
+      "pages": 5,
+      "not_downloaded": 68528
+    },
+    "2020": {
+      "total_results": 89981,
+      "downloaded": 1000,
+      "unique_doi": 1000,
+      "pages": 5,
+      "not_downloaded": 88981
+    },
+    "2021": {
+      "total_results": 115727,
+      "downloaded": 1000,
+      "unique_doi": 1000,
+      "pages": 5,
+      "not_downloaded": 114727
+    },
+    "2022": {
+      "total_results": 138761,
+      "downloaded": 1000,
+      "unique_doi": 1000,
+      "pages": 5,
+      "not_downloaded": 137761
+    },
+    "2023": {
+      "total_results": 159080,
+      "downloaded": 1000,
+      "unique_doi": 1000,
+      "pages": 5,
+      "not_downloaded": 158080
+    },
+    "2024": {
+      "total_results": 191754,
+      "downloaded": 1000,
+      "unique_doi": 1000,
+      "pages": 5,
+      "not_downloaded": 190754
+    }
+  },
+  "errors": []
+}
