@@ -1,5 +1,6 @@
 """Điều phối các giai đoạn offline, ghi lại metadata và kết quả."""
 import json
+import logging
 import platform
 import re
 import time
@@ -14,6 +15,10 @@ from .ror import ChiMucRor
 from .lien_quan import danh_gia_lien_quan
 from .nhay_cam import affiliation_day_du, nhay_cam, ve_nhay_cam
 
+# Nhật ký ghi vào ket_qua/nhat_ky.log (chay.py cấu hình logging.basicConfig). Mỗi dòng có
+# sẵn thời điểm (asctime), nên log "bắt đầu" ở đầu mỗi giai đoạn là đủ ghi thời điểm.
+logger = logging.getLogger(__name__)
+
 
 def run(config, phase):
     # config: đối tượng cấu hình đọc từ cau_hinh.yaml (config.values là dict, config.root là
@@ -26,12 +31,17 @@ def run(config, phase):
     pdir = root / 'data/processed'; pdir.mkdir(parents=True, exist_ok=True)
 
     # ---- 1. Nạp và làm sạch ----
+    logger.info('lam-sach: bắt đầu (giai đoạn gọi: %s)', phase)
     # Đọc mọi tệp JSON Crossref đã tải thành một bảng thô (mỗi dòng một bản ghi Crossref).
     raw = NguonCrossrefJson(root / 'data/raw/crossref_works').doc()
     # Làm phẳng, chuẩn hoá DOI/ISSN/ngày/tên tạp chí/abstract, bỏ DOI trùng (lam_sach.py).
     cleaned = lam_sach(raw)
     # Đếm số ô thiếu, bản ghi trùng, kiểu sai, ô đã chuẩn hoá để báo cáo.
     stats = thong_ke_lam_sach(raw, cleaned)
+    logger.info('lam-sach: vào %d bản ghi Crossref, ra %d bài (mỗi DOI một dòng), '
+                'loại %d (DOI sai dạng hoặc trùng)',
+                len(raw), len(cleaned), len(raw) - len(cleaned))
+    logger.info('lam-sach: thống kê khuyết tật %s', stats)
 
     # ---- 2. Lọc ----
     # Lọc năm: chỉ giữ năm nằm trong cấu hình (2019-2024). ~in_period là các dòng bị loại.
@@ -68,9 +78,15 @@ def run(config, phase):
                      'loai_tieu_de_rut_bai': explicit_retractions,
                      'giu': len(cleaned)}
     pd.Series(filter_counts, name='so_bai').rename_axis('ly_do').to_csv(bdir / 'b_ly_do_loc.csv')
+    so_truoc_loc = len(cleaned) + outside_period + out_of_topic + explicit_retractions
+    logger.info('loc: vào %d bài, ra %d bài, loại %d: ngoài năm %d, ngoài chủ đề %d, '
+                'tiêu đề rút bài %d', so_truoc_loc, len(cleaned), so_truoc_loc - len(cleaned),
+                outside_period, out_of_topic, explicit_retractions)
     # Năm chỉ tải được một phần (2024: 31/192 trang): giữ dòng, đánh cờ.
     partial_years = config.values.get('nam_chua_du_lieu') or []
     cleaned['nam_chua_du'] = cleaned.publication_year.isin(partial_years)
+    logger.info('loc: %d bài thuộc năm chưa đủ dữ liệu %s (giữ lại, đánh cờ nam_chua_du)',
+                int(cleaned['nam_chua_du'].sum()), partial_years)
 
     # ---- 3. Bổ sung quốc gia bằng ROR ----
     # Chỉ chạy khi đã tải bản ROR; không có thì giữ quốc gia lấy từ tên nước trong affiliation.
@@ -100,6 +116,11 @@ def run(config, phase):
             audit['khong_ro'] = audit.so_bai - audit.sau_cung
             audit['ty_le_khong_ro'] = audit.khong_ro / audit.so_bai
             audit.sort_values('so_bai', ascending=False).to_csv(bdir / f'b_quoc_gia_thieu_theo_{col}.csv')
+        logger.info('ror: %d bài; có quốc gia trước ROR %d, sau ROR %d, sau cùng %d',
+                    len(cleaned), int(cleaned.has_country_before.sum()),
+                    int(cleaned.has_country_after_ror.sum()), int(cleaned.has_country_final.sum()))
+    else:
+        logger.warning('ror: không có %s, bỏ qua bước bổ sung quốc gia', ror_path.name)
     # Cờ "mọi tác giả đều có affiliation", dùng cho phân tích độ nhạy.
     cleaned['affiliation_tat_ca_tac_gia'] = affiliation_day_du(raw, cleaned)
 
@@ -108,6 +129,8 @@ def run(config, phase):
     # Khớp ISSN với DOAJ để biết tạp chí OA hay không, có thu APC hay không.
     # enriched: bảng bài thêm cột DOAJ; journals: bảng tạp chí DOAJ.
     enriched, journals = BoGhepNguon(doaj).ghep(cleaned)
+    logger.info('doaj: vào %d bài, %d tạp chí DOAJ; ra %d bài, trạng thái %s', len(cleaned),
+                len(doaj), len(enriched), enriched['apc_status'].value_counts().to_dict())
     # wc: bảng (bài × quốc gia); tables: [b1, b2, b3, b4] trả lời câu hỏi.
     enriched, wc, tables = BoTraLoiCauHoi().tao_bang(enriched)
     # So sánh kết quả khi chỉ giữ bài/tạp chí có affiliation đầy đủ.
@@ -134,24 +157,29 @@ def run(config, phase):
             bdir / 'b_apc_theo_don_vi.csv', index=False)
     journals.to_csv(pdir / 'journal_lookup.csv', index=False)
     print('[xong] lam-sach')
+    logger.info('phan-tich: bắt đầu, vào %d bài, %d dòng (bài × quốc gia)', len(enriched), len(wc))
     # Ghi bốn bảng trả lời câu hỏi; zip ghép từng bảng với tên tệp của nó.
     names = ['b1_san_luong_quoc_gia.csv', 'b2_xu_huong_oa_theo_nam.csv',
              'b3_co_cau_oa_theo_nhom_quoc_gia.csv', 'b4_trich_dan_theo_hinh_thuc.csv']
     for t, name in zip(tables, names):
         t.to_csv(bdir / name, index=False)
     print('[xong] phan-tich')
+    logger.info('phan-tich: ra %d bảng: %s', len(names), ', '.join(names))
 
     # ---- 5. Vẽ hình ----
     # Chỉ vẽ khi gọi bieu-do hoặc tat-ca. Đường dẫn ghi tương đối so với thư mục gốc.
     figures = []
     if phase in ['bieu-do', 'tat-ca']:
+        logger.info('bieu-do: bắt đầu, vào %d bảng', len(tables))
         paths = NguoiVeBieuDo().ve(*tables, root / 'ket_qua/hinh')
         figures = [str(p.relative_to(root)) for p in paths]
         extra = root / 'ket_qua/hinh/h5_nhay_cam_affiliation.png'
         ve_nhay_cam(sensitivity_trends, extra, config.values['plot']['dpi'])
         figures.append(str(extra.relative_to(root)))
         print('[xong] bieu-do')
+        logger.info('bieu-do: ra %d hình: %s', len(figures), ', '.join(figures))
     if phase == 'mo-hinh':  # ngoài phạm vi đề (mục 2.2), chỉ chạy khi gọi riêng
+        logger.info('mo-hinh: bắt đầu, vào %d bài', len(enriched))
         MoHinhDuBao(config).chay(enriched, bdir)
         print('[xong] mo-hinh')
 
@@ -183,3 +211,5 @@ def run(config, phase):
                'phien_ban_python': platform.python_version(), 'thoi_gian_chay_giay': time.monotonic() - start}
     # ensure_ascii=False: giữ tiếng Việt có dấu thay vì \uXXXX.
     (root / 'ket_qua/tom_tat.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
+    logger.info('tom_tat: ghi ket_qua/tom_tat.json, tổng thời gian %.1f giây',
+                summary['thoi_gian_chay_giay'])
