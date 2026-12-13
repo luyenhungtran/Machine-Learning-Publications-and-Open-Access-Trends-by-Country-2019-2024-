@@ -1,5 +1,8 @@
 """Độ nhạy theo độ đầy đủ affiliation và mẫu tạp chí cố định."""
+from __future__ import annotations
+
 from pathlib import Path
+from typing import Any
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -8,7 +11,7 @@ import matplotlib.pyplot as plt
 from .lam_sach import doi_chuan
 
 
-def affiliation_day_du(raw, df):
+def affiliation_day_du(raw: pd.DataFrame, df: pd.DataFrame) -> pd.Series:
     """Một bài đầy đủ nếu có tác giả và mọi tác giả có ít nhất một affiliation không rỗng."""
     values = {}
     for row in raw.to_dict('records'):
@@ -38,7 +41,8 @@ def affiliation_day_du(raw, df):
     return df.doi.map(values).fillna(False).astype(bool)
 
 
-def nhay_cam(df, wc, config, target):
+def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any,
+             target: str | Path) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
     """So sánh toàn mẫu, nhóm tạp chí–năm đủ và panel tạp chí cố định."""
     target = Path(target)
     cfg = config.values['phan_tich_nhay_cam']
@@ -96,7 +100,7 @@ def nhay_cam(df, wc, config, target):
     return summary, trends, common
 
 
-def ve_nhay_cam(trends, out, dpi):
+def ve_nhay_cam(trends: pd.DataFrame, out: str | Path, dpi: int) -> None:
     """Đường tỷ trọng fractional có khoảng trống khi không có mẫu."""
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
     for ax, country in zip(axes, ['CHN', 'USA']):
