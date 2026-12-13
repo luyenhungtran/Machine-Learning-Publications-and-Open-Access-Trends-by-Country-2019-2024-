@@ -11,6 +11,7 @@ from .bieu_do import NguoiVeBieuDo
 from .mo_hinh import MoHinhDuBao
 from .lop_co_so import DuLieuRongError
 from .ror import ChiMucRor
+from .lien_quan import danh_gia_lien_quan
 from .nhay_cam import affiliation_day_du, nhay_cam, ve_nhay_cam
 
 
@@ -25,6 +26,16 @@ def run(config, phase):
     in_period = cleaned.publication_year.isin(config.values['nam'])
     outside_period = int((~in_period).sum())
     cleaned = cleaned.loc[in_period].copy()
+    # Lọc chủ đề: notebook 1_1 thấy 61% bản ghi tải về không về học máy.
+    out_of_topic = 0
+    if config.values.get('loc_chu_de', True):
+        words = config.values['crossref']['tu_khoa'] + config.values['crossref'].get(
+            'tu_khoa_bosung_tu_mau', [])
+        relevance = danh_gia_lien_quan(cleaned, words)
+        relevance.ly_do.value_counts().rename_axis('ly_do').rename('so_bai').to_csv(
+            bdir / 'b_ly_do_loc_chu_de.csv')
+        out_of_topic = int((~relevance.lien_quan).sum())
+        cleaned = cleaned.loc[relevance.lien_quan].copy()
     retracted = cleaned.title.fillna('').str.contains(config.values['retraction_title_pattern'], case=False, regex=True)
     cleaned.loc[retracted, ['doi', 'title', 'publication_year']].to_csv(
         bdir / 'b_loai_tieu_de_rut_bai.csv', index=False)
@@ -33,9 +44,13 @@ def run(config, phase):
     if cleaned.empty:
         raise DuLieuRongError('Không còn bài sau lọc năm và tiêu đề rút bài')
     filter_counts = {'loai_nam_ngoai_pham_vi': outside_period,
+                     'loai_ngoai_chu_de': out_of_topic,
                      'loai_tieu_de_rut_bai': explicit_retractions,
                      'giu': len(cleaned)}
     pd.Series(filter_counts, name='so_bai').rename_axis('ly_do').to_csv(bdir / 'b_ly_do_loc.csv')
+    # Năm chỉ tải được một phần (2024: 31/192 trang): giữ dòng, đánh cờ.
+    partial_years = config.values.get('nam_chua_du_lieu') or []
+    cleaned['nam_chua_du'] = cleaned.publication_year.isin(partial_years)
     ror_path = root / 'data/external/ror-v2.16.zip'
     if ror_path.exists():
         ror = ChiMucRor(ror_path)
@@ -85,12 +100,13 @@ def run(config, phase):
     print('[xong] phan-tich')
     figures = []
     if phase in ['bieu-do', 'tat-ca']:
-        figures = [str(p.relative_to(root)) for p in NguoiVeBieuDo().ve(enriched, root / 'ket_qua/hinh')]
+        paths = NguoiVeBieuDo().ve(*tables, root / 'ket_qua/hinh')
+        figures = [str(p.relative_to(root)) for p in paths]
         extra = root / 'ket_qua/hinh/h5_nhay_cam_affiliation.png'
         ve_nhay_cam(sensitivity_trends, extra, config.values['plot']['dpi'])
         figures.append(str(extra.relative_to(root)))
         print('[xong] bieu-do')
-    if phase in ['mo-hinh', 'tat-ca']:
+    if phase == 'mo-hinh':  # ngoài phạm vi đề (mục 2.2), chỉ chạy khi gọi riêng
         MoHinhDuBao(config).chay(enriched, bdir)
         print('[xong] mo-hinh')
     metadata = {}
@@ -104,6 +120,7 @@ def run(config, phase):
                'thong_ke_lam_sach': stats,
                'loai_nam_ngoai_pham_vi': outside_period,
                'loai_tieu_de_rut_bai': explicit_retractions,
+               'so_bai_nam_chua_du': int(enriched['nam_chua_du'].sum()),
                'ket_qua': BoTraLoiCauHoi().tra_loi(enriched), 'hinh': figures,
                'quoc_gia_truoc_ror': int(enriched['has_country_before'].sum()) if 'has_country_before' in enriched else None,
                'quoc_gia_sau_ror': int(enriched['has_country_after_ror'].sum()) if 'has_country_after_ror' in enriched else None,
