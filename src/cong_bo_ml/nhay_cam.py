@@ -14,11 +14,10 @@ from .lam_sach import doi_chuan
 def affiliation_day_du(raw: pd.DataFrame, df: pd.DataFrame) -> pd.Series:
     """Một bài đầy đủ nếu có tác giả và mọi tác giả có ít nhất một affiliation không rỗng."""
     values = {}
-    for row in raw.to_dict('records'):
-        doi = doi_chuan(row.get('DOI'))
+    for key, authors in zip(raw.DOI, raw.get('author', [None] * len(raw))):
+        doi = doi_chuan(key)
         if not doi or doi in values:
             continue
-        authors = row.get('author')
         if not isinstance(authors, list) or not authors:
             values[doi] = False
             continue
@@ -54,7 +53,8 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any,
     grouped['ty_le_biet_quoc_gia'] = grouped.n_biet_quoc_gia / grouped.n_doi
     grouped['du_dieu_kien'] = ((grouped.n_doi >= cfg['min_bai_moi_tap_chi_nam']) &
                                (grouped.ty_le_day_du >= cfg['min_ty_le_affiliation']))
-    grouped.to_csv(target / 'b_nhay_cam_affiliation_tap_chi_nam.csv', index=False)
+    if config.values.get('xuat_bang_chi_tiet', False):
+        grouped.to_csv(target / 'b_nhay_cam_affiliation_tap_chi_nam.csv', index=False)
     qualifying = grouped.loc[grouped.du_dieu_kien, ['journal_title', 'publication_year']]
     valid = eligible.merge(qualifying, on=['journal_title', 'publication_year'], how='inner')
     panel_years = cfg['nam_panel_co_dinh']
@@ -62,7 +62,8 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any,
     common = sorted(panel[panel == len(panel_years)].index.tolist())
     fixed = valid[valid.journal_title.isin(common) & valid.publication_year.isin(panel_years)]
     cohorts = {'toan_bo': df, 'tap_chi_nam_day_du': valid, 'tap_chi_co_dinh': fixed}
-    top = (wc.groupby('country_code').doi.nunique().sort_values(ascending=False).head(10).index.tolist())
+    # Dùng cùng thứ tự phụ theo mã nước như B1 khi đồng hạng.
+    top = wc.groupby('country_code').doi.nunique().nlargest(10).index.tolist()
     names = wc.drop_duplicates('country_code').set_index('country_code').country_name.to_dict()
     summary_rows, country_rows = [], []
     for cohort, frame in cohorts.items():
@@ -91,29 +92,38 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any,
                     'full_share': full / full_denominator if full_denominator else np.nan,
                     'fractional_share': frac / countries if countries else np.nan})
     summary = pd.DataFrame(summary_rows)
-    trends = pd.DataFrame(country_rows)
+    trends = pd.DataFrame(country_rows, columns=[
+        'tap', 'nam', 'country_code', 'country_name', 'so_doi_trong_tap',
+        'so_doi_biet_quoc_gia', 'so_luot_gan_quoc_gia', 'full', 'fractional',
+        'full_share', 'fractional_share'])
     summary.to_csv(target / 'b_nhay_cam_affiliation_mau_so.csv', index=False)
     trends.to_csv(target / 'b_nhay_cam_affiliation_quoc_gia.csv', index=False)
-    (target / 'b_nhay_cam_affiliation_panel.csv').write_text(
-        'journal_title\n' + '\n'.join('"' + name.replace('"', '""') + '"' for name in common) + '\n',
-        encoding='utf-8')
+    if config.values.get('xuat_bang_chi_tiet', False):
+        pd.DataFrame({'journal_title': common}).to_csv(
+            target / 'b_nhay_cam_affiliation_panel.csv', index=False)
     return summary, trends, common
 
 
 def ve_nhay_cam(trends: pd.DataFrame, out: str | Path, dpi: int) -> None:
     """Đường tỷ trọng fractional có khoảng trống khi không có mẫu."""
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
+    labels = {'toan_bo': 'Toàn bộ mẫu', 'tap_chi_nam_day_du': 'Tạp chí đủ dữ liệu theo năm',
+              'tap_chi_co_dinh': 'Nhóm tạp chí cố định'}
     for ax, country in zip(axes, ['CHN', 'USA']):
         data = trends[trends.country_code.eq(country)]
+        if data.empty:
+            ax.text(.5, .5, 'Không có dữ liệu trong nhóm 10 nước dẫn đầu',
+                    transform=ax.transAxes, ha='center', va='center', fontsize=9)
         for group, vals in data.groupby('tap'):
             vals = vals.sort_values('nam')
-            ax.plot(vals.nam, vals.fractional_share * 100, marker='o', label=group)
+            ax.plot(vals.nam, vals.fractional_share * 100, marker='o', label=labels.get(group, group))
         ax.set_title(country)
         ax.set_xlabel('Năm xuất bản')
-        ax.set_ylabel('% fractional / DOI biết quốc gia')
+        ax.set_ylabel('Tỷ trọng theo cách đếm phân số (%)')
         ax.set_ylim(bottom=0, top=100)
         ax.set_xticks(sorted(trends.nam.unique()))
-    axes[-1].legend(fontsize=7, loc='upper left')
+        if not data.empty:
+            ax.legend(fontsize=8, loc='upper left')
     fig.suptitle('Độ nhạy theo độ đầy đủ affiliation — các tập chọn khác nhau')
     fig.tight_layout()
     fig.savefig(out, dpi=dpi)

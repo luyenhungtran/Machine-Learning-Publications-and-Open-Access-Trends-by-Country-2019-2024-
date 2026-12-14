@@ -105,13 +105,13 @@ class ChiMucRor:
             Bang moi bai mot dong: country_before, country_after_ror, country_codes, co khop.
         """
         authors_by_doi = {}
-        for row in raw.to_dict('records'):
-            key = doi_chuan(row.get('DOI'))
+        for doi, authors in zip(raw.DOI, raw.get('author', [None] * len(raw))):
+            key = doi_chuan(doi)
             if key and key not in authors_by_doi:
-                authors_by_doi[key] = row.get('author', [])
+                authors_by_doi[key] = authors
         values = []
-        for row in cleaned.to_dict('records'):
-            authors = authors_by_doi.get(row['doi'], [])
+        for doi in cleaned.doi:
+            authors = authors_by_doi.get(doi, [])
             old, _ = countries(authors)
             ror_codes, places = set(), set()
             id_hit = name_hit = False
@@ -126,7 +126,7 @@ class ChiMucRor:
             baseline = set(old)
             with_ror = baseline | ror_codes
             final = with_ror | places
-            values.append({'doi': row['doi'], 'country_before': '|'.join(sorted(baseline)),
+            values.append({'doi': doi, 'country_before': '|'.join(sorted(baseline)),
                            'country_after_ror': '|'.join(sorted(with_ror)),
                            'country_codes': '|'.join(sorted(final)), 'ror_id_match': id_hit,
                            'ror_name_match': name_hit, 'place_match': bool(places)})

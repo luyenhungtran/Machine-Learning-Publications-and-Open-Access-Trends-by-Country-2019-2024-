@@ -26,7 +26,7 @@ assert set(MAU) == set(NHAN_STATUS) == set(STATUSES), \
 NHAN_NHOM = {'top10_any': 'Có quốc gia top 10',
              'rest': 'Các nước còn lại',
              'unknown': 'Không rõ quốc gia'}
-NHAN_QT = {True: 'có hợp tác QT', False: 'không hợp tác QT'}
+NHAN_QT = {True: 'nhiều quốc gia', False: 'một quốc gia'}
 
 
 class NguoiVeBieuDo:
@@ -67,6 +67,7 @@ class NguoiVeBieuDo:
                title='Top 10 quốc gia (xếp theo full counting): full và fractional')
         for c in ax.containers:
             ax.bar_label(c, fmt='%.1f', padding=2, fontsize=7)
+        ax.margins(x=.18)
         ax.legend()
         paths.append(self._luu(fig, out / 'h1_top10_quoc_gia.png'))
 

@@ -61,4 +61,4 @@ def test_resume_kiem_chung_cache_that(tmp_path, monkeypatch):
     metadata = api.tai()
     assert metadata['years']['2019']['downloaded'] == 21
     assert (folder / '2019_0000.json').read_bytes() == original
-    assert json.loads((folder / '2019_0002.json').read_text())['message']['items'] == pages[2]['message']['items']
+    assert json.loads((folder / '2019_0002.json').read_text(encoding= 'utf-8'))['message']['items'] == pages[2]['message']['items']

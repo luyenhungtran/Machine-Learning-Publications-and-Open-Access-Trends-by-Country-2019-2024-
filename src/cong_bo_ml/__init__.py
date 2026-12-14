@@ -20,4 +20,5 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    return NguoiVeBieuDo().ve(df, thu_muc_ra)
+    _, _, tables = BoTraLoiCauHoi().tao_bang(df)
+    return NguoiVeBieuDo().ve(*tables, thu_muc_ra)

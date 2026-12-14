@@ -60,15 +60,19 @@ def country_table(df: pd.DataFrame) -> pd.DataFrame:
         Bảng có các cột ``COT_BANG_QUOC_GIA``; rỗng nếu không bài nào có quốc gia.
     """
     rows = []
-    for r in df.to_dict('records'):
-        codes = _tach_ma(r.get('country_codes'))
+    names = {}
+    columns = ['doi', 'publication_year', 'country_codes']
+    columns += [c for c in ('country_before', 'country_after_ror') if c in df]
+    selected = df.loc[df.country_codes.fillna('').ne(''), columns]
+    for values in selected.itertuples(index=False, name=None):
+        row = dict(zip(columns, values))
+        codes = _tach_ma(row['country_codes'])
         for code in codes:
-            obj = pycountry.countries.get(alpha_3=code)
-            rows.append({'doi': r['doi'], 'country_code': code,
-                         'country_name': obj.name if obj else code,
-                         'country_confidence': _do_tin_cay(code, r),
-                         'publication_year': r['publication_year'],
-                         'fractional': 1 / len(codes)})
+            if code not in names:
+                obj = pycountry.countries.get(alpha_3=code)
+                names[code] = obj.name if obj else code
+            rows.append((row['doi'], code, names[code], _do_tin_cay(code, row),
+                         row['publication_year'], 1 / len(codes)))
     return pd.DataFrame(rows, columns=COT_BANG_QUOC_GIA)
 
 
@@ -162,7 +166,13 @@ class BoTraLoiCauHoi:
             international=lambda x: (x == True).sum(),  # noqa: E712 (cột object có None)
             domestic=lambda x: (x == False).sum(),  # noqa: E712
             collaboration_unknown=lambda x: x.isna().sum()).reset_index()
-        return b2.merge(collab, on='publication_year')
+        b2 = b2.merge(collab, on='publication_year')
+        b2['known_collaboration'] = b2.international + b2.domestic
+        b2['international_rate_known'] = b2.international / b2.known_collaboration.replace(0, np.nan)
+        b2['unknown_collaboration_rate'] = b2.collaboration_unknown / b2.total
+        b2['doaj_matched'] = b2.total - b2.NOT_MATCHED_DOAJ
+        b2['doaj_matched_share'] = b2.doaj_matched / b2.total
+        return b2
 
     @staticmethod
     def _bang_co_cau_oa(df: pd.DataFrame) -> pd.DataFrame:
@@ -170,7 +180,8 @@ class BoTraLoiCauHoi:
         nhom = ['country_group', 'is_international']
         b3 = df.groupby(nhom + ['apc_status'], dropna=False).size().reset_index(name='n')
         b3['duoi_30'] = b3['n'] < NGUONG_IT_MAU
-        b3['share'] = b3['n'] / b3.groupby(nhom, dropna=False)['n'].transform('sum')
+        b3['group_total'] = b3.groupby(nhom, dropna=False)['n'].transform('sum')
+        b3['share'] = b3['n'] / b3.group_total
         return b3
 
     @staticmethod
@@ -189,7 +200,9 @@ class BoTraLoiCauHoi:
             q1=('citation_count', lambda x: x.quantile(.25)),
             q3=('citation_count', lambda x: x.quantile(.75)),
             top20_rate=('top20', 'mean'), zero_count=('citation_count', lambda x: (x == 0).sum()),
+            n_known_collaboration=('is_international', 'count'),
             international_rate=('is_international', 'mean')).reset_index()
+        b4['n_unknown_collaboration'] = b4.n - b4.n_known_collaboration
         b4['iqr'] = b4['q3'] - b4['q1']
         b4['duoi_30'] = b4['n'] < NGUONG_IT_MAU
         return b4
@@ -209,14 +222,22 @@ class BoTraLoiCauHoi:
         df = works.copy()
         if 'is_international' not in df:  # chưa chạy ROR: chưa biết hợp tác
             df['is_international'] = None
+        df, wc, b1 = self.gan_nhom(df)
+        return df, wc, self.tong_hop_bang(df, b1)
+
+    def tong_hop_bang(self, df, b1):
+        return [b1, self._bang_xu_huong_oa(df), self._bang_co_cau_oa(df),
+                self._bang_trich_dan(df)]
+
+    def gan_nhom(self, df):
+        """Gắn nhóm quốc gia và trả bảng B1 để tái sử dụng khi cần."""
         wc = country_table(df)
         b1, top = self._bang_quoc_gia(wc)
         wc['is_top10'] = wc['country_code'].isin(top)
         df['country_group'] = df['country_codes'].map(lambda s: self._nhom_quoc_gia(s, top))
-        return df, wc, [b1, self._bang_xu_huong_oa(df), self._bang_co_cau_oa(df),
-                        self._bang_trich_dan(df)]
+        return df, wc, b1
 
-    def tra_loi(self, df: pd.DataFrame) -> dict[str, Any]:
+    def tra_loi(self, df: pd.DataFrame, b1=None) -> dict[str, Any]:
         """Tóm tắt các con số chính cho ``tom_tat.json``.
 
         Tham so:
@@ -225,8 +246,9 @@ class BoTraLoiCauHoi:
             Từ điển: số bài, số bài có quốc gia, số bài hợp tác quốc tế,
             quốc gia dẫn đầu, CR5 (đếm nguyên), số bài theo ``apc_status``.
         """
-        _, _, tables = self.tao_bang(df)
-        b1 = tables[0]
+        self._kiem_tra(df)
+        if b1 is None:
+            b1, _ = self._bang_quoc_gia(country_table(df))
         co_quoc_gia = df['country_codes'].map(lambda s: bool(_tach_ma(s)))
         hop_tac = df['is_international'] if 'is_international' in df else pd.Series(dtype=object)
         return {'so_bai': len(df), 'so_bai_co_quoc_gia': int(co_quoc_gia.sum()),

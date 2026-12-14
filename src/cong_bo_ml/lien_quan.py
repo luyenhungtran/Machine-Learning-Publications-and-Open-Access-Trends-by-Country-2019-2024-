@@ -9,8 +9,10 @@ def danh_gia_lien_quan(df, words):
     abstract = df.abstract.fillna('').astype(str)
     subject = df.subject.fillna('').astype(str)
     in_title = title.str.contains(pattern, case=False, regex=True)
-    in_abstract = abstract.str.contains(pattern, case=False, regex=True)
-    in_subject = subject.str.contains(pattern, case=False, regex=True)
+    # Ưu tiên tiêu đề. Không tìm lại trong các abstract dài nếu đã khớp.
+    in_abstract = pd.Series(False, index=df.index)
+    in_abstract.loc[~in_title] = abstract[~in_title].str.contains(pattern, case=False)
+    in_subject = subject.str.contains(pattern, case=False)
     reasons = pd.Series('loai_khong_khop_tu_khoa', index=df.index)
     no_text = title.str.strip().eq('') & abstract.str.strip().eq('') & subject.isin(['', '[]', 'null'])
     reasons.loc[no_text] = 'loai_thieu_ca_ba_truong'

@@ -23,15 +23,48 @@ class NguonCrossrefJson(NguonDuLieu):
     def __init__(self, path):
         self.path = Path(path)
 
-    def doc(self):
+    def cac_lo(self, so_trang=8):
+        """Chỉ giữ một lô JSON trong bộ nhớ, theo thứ tự tên trang."""
         paths = sorted(self.path.glob('*.json')) if self.path.is_dir() else [self.path]
-        rows = []
-        for path in paths:
-            with path.open(encoding='utf-8') as f:
-                rows.extend(json.load(f)['message']['items'])
-        if not rows:
+        if not paths:
             raise DuLieuRongError(f'Không có trang Crossref: {self.path}')
-        return pd.DataFrame(rows)
+        for i in range(0, len(paths), so_trang):
+            rows = []
+            for path in paths[i:i + so_trang]:
+                with path.open(encoding='utf-8') as f:
+                    rows.extend(json.load(f)['message']['items'])
+            if rows:
+                yield pd.DataFrame(rows)
+
+    def doc(self):
+        frames = list(self.cac_lo())
+        if not frames:
+            raise DuLieuRongError(f'Không có bản ghi Crossref: {self.path}')
+        return pd.concat(frames, ignore_index=True)
+
+
+def du_trang(raw, info):
+    """Metadata của năm chỉ có giá trị khi còn đủ các trang đã ghi."""
+    return bool(info) and all(
+        values['pages'] > 0 and all((raw / f'{year}_{i:04}.json').is_file()
+                                    for i in range(values['pages']))
+        for year, values in info.items())
+
+
+def nguon_crossref(config):
+    """Ưu tiên bản toàn bộ đủ năm, nếu không thì dùng snapshot chính."""
+    data = config.root / 'data'
+    full = data / 'toan_bo_crossref/data'
+    metadata = full / 'external/crossref_metadata.json'
+    if metadata.exists():
+        meta = json.loads(metadata.read_text(encoding='utf-8'))
+        years = meta.get('years', {})
+        raw = full / 'raw/crossref_works'
+        if (set(years) == set(map(str, config.values['nam']))
+                and meta.get('query') == config.values['crossref']['query']
+                and meta.get('tran_nam') is None and du_trang(raw, years)):
+            return full
+    return data
 
 
 class NguonDoajCsv(NguonDuLieu):
@@ -77,11 +110,24 @@ class KhachApiCrossref:
         cap = None if toan_bo else c['tran_nam']
         meta = {'endpoint': c['endpoint'], 'query': c['query'], 'utc': now(),
                 'tran_nam': cap, 'rows': c['rows'], 'years': {}, 'errors': self.errors}
-        if toan_bo and meta_path.exists():
+        if meta_path.exists():
             previous = json.loads(meta_path.read_text(encoding='utf-8'))
-            if any(previous[key] != meta[key] for key in ('endpoint', 'query', 'rows', 'tran_nam')):
-                raise LoiApiError('Cấu hình tải toàn bộ đã thay đổi. Hãy dùng thư mục tải mới.')
-            meta['years'] = previous['years']
+            if any(previous.get(key) != meta[key] for key in ('endpoint', 'query', 'rows')):
+                raise LoiApiError('Cấu hình Crossref đã đổi. Hãy dùng thư mục tải mới.')
+            years = previous['years']
+            if previous.get('tran_nam') != cap:
+                # Không ghi metadata 60k lên snapshot đầy đủ mà notebook đang dùng.
+                if (cap is not None and previous.get('tran_nam') is None
+                        and all(str(y) in years for y in self.config.values['nam'])
+                        and du_trang(raw, years)):
+                    print('Đã có bản Crossref toàn bộ. Giữ nguyên dữ liệu và metadata.')
+                    return previous
+                raise LoiApiError('Trần tải khác cache hiện tại. Hãy dùng thư mục tải mới.')
+            if toan_bo:
+                meta['years'] = {y: years[y] for y in map(str, self.config.values['nam'])
+                                 if y in years and du_trang(raw, {y: years[y]})}
+                if len(meta['years']) == len(self.config.values['nam']):
+                    return previous
         for year in self.config.values['nam']:
             if toan_bo and str(year) in meta['years']:
                 continue

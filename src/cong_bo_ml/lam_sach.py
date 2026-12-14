@@ -3,10 +3,11 @@
 Các khuyết tật xử lý ở đây lấy từ notebook 1_1-khao-sat-crossref:
 DOI viết hoa/có tiền tố, ISSN nhiều dạng, tên tạp chí có xuống dòng hoặc ký hiệu ™,
 abstract chứa thẻ JATS, chuỗi affiliation kết thúc bằng dấu phẩy, tên nước nhiều cách viết,
-DOI trùng, số trích dẫn sai kiểu. Lọc chủ đề và lọc năm nằm ở pipeline vì cần cấu hình.
+DOI trùng, số trích dẫn sai kiểu. Lọc chủ đề và năm được thực hiện theo lô trong chuan_bi.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import html
 import json
 import re
@@ -15,6 +16,7 @@ from typing import Any
 import pandas as pd
 import pycountry
 
+from .ghep_doaj import BoGhepNguon, issn_chuan
 from .lop_co_so import BuocLamSach, DuLieuRongError, ThieuCotError
 
 # Thứ tự ưu tiên ngày: notebook mục 1 chốt dùng `issued` (không thiếu ô nào, khớp ngày
@@ -57,25 +59,6 @@ def doi_chuan(x: Any) -> str | None:
         return None
     x = re.sub(r'^\s*(?:https?://(?:dx\.)?doi\.org/|doi:\s*)', '', x, flags=re.I).strip().lower()
     return x if re.match(r'^10\.\d{4,9}/\S+$', x) else None
-
-
-def issn_chuan(x: Any) -> str | None:
-    """Dua ISSN ve 8 ky tu (bo gach noi, X viet hoa) va kiem tra chu so kiem tra.
-
-    Tham so:
-        x: ISSN tho, vd '1234-567x'.
-
-    Tra ve:
-        Chuoi 8 ky tu, hoac None khi sai dang hay sai chu so kiem tra.
-    """
-    if not isinstance(x, str):
-        return None
-    value = re.sub(r'[^0-9Xx]', '', x).upper()
-    if not re.fullmatch(r'\d{7}[\dX]', value):
-        return None
-    total = sum(int(v) * (8 - i) for i, v in enumerate(value[:7]))
-    check = (11 - total % 11) % 11
-    return value if value[-1] == ('X' if check == 10 else str(check)) else None
 
 
 def gop_khoang_trang(x: Any) -> str | None:
@@ -136,6 +119,11 @@ def quoc_gia(name: Any) -> str | None:
     if not isinstance(name, str):
         return None
     part = ' '.join(name.split()).strip().strip('.').strip()
+    return _tra_ten_nuoc(part)
+
+
+@lru_cache(maxsize=16384)
+def _tra_ten_nuoc(part: str) -> str | None:
     if part.lower() in BI_DANH_NUOC:
         return BI_DANH_NUOC[part.lower()]
     # Mã hai/ba ký tự có thể là bang hoặc địa phương (GA, CA): chỉ nhận qua bí danh.
@@ -448,60 +436,3 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
                 danh_muc += int((co_goc & khac).sum())
     return {'gia_tri_thieu': missing, 'ban_ghi_trung': duplicated,
             'kieu_sai': wrong, 'danh_muc_chuan_hoa': danh_muc}
-
-
-class BoGhepNguon:
-    """Ghép DOAJ theo ISSN không mơ hồ; giữ một dòng trên DOI."""
-
-    def __init__(self, doaj: pd.DataFrame) -> None:
-        self.doaj = doaj
-
-    def ghep(self, works: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-        """Gan trang thai APC DOAJ cho moi bai qua ISSN.
-
-        Tham so:
-            works: bang bai da sach (cot issn noi bang '|').
-
-        Tra ve:
-            (bang bai them cot DOAJ, bang tap chi DOAJ).
-        """
-        lookup = {}
-        journals = []
-        for ix, row in self.doaj.iterrows():
-            val = str(row.get('APC', '')).strip().lower()
-            status = ('DOAJ_APC_YES' if val == 'yes'
-                      else ('DOAJ_APC_NO' if val == 'no' else 'DOAJ_APC_UNKNOWN'))
-            record = {'doaj_title': row.get('Journal title', ''), 'apc_status': status,
-                      'doaj_print_issn': issn_chuan(row.get('Journal ISSN (print version)', '')),
-                      'doaj_eissn': issn_chuan(row.get('Journal EISSN (online version)', '')),
-                      'apc_amount_raw': row.get('APC amount', ''),
-                      'publisher_country': row.get('Country of publisher', ''),
-                      'oa_start': row.get('When did the journal start to publish all content '
-                                          'using an open license?', ''),
-                      'doaj_added': row.get('Added on Date', ''),
-                      'doaj_updated': row.get('Last updated Date', ''),
-                      'doaj_subjects': row.get('Subjects', ''), 'doaj_row': ix}
-            journals.append(record)
-            for col in ['Journal ISSN (print version)', 'Journal EISSN (online version)']:
-                issn = issn_chuan(row.get(col, ''))
-                if issn:
-                    lookup.setdefault(issn, set()).add(ix)
-        result = works.copy()
-        records = []
-        for s in works['issn']:
-            indices = set().union(*(lookup.get(i, set()) for i in str(s).split('|')))
-            if len(indices) == 1:
-                record = dict(journals[next(iter(indices))])
-                record['match_status'] = 'unique_issn'
-            else:
-                record = {'doaj_title': '', 'apc_status': 'NOT_MATCHED_DOAJ',
-                          'doaj_print_issn': None, 'doaj_eissn': None,
-                          'apc_amount_raw': '', 'publisher_country': '', 'oa_start': '',
-                          'doaj_added': '', 'doaj_updated': '', 'doaj_subjects': '',
-                          'doaj_row': None,
-                          'match_status': 'ambiguous_issn' if indices else 'no_match'}
-            records.append(record)
-        for k in records[0] if records else []:
-            result[k] = [r[k] for r in records]
-        assert result['doi'].is_unique
-        return result, pd.DataFrame(journals)
