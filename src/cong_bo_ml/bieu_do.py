@@ -1,112 +1,107 @@
-"""Vẽ bốn hình, không mở cửa sổ."""
+"""Vẽ bốn biểu đồ từ các bảng đã tính sẵn."""
 from pathlib import Path
+
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
-import numpy as np
+import yaml
+
 from .phan_tich import STATUSES
 
-
-MAU = {
-    'DOAJ_APC_YES': '#D55E00',  # cam đỏ: có phí
-    'DOAJ_APC_NO': '#0072B2',  # xanh dương: không phí
-    'DOAJ_APC_UNKNOWN': '#A6A6A6',  # xám sáng: không rõ
-    'NOT_MATCHED_DOAJ': '#555555',  # xám đậm: không khớp DOAJ
-}
-NHAN_STATUS = {
-    'DOAJ_APC_YES': 'DOAJ: có APC',
-    'DOAJ_APC_NO': 'DOAJ: không APC',
-    'DOAJ_APC_UNKNOWN': 'DOAJ: APC không rõ',
+# tên hiển thị và màu của từng nhóm
+NHAN = {
+    'DOAJ_APC_YES': 'Có APC',
+    'DOAJ_APC_NO': 'Không APC',
+    'DOAJ_APC_UNKNOWN': 'APC không rõ',
     'NOT_MATCHED_DOAJ': 'Không khớp DOAJ',
 }
-assert set(MAU) == set(NHAN_STATUS) == set(STATUSES), \
-    'MAU / NHAN_STATUS không khớp với STATUSES'
-
-NHAN_NHOM = {'top10_any': 'Có quốc gia top 10',
-             'rest': 'Các nước còn lại',
-             'unknown': 'Không rõ quốc gia'}
-NHAN_QT = {True: 'có hợp tác QT', False: 'không hợp tác QT'}
+MAU = {
+    'DOAJ_APC_YES': '#1f4e79',
+    'DOAJ_APC_NO': '#6fa8dc',
+    'DOAJ_APC_UNKNOWN': '#d9d9d9',
+    'NOT_MATCHED_DOAJ': '#8c8c8c',
+}
+NHOM = {'top10_any': 'Top 10', 'rest': 'Nước khác', 'unknown': 'Không rõ'}
+HOP_TAC = {True: 'có hợp tác QT', False: 'không hợp tác QT'}
 
 
 class NguoiVeBieuDo:
-    """Tạo hình từ các bảng đã tính (không tự tính lại)."""
+    def __init__(self, cau_hinh):
+        # nhận dict hoặc đường dẫn file YAML
+        if not isinstance(cau_hinh, dict):
+            with open(cau_hinh, encoding='utf-8') as f:
+                cau_hinh = yaml.safe_load(f)
+        self.dpi = cau_hinh['plot']['dpi']
+        self.nam = cau_hinh['nam']
 
-    @staticmethod
-    def _luu(fig, duong_dan):
-        fig.tight_layout()
-        fig.savefig(duong_dan, dpi=180, bbox_inches='tight')
-        plt.close(fig)
+    def luu(self, duong_dan):
+        plt.tight_layout()
+        plt.savefig(duong_dan, dpi=self.dpi)
+        plt.close()
         return duong_dan
 
-    @staticmethod
-    def _cot_chong(ax, nhan_x, ma_tran):
-        """ma_tran: dict status -> mảng % theo từng cột."""
-        day = np.zeros(len(nhan_x))
-        for s in STATUSES:
-            v = np.asarray(ma_tran.get(s, np.zeros(len(nhan_x))), dtype=float)
-            ax.bar(nhan_x, v, bottom=day, label=NHAN_STATUS[s],
-                   color=MAU[s], edgecolor='white', linewidth=.5)
-            day += v
-        ax.set_ylim(0, 100)
-        ax.legend(fontsize=8, loc='upper left', bbox_to_anchor=(1, 1))
+    def ve_cot_chong(self, bang, tieu_de, duong_dan):
+        # bang: mỗi dòng là một cột, mỗi cột là một status (tỉ lệ 0-1)
+        mau = [MAU[s] for s in bang.columns]
+        ax = (bang * 100).rename(columns=NHAN).plot(
+            kind='bar', stacked=True, color=mau, figsize=(10, 6))
+        ax.set_title(tieu_de)
+        ax.set_xlabel('')
+        ax.set_ylabel('% bài')
+        ax.tick_params(axis='x', rotation=0)
+        ax.legend(loc='upper left', bbox_to_anchor=(1, 1))
+        return self.luu(duong_dan)
+
+    def ve_top10(self, b1, duong_dan):
+        bang = b1.head(10).set_index('country_name')[['full', 'fractional']]
+        bang.columns = ['Full', 'Fractional']
+        ax = bang.iloc[::-1].plot(
+            kind='barh', color=['#1f4e79', '#8c8c8c'], figsize=(10, 6))
+        ax.set_title('Top 10 quốc gia theo số bài')
+        ax.set_xlabel('Số bài')
+        ax.set_ylabel('')
+        return self.luu(duong_dan)
+
+    def ve_theo_nam(self, b2, duong_dan):
+        bang = b2[b2['publication_year'].isin(self.nam)]
+        bang = bang.set_index('publication_year').sort_index()
+        bang = bang[[s + '_share' for s in STATUSES]].fillna(0)
+        bang.columns = list(STATUSES)
+        return self.ve_cot_chong(bang, 'Cơ cấu DOAJ/APC theo năm', duong_dan)
+
+    def ve_theo_nhom(self, b3, duong_dan):
+        b3 = b3.copy()
+        nhom = b3['country_group'].map(NHOM).fillna(
+            b3['country_group'].astype(str))
+        hop_tac = b3['is_international'].map(HOP_TAC).fillna('chưa rõ hợp tác')
+        b3['nhom'] = nhom + '\n' + hop_tac
+        bang = b3.pivot_table(index='nhom', columns='apc_status',
+                              values='share', aggfunc='sum', fill_value=0)
+        bang = bang[[s for s in STATUSES if s in bang.columns]]
+        return self.ve_cot_chong(
+            bang, 'Cơ cấu DOAJ/APC theo nhóm quốc gia', duong_dan)
+
+    def ve_trich_dan(self, b4, duong_dan):
+        b4 = b4[b4['publication_year'].isin(self.nam)]
+        bang = b4.pivot(index='publication_year', columns='apc_status',
+                        values='median')
+        mau = [MAU[s] for s in bang.columns]
+        ax = bang.rename(columns=NHAN).plot(
+            marker='o', color=mau, figsize=(10, 6))
+        ax.set_title('Trung vị số trích dẫn theo năm')
+        ax.set_xlabel('Năm xuất bản')
+        ax.set_ylabel('Số trích dẫn')
+        ax.set_xticks(self.nam)
+        ax.legend(title='')
+        return self.luu(duong_dan)
 
     def ve(self, b1, b2, b3, b4, thu_muc_ra):
         out = Path(thu_muc_ra)
         out.mkdir(parents=True, exist_ok=True)
-        paths = []
-
-        # H1: top 10 quốc gia
-        fig, ax = plt.subplots(figsize=(10, 6))
-        x = b1.head(10).iloc[::-1]
-        y = np.arange(len(x))
-        ax.barh(y + .18, x['full'], height=.36, label='Full')
-        ax.barh(y - .18, x['fractional'], height=.36, label='Fractional')
-        ax.set_yticks(y, x['country_name'].tolist())
-        ax.set(xlabel='Số bài / trọng số bài',
-               title='Top 10 quốc gia (xếp theo full counting): full và fractional')
-        for c in ax.containers:
-            ax.bar_label(c, fmt='%.1f', padding=2, fontsize=7)
-        ax.legend()
-        paths.append(self._luu(fig, out / 'h1_top10_quoc_gia.png'))
-
-        # H2: cơ cấu theo năm
-        fig, ax = plt.subplots(figsize=(10, 6))
-        self._cot_chong(ax, b2['publication_year'].astype(str),
-                        {s: b2[s + '_share'].fillna(0) * 100 for s in STATUSES})
-        ax.set(ylabel='% bài', xlabel='Năm xuất bản',
-               title='Cơ cấu DOAJ/APC theo năm (snapshot hiện tại)')
-        paths.append(self._luu(fig, out / 'h2_xu_huong_oa_2019_2024.png'))
-
-        # H3: theo nhóm quốc gia và hợp tác quốc tế
-        fig, ax = plt.subplots(figsize=(10, 6))
-        b3 = b3.copy()
-        b3['group'] = (b3['country_group'].map(NHAN_NHOM)
-                           .fillna(b3['country_group'].astype(str))
-                       + ' / '
-                       + b3['is_international'].map(NHAN_QT)
-                           .fillna('chưa rõ hợp tác'))
-        pv = b3.pivot_table(index='group', columns='apc_status',
-                            values='share', aggfunc='sum', fill_value=0)
-        self._cot_chong(ax, pv.index.tolist(),
-                        {s: pv[s] * 100 for s in STATUSES if s in pv})
-        ax.tick_params(axis='x', rotation=25)
-        ax.set(ylabel='% bài trong nhóm', xlabel='Nhóm quốc gia / hợp tác quốc tế',
-               title='Cơ cấu DOAJ/APC theo nhóm quốc gia và hợp tác quốc tế')
-        paths.append(self._luu(fig, out / 'h3_co_cau_oa_top10_vs_con_lai.png'))
-
-        # H4: trích dẫn
-        fig, ax = plt.subplots(figsize=(10, 6))
-        for status, g in b4.groupby('apc_status'):
-            g = g.sort_values('publication_year')
-            c = MAU.get(status)
-            ax.plot(g.publication_year, g['median'], marker='o',
-                    label=NHAN_STATUS.get(status, str(status)), color=c)
-            ax.fill_between(g.publication_year, g.q1, g.q3, alpha=.12, color=c)
-        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-        ax.set(xlabel='Năm xuất bản', ylabel='Số trích dẫn',
-               title='Trung vị và khoảng Q1–Q3 theo snapshot DOAJ hiện tại')
-        ax.legend(fontsize=8, loc='upper left', bbox_to_anchor=(1, 1))
-        paths.append(self._luu(fig, out / 'h4_trich_dan_theo_hinh_thuc.png'))
-
-        return paths
+        ten_h2 = f'h2_xu_huong_oa_{min(self.nam)}_{max(self.nam)}.png'
+        return [
+            self.ve_top10(b1, out / 'h1_top10_quoc_gia.png'),
+            self.ve_theo_nam(b2, out / ten_h2),
+            self.ve_theo_nhom(b3, out / 'h3_co_cau_oa_top10_vs_con_lai.png'),
+            self.ve_trich_dan(b4, out / 'h4_trich_dan_theo_hinh_thuc.png'),
+        ]
