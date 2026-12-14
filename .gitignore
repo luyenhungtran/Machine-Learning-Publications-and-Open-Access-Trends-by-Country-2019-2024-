@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 *.pyc
+/data/
+giao_trinh/
+giao_trinh.zip
+*.html

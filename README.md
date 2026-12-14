@@ -1,121 +1,134 @@
 # MTH10605 — Nhóm 08, lớp 24TTH
 
-## Cau hoi phan tich
+## Câu hỏi nghiên cứu
 
-Trong mẫu kết quả truy vấn `machine learning` trên Crossref giai đoạn 2019–2024,
-quốc gia, hợp tác và trích dẫn phân bố thế nào theo nhóm DOAJ/APC?
+Trong các bài báo về học máy thu được từ Crossref giai đoạn 2019–2024, sản lượng
+theo quốc gia, hợp tác quốc tế và trích dẫn phân bố thế nào giữa các nhóm DOAJ/APC?
 
-## Nguon du lieu
+## Cài đặt
 
-Crossref query `machine learning`, journal-article, trần 10.000/năm, 1.000/trang.
-Cursor chạy trên thứ tự ưu tiên theo query: không phải mẫu ngẫu nhiên hay đại diện. DOAJ
-là snapshot hiện tại; ROR snapshot v2.16-2026-11-19,
-DOI 10.5281/zenodo.24378467, nguồn Zenodo chính thức, kiểm MD5 và SHA-256.
-Crossref bắt đầu 2026-11-28T13:46:57.981950+00:00; DOAJ tải
-2026-11-28T13:46:57.978071+00:00 UTC, 23,672 dòng.
-
-| Năm | total-results | Đã tải | Chưa tải |
-|---|---:|---:|---:|
-| 2019 | 69,528 | 10,000 | 59,528 |
-| 2020 | 89,981 | 10,000 | 79,981 |
-| 2021 | 115,727 | 10,000 | 105,727 |
-| 2022 | 138,761 | 10,000 | 128,761 |
-| 2023 | 159,080 | 10,000 | 149,080 |
-| 2024 | 191,754 | 10,000 | 181,754 |
-
-Mức bao phủ thay đổi theo năm do áp dụng cùng một trần tải. Tổng kết quả API tính trước
-khi chuẩn hóa năm xuất bản và loại bản ghi theo tiêu đề rút bài. Metadata, checksum,
-tham số và trang nguồn gốc nằm trong `data`.
-
-## Cach chay
-
-Linux/macOS:
+Dùng Python 3.12. Chạy lệnh từ thư mục gốc của kho mã.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pytest -q
-python main.py --giai-doan tat-ca
-jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
-jupyter lab notebooks
+python -m venv .venv
 ```
 
-Windows PowerShell: `py -m venv .venv`, `.venv\Scripts\Activate.ps1`, sau đó chạy
-các lệnh từ `pip install` ở trên; thay wildcard notebook nếu shell không mở rộng.
-Các lệnh trên dùng dữ liệu có sẵn. Khi cần tải qua Internet, chọn một trong các lệnh sau.
+Trên Windows PowerShell, chạy `.\.venv\Scripts\Activate.ps1`. Trên Linux hoặc macOS,
+chạy `source .venv/bin/activate`. Sau đó cài thư viện và kiểm thử.
 
-- `python main.py --giai-doan nap` tải DOAJ, ROR và Crossref theo cấu hình.
-- `python main.py --giai-doan nap-toan-bo` tải DOAJ, ROR và toàn bộ Crossref như lệnh `python main.py` cũ.
-- `python main.py --giai-doan nap-crossref-toan-bo` chỉ tải toàn bộ Crossref.
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
 
-Hai chế độ tải toàn bộ lưu riêng dữ liệu Crossref trong `data/toan_bo_crossref/`.
-Dùng `python main.py --help` để xem các giai đoạn. Đặt biến môi trường
-`CROSSREF_MAILTO` để dùng polite pool, nếu không dùng public pool. ROR cache được giữ theo
-phiên bản; DOAJ được tải lại. Resume Crossref khi có trang chưa đủ trần sẽ đi lại các trang
-cũ để lấy cursor mới và đối chiếu thứ tự DOI; nếu nguồn đổi thứ tự, chương trình dừng và
-cần giữ cache cũ, bắt đầu snapshot mới. Không đổi `rows` hoặc query trên cache hiện có.
-`tat-ca` chạy offline. Sau dữ liệu mới, cần kiểm tra và cập nhật lại mẫu đánh giá thủ công:
-script không tự gán nhãn mẫu mới.
+## Chạy chương trình
 
-## Cau truc thu muc
+**`chay.py` là điểm chạy duy nhất.** Với dữ liệu có sẵn, chạy lệnh sau để làm sạch,
+phân tích và vẽ biểu đồ theo thứ tự, hoàn toàn ngoại tuyến.
 
-`data/raw/crossref_works` là snapshot mới; `crossref_works_truoc` là snapshot 1.000/năm
-trước đó; `data/external` chứa DOAJ, ROR và metadata; `data/processed` là bảng phân tích;
-`src`, `tests`, `notebooks`, `ket_qua`, `tai_lieu` chứa mã, mẫu thực, notebook đã chạy,
-bảng/hình và từ điển. `b_co_mau.csv` nêu mẫu số từng bảng, cột `duoi_30` đánh dấu ô nhỏ.
+```bash
+python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
+```
 
-## Danh sach lop
+`--giai-doan` là bắt buộc. Nếu bỏ `--cau-hinh`, chương trình dùng `cau_hinh.yaml` cạnh
+`chay.py`. Nếu chỉ định YAML khác, các thư mục `data` và `ket_qua` nằm cạnh YAML đó.
 
-NguonDuLieu, NguonCrossrefJson, NguonDoajCsv, KhachApiCrossref, ChiMucRor;
-BuocLamSach, BuocBoTrung, BuocChuanKieu, BuocXuLyThieu, BuocChuanDanhMuc,
-QuyTrinhLamSach; CauHinh, BoGhepNguon, BoTongHop, BoTraLoiCauHoi, NguoiVeBieuDo,
-MoHinhDuBao. Ngoại lệ trong `lop_co_so.py`.
+| Giai đoạn | Đầu vào | Kết quả |
+|---|---|---|
+| `nap` | API Crossref, DOAJ và ROR hoặc bộ nhớ đệm | Dữ liệu thô và metadata |
+| `lam-sach` | Crossref, DOAJ và ROR nếu có | 4 bảng trong `data/processed`, bảng lọc và độ phủ |
+| `phan-tich` | `works_enriched.csv`, `work_country.csv` | B1–B4, cỡ mẫu, độ nhạy, APC và phần mở rộng nếu bật |
+| `bieu-do` | B1–B4 và bảng độ nhạy quốc gia | 5 hình PNG trong `ket_qua/hinh` |
+| `tat-ca` | Dữ liệu thô đã lưu | `lam-sach`, `phan-tich`, `bieu-do` |
 
-## Quyet dinh lam sach du lieu
+Mỗi bước hoàn thành in đúng một dòng `[xong] <giai-doan>`. Lỗi trả mã khác 0 và thông báo
+trên stderr. Xem thời điểm, đầu vào, đầu ra và lý do loại trong `ket_qua/nhat_ky.log`.
+Xem `csv_theo_buoc` và `hinh` trong `ket_qua/tom_tat.json` để biết tệp của lần chạy này.
+Các tệp từ lần chạy trước có thể vẫn nằm trên đĩa.
 
-Sau truy vấn Crossref, đã bỏ bước lọc từ khóa lần hai. Trong 60,000 bản đã tải,
-loại 17 bản ngoài giai đoạn theo năm chuẩn hóa và
-136 bản khớp quy tắc nhận diện rút bài theo tiêu đề.
-Quy tắc theo tiêu đề có thể bỏ sót các bài bị rút. Đánh giá bộ lọc từ khóa trước đây
-được ghi trong [bảng kiểm tra 100 DOI](ket_qua/bang/danh_gia_mau_loc.md).
+### Tải dữ liệu khi cần
 
-Quốc gia nhận từ thành phần cuối tên affiliation, sau đó ROR ID hoặc tên chính thức
-khớp chính xác, đơn nghĩa theo nước, sau đó trường `place` nếu có; không suy từ tên tác giả.
-ROR là snapshot hiện tại, không chứng minh địa điểm lịch sử; mã vùng thiếu hoặc nhầm vẫn
-có thể xảy ra. DOI duy nhất; ISSN cần checksum, ghép mơ hồ không gán. Snapshot DOAJ không
-xác lập trạng thái thời điểm xuất bản; không ghép không đồng nghĩa đóng, không APC không
-chứng minh Diamond OA, APC không phải khoản thanh toán. Ngưỡng citation >= phân vị 80%
-trong từng năm có thể cho nhiều hơn 20% khi đồng hạng. Cỡ mẫu <30 không đủ để so sánh.
+```bash
+python chay.py --giai-doan nap --cau-hinh cau_hinh.yaml
+```
 
-## Ket qua chinh
+- Cần Internet khi tải mới. Có thể đặt biến môi trường `CROSSREF_MAILTO`. DOAJ được
+  tải lại, còn ROR được lưu theo phiên bản. Giữ nguyên bộ dữ liệu gốc nếu cần tái lập
+  số liệu của một lần chạy cụ thể.
+- Mặc định Crossref dùng `tran_nam: 10000` khi tải mới. Nếu đã có bản đầy đủ tương
+  thích, chương trình giữ nguyên bản đó. Khi đặt `crossref.tai_toan_bo` thành `true`,
+  chương trình tải riêng vào `data/toan_bo_crossref/data` và bỏ trần mỗi năm.
+  `crossref.chi_crossref` cho phép bỏ qua tải DOAJ và ROR.
+- Khi làm sạch, chương trình ưu tiên bản tải toàn bộ đủ năm và trang, sau đó dùng
+  `data/raw/crossref_works`. Xem `thu_muc_crossref` trong tệp tóm tắt.
+  Giữ nguyên truy vấn và kích thước trang khi tiếp tục một lần tải dở.
 
-- Tập cuối **59,847** DOI. Xác định nước: trước **15,993**
-  (26.7%), sau ROR **17,022**
-  (28.4%), cộng `place` **17,100**
-  (28.6%). Thiếu năm 2019 86.4%,
-  năm 2024 48.9%; so sánh nước theo năm bị thiên lệch.
-- Snapshot DOAJ: có APC **5,412**, không APC
-  **1,319**, chưa rõ **0**,
-  không ghép **53,116**. b3 có 2
-  nhóm quan sát n<30; b4 có 0 nhóm quan sát n<30; nhóm bằng 0 không so sánh.
-- Độ nhạy chọn cặp tạp chí–năm có ≥30 DOI và ≥80% DOI có affiliation cho tất cả tác giả;
-  panel 2022–2024 cố định có 6 tạp chí. Fractional share của Trung Quốc 2022→2024:
-  toàn tập 41.4% → 54.0% (DOI biết nước 3,403 → 5,114); tạp chí–năm đạt ngưỡng 54.3% → 60.8% (DOI biết nước 1,084 → 3,597);
-  panel cố định 56.0% → 68.0% (DOI biết nước 979 → 1,664). Năm không có nhóm đạt ngưỡng: không có.
-  Tỷ lệ biết quốc gia và thành phần tạp chí thay đổi giữa các tập. Xem bảng mẫu số, bảng
-  xu hướng và notebook 2; affiliation đầy đủ không đảm bảo đã biết hết quốc gia.
-- ML train **39,812**, test **20,035** DOI
-  (test dương 4,072, âm 15,963); logistic A/B F1
-  0.393/0.393. Mô hình hồi cứu do ngưỡng citation và top10 tính toàn kỳ.
+### Bảng chi tiết và mô hình
 
-**Giới hạn còn lại:** mẫu được tải theo thứ tự ưu tiên của Crossref và có thể lẫn bản ghi
-ngoài chủ đề. Địa điểm ROR chưa được thẩm định bằng tay, không có dữ liệu lịch sử
-APC hay thanh toán thực, không thể kết luận nhân quả. Phân tích nước đang phát triển và
-một số ca kiểm thử biên vẫn chưa đầy đủ. Tất cả kết luận chỉ thuộc snapshot này.
+`xuat_bang_chi_tiet: true` tạo danh sách bài rút, độ phủ theo tạp chí, bảng tạp chí–năm,
+nhóm tạp chí cố định và xếp hạng quốc gia từng năm. Bảng rỗng vẫn có tiêu đề cột.
 
-## Moi truong
+Phần mô hình hồi cứu mặc định tắt. Đặt `bat: true` trong mục `model` của YAML và chạy
+lại `phan-tich` hoặc `tat-ca` để so sánh hai biến thể có và không có nhãn APC.
+Khi bật, chương trình huấn luyện trên các năm 2019–2022, kiểm thử trên 2023–2024,
+ghi `b_ket_qua_mo_hinh.csv` và `b_tam_quan_trong.csv`. Mô hình dùng nhóm quốc gia
+tính trên toàn kỳ nên chỉ phù hợp cho phân tích hồi cứu.
 
-Python 3.12.14; thư viện tại requirements.txt; 2 notebook đã thực thi;
-kiểm thử chạy offline với mẫu Crossref/DOAJ/ROR thật. `ket_qua/nhat_ky.log` ghi quá trình;
-`tom_tat.json` có các số từ lần chạy. Chi tiết định nghĩa xem `tai_lieu/tu_dien_du_lieu.md`.
+### Notebook
+
+Sau khi chạy `tat-ca`, mở `notebooks/2.0-phan-tich-va-danh-gia.ipynb` bằng Jupyter.
+Notebook sử dụng các bảng hiện hành và bỏ qua mô hình nếu chưa bật hoặc thiếu tệp.
+Các notebook khảo sát là tài liệu bổ sung. Nếu muốn tái tạo các bảng khảo sát, chạy
+1.1 trước 1.2 và 1.3 để tạo `data/interim/crossref_flags.csv.gz`. Kiểm tra lại mẫu
+gán nhãn thủ công khi thay dữ liệu. Các notebook khảo sát có thể cần nhiều RAM hơn
+chương trình xử lý theo lô.
+
+## Nguồn và cách xử lý
+
+Crossref cung cấp bài loại `journal-article` qua truy vấn `machine learning`.
+Kết quả truy vấn có thể lẫn chủ đề khác. Khi áp dụng trần, thứ tự ưu tiên của API
+có thể làm lệch mẫu giữa các năm. Quy trình chuẩn hóa DOI, giữ lần xuất hiện đầu,
+lọc năm, đối chiếu từ khóa trong tiêu đề, tóm tắt và chủ đề, rồi loại tiêu đề có
+dấu hiệu rút bài. Quy tắc theo tiêu đề có thể bỏ sót bài đã rút.
+
+Quốc gia được suy từ tên nước trong địa chỉ cơ quan, mã ROR, tên tổ chức đơn nghĩa và
+trường `place`. Bản ROR v2.16 có DOI `10.5281/zenodo.24378467`. Mã nguồn kiểm tra MD5
+khi tải và ghi SHA-256. ROR phản ánh dữ liệu tại thời điểm thu thập. Một bài chỉ có
+một nước nhận diện được vẫn có thể thiếu địa chỉ của đồng tác giả.
+
+DOAJ ghép bằng ISSN hợp lệ, chỉ nhận kết quả duy nhất. Bài không khớp DOAJ vẫn có thể
+truy cập mở. APC là phí niêm yết của tạp chí. Dữ liệu không xác nhận số tiền tác giả
+đã trả hoặc trạng thái truy cập mở ở thời điểm xuất bản.
+
+## Kết quả tham chiếu trên bản Crossref đầy đủ ngày 12/12/2026
+
+| Chỉ số | Số lượng |
+|---|---:|
+| Bản ghi truy vấn trước lọc | 765.181 |
+| Loại do không khớp từ khóa | 428.618 |
+| Loại do tiêu đề có dấu hiệu rút bài | 2.332 |
+| DOI đưa vào phân tích | 334.231 |
+| DOI xác định được ít nhất một quốc gia | 100.482 |
+| DOI xác định được nhiều quốc gia | 27.602 |
+| Khớp DOAJ có APC / không APC | 87.173 / 9.429 |
+| Không khớp DOAJ | 237.629 |
+
+Các số này áp dụng cho bản tải đủ 767 trang. Chạy với trần 10.000 bài mỗi năm
+sẽ cho kết quả khác. Đối chiếu số liệu thực tế trong `b_co_mau.csv` và `tom_tat.json`.
+
+Khoảng 70% DOI thiếu thông tin quốc gia. Tỷ lệ hợp tác dùng mẫu số các bài biết quốc
+gia. Với cách đếm nguyên, 5 nước dẫn đầu chiếm 52,7% lượt gán quốc gia. Khi chia đều
+mỗi DOI cho các nước tham gia, tỷ trọng 5 nước dẫn đầu là 58,8%. Phân tích độ nhạy
+dùng ngưỡng ít nhất 30 DOI mỗi tạp chí–năm và ít nhất 80% bài có thông tin cơ quan
+cho mọi tác giả. Nhóm cố định 2022–2024 gồm 97 tạp chí.
+
+Ngưỡng trích dẫn là phân vị 80% theo từng năm. Khi đồng hạng, tỷ lệ trên hoặc bằng
+ngưỡng có thể cao hơn 20%. Cần thận trọng với nhóm dưới 30 bài và khi suy rộng kết quả.
+Xem thêm [từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md).
+
+## Mã nguồn
+
+Trong `src/cong_bo_ml`, `Pipeline` điều phối, `BoChuanBi` xử lý các lô Crossref,
+`ChiMucRor` bổ sung quốc gia và `BoGhepNguon` ghép DOAJ. `BoKetQua` kiểm tra và
+xuất bảng tổng hợp từ `BoTraLoiCauHoi`, sau đó `NguoiVeBieuDo` vẽ biểu đồ.
+`MoHinhDuBao` phụ trách phần mở rộng. Các ngoại lệ của dự án nằm trong `lop_co_so.py`.

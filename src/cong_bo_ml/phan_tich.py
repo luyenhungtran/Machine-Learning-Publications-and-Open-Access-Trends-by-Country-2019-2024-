@@ -113,7 +113,7 @@ class BoTraLoiCauHoi:
             raise DuLieuRongError('Không có bài để phân tích')
 
     @staticmethod
-    def _bang_quoc_gia(wc: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    def bang_quoc_gia(wc: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
         """b1: số bài theo quốc gia (đếm nguyên và đếm phân số), thị phần, CR5/CR10.
 
         Tham so:
@@ -168,7 +168,8 @@ class BoTraLoiCauHoi:
             collaboration_unknown=lambda x: x.isna().sum()).reset_index()
         b2 = b2.merge(collab, on='publication_year')
         b2['known_collaboration'] = b2.international + b2.domestic
-        b2['international_rate_known'] = b2.international / b2.known_collaboration.replace(0, np.nan)
+        b2['international_rate_known'] = (b2.international
+                                          / b2.known_collaboration.replace(0, np.nan))
         b2['unknown_collaboration_rate'] = b2.collaboration_unknown / b2.total
         b2['doaj_matched'] = b2.total - b2.NOT_MATCHED_DOAJ
         b2['doaj_matched_share'] = b2.doaj_matched / b2.total
@@ -207,6 +208,59 @@ class BoTraLoiCauHoi:
         b4['duoi_30'] = b4['n'] < NGUONG_IT_MAU
         return b4
 
+    @staticmethod
+    def bang_quoc_gia_thieu(df: pd.DataFrame, theo: str) -> pd.DataFrame:
+        """Tỷ lệ bài chưa rõ quốc gia theo một cột (năm hoặc tạp chí).
+
+        Thiếu quốc gia dồn vào năm/tạp chí nào thì kết quả theo quốc gia bị lệch.
+
+        Tham so:
+            df: bảng bài có has_country_before, has_country_after_ror, has_country_final.
+            theo: cột nhóm, ví dụ 'publication_year' hoặc 'journal_title'.
+        Tra ve:
+            Mỗi nhóm một dòng, xếp theo số bài giảm dần.
+        """
+        audit = df.groupby(theo, dropna=False).agg(
+            so_bai=('doi', 'size'), truoc=('has_country_before', 'sum'),
+            sau_ror=('has_country_after_ror', 'sum'), sau_cung=('has_country_final', 'sum'))
+        audit['khong_ro'] = audit.so_bai - audit.sau_cung
+        audit['ty_le_khong_ro'] = audit.khong_ro / audit.so_bai
+        return audit.sort_values('so_bai', ascending=False)
+
+    @staticmethod
+    def bang_hang_theo_nam(wc: pd.DataFrame) -> pd.DataFrame:
+        """Xếp hạng quốc gia trong từng năm theo đếm nguyên (đồng hạng lấy hạng nhỏ nhất).
+
+        Tham so:
+            wc: bảng bài × quốc gia.
+        Tra ve:
+            Bảng (publication_year, country_code, full, rank).
+        """
+        rank = (wc.groupby(['publication_year', 'country_code']).doi.nunique()
+                .reset_index(name='full'))
+        rank['rank'] = rank.groupby('publication_year').full.rank(method='min', ascending=False)
+        return rank
+
+    @staticmethod
+    def bang_apc_theo_don_vi(df: pd.DataFrame) -> pd.DataFrame:
+        """Số lượt và trung vị APC theo nhóm quốc gia và đơn vị tiền tệ.
+
+        Chuỗi DOAJ dạng "1500 USD; 1200 EUR" tách thành từng cặp (số, mã tiền 3 chữ hoa).
+        Không đổi tiền tệ nên tính trung vị riêng cho từng đơn vị.
+
+        Tham so:
+            df: bảng bài có apc_amount_raw và country_group.
+        Tra ve:
+            Bảng (country_group, currency, count, median).
+        """
+        mau = r'(?P<amount>\d+(?:[.,]\d+)?)\s+(?P<currency>[A-Z]{3})'
+        amounts = df.apc_amount_raw.astype('string').str.extractall(mau)
+        amounts['country_group'] = df.country_group.reindex(
+            amounts.index.get_level_values(0)).to_numpy()
+        amounts['amount'] = amounts.amount.str.replace(',', '.', regex=False).astype(float)
+        return (amounts.groupby(['country_group', 'currency']).amount.agg(['count', 'median'])
+                .reset_index())
+
     def tao_bang(self, works: pd.DataFrame
                  ) -> tuple[pd.DataFrame, pd.DataFrame, list[pd.DataFrame]]:
         """Tính bốn bảng phân tích.
@@ -225,14 +279,29 @@ class BoTraLoiCauHoi:
         df, wc, b1 = self.gan_nhom(df)
         return df, wc, self.tong_hop_bang(df, b1)
 
-    def tong_hop_bang(self, df, b1):
+    def tong_hop_bang(self, df: pd.DataFrame, b1: pd.DataFrame) -> list[pd.DataFrame]:
+        """Tính b2, b3, b4 từ bảng bài đã gắn nhóm, ghép với b1 đã có.
+
+        Tham so:
+            df: bảng bài có country_group (từ gan_nhom).
+            b1: bảng sản lượng quốc gia (từ bang_quoc_gia).
+        Tra ve:
+            [b1, b2, b3, b4].
+        """
         return [b1, self._bang_xu_huong_oa(df), self._bang_co_cau_oa(df),
                 self._bang_trich_dan(df)]
 
-    def gan_nhom(self, df):
-        """Gắn nhóm quốc gia và trả bảng B1 để tái sử dụng khi cần."""
+    def gan_nhom(self, df: pd.DataFrame
+                 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+        """Gắn nhóm quốc gia và trả bảng B1 để tái sử dụng khi cần.
+
+        Tham so:
+            df: bảng bài có country_codes (sửa tại chỗ: thêm cột country_group).
+        Tra ve:
+            (df, bảng bài × quốc gia có cột is_top10, b1).
+        """
         wc = country_table(df)
-        b1, top = self._bang_quoc_gia(wc)
+        b1, top = self.bang_quoc_gia(wc)
         wc['is_top10'] = wc['country_code'].isin(top)
         df['country_group'] = df['country_codes'].map(lambda s: self._nhom_quoc_gia(s, top))
         return df, wc, b1
@@ -248,7 +317,7 @@ class BoTraLoiCauHoi:
         """
         self._kiem_tra(df)
         if b1 is None:
-            b1, _ = self._bang_quoc_gia(country_table(df))
+            b1, _ = self.bang_quoc_gia(country_table(df))
         co_quoc_gia = df['country_codes'].map(lambda s: bool(_tach_ma(s)))
         hop_tac = df['is_international'] if 'is_international' in df else pd.Series(dtype=object)
         return {'so_bai': len(df), 'so_bai_co_quoc_gia': int(co_quoc_gia.sum()),

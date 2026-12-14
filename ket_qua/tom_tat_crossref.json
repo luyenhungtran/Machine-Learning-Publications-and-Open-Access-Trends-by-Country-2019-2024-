@@ -1,0 +1,22 @@
+{
+  "tong_bai_crossref": 604195,
+  "bai_2019_2024": 604195,
+  "bai_theo_nam": {
+    "2019": 69516,
+    "2020": 89983,
+    "2021": 115760,
+    "2022": 138842,
+    "2023": 159158,
+    "2024": 30936
+  },
+  "ml_chat_2019_2024": 236311,
+  "ml_rong_2019_2024": 241560,
+  "khong_ket_luan_do_thieu_abstract": 160151,
+  "trich_dan_top1pct_chiem (%)": 23.0,
+  "bai_co_it_nhat_2_aff (%)": 27.06,
+  "bai_moi_tg_co_aff (%)": 30.38,
+  "tac_gia_co_ror (%)": 0.28,
+  "aff_token_cuoi_la_quoc_gia (%)": 64.4,
+  "tap_chi_co_ml_chat": 18046,
+  "bai_ml_khong_co_issn": 1362
+}

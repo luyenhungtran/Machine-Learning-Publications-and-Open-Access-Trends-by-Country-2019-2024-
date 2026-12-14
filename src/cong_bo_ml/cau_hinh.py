@@ -7,6 +7,7 @@ class CauHinh:
     """Cấu hình được đọc từ YAML, các đường dẫn tương đối gốc dự án."""
 
     def __init__(self, values, root):
+        """Lưu các giá trị YAML và thư mục gốc để xác định đường dẫn dữ liệu."""
         self.values = values
         self.root = Path(root)
 
@@ -24,4 +25,5 @@ class CauHinh:
 
 
 def mac_dinh():
+    """Nạp cau_hinh.yaml ở thư mục gốc của dự án."""
     return CauHinh.tu_tep(Path(__file__).resolve().parents[2] / 'cau_hinh.yaml')

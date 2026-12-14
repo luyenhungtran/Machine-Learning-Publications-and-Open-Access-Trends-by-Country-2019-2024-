@@ -34,6 +34,7 @@ class NguoiVeBieuDo:
 
     @staticmethod
     def _luu(fig, duong_dan):
+        """Lưu hình PNG và giải phóng tài nguyên của Matplotlib."""
         fig.tight_layout()
         fig.savefig(duong_dan, dpi=180, bbox_inches='tight')
         plt.close(fig)
@@ -52,6 +53,7 @@ class NguoiVeBieuDo:
         ax.legend(fontsize=8, loc='upper left', bbox_to_anchor=(1, 1))
 
     def ve(self, b1, b2, b3, b4, thu_muc_ra):
+        """Dùng các bảng B1–B4 để vẽ và trả danh sách đường dẫn H1–H4."""
         out = Path(thu_muc_ra)
         out.mkdir(parents=True, exist_ok=True)
         paths = []

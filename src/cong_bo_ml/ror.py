@@ -12,7 +12,7 @@ from typing import Any
 
 import pandas as pd
 import pycountry
-from .lam_sach import countries, quoc_gia, doi_chuan, _doan_cuoi
+from .lam_sach import quoc_gia, doi_chuan, _doan_cuoi
 
 # Tên tổ chức ngắn hơn ngưỡng này dễ trùng từ thường ('Institute of Technology'...).
 DO_DAI_TEN_TOI_THIEU = 15
@@ -33,6 +33,7 @@ def normalize(value: str) -> str:
 class ChiMucRor:
     """Chỉ mục ID và tên chính thức ROR, bỏ tên không đơn nghĩa theo quốc gia."""
     def __init__(self, path: str | Path) -> None:
+        """Đọc tệp ZIP ROR và lập chỉ mục tổ chức theo ID và tên."""
         self.by_id: dict[str, str] = {}
         names = defaultdict(set)
         with zipfile.ZipFile(path) as archive:
@@ -53,9 +54,11 @@ class ChiMucRor:
         self.by_name = {k: next(iter(v)) for k, v in names.items() if len(v) == 1}
 
     def __len__(self) -> int:
+        """Đếm số ID ROR gắn được với một quốc gia."""
         return len(self.by_id)
 
     def __repr__(self) -> str:
+        """Tóm tắt độ lớn của hai chỉ mục ROR."""
         return f'ChiMucRor({len(self.by_id)} ID, {len(self.by_name)} ten don nghia)'
 
     def affiliation(self, aff: dict[str, Any]) -> tuple[set[str], set[str], bool, bool]:
@@ -99,7 +102,7 @@ class ChiMucRor:
 
         Tham so:
             raw: bang Crossref tho (can cot DOI, author).
-            cleaned: bang da lam_sach (can cot doi).
+            cleaned: bang da lam_sach (can cot doi, country_codes).
 
         Tra ve:
             Bang moi bai mot dong: country_before, country_after_ror, country_codes, co khop.
@@ -110,9 +113,11 @@ class ChiMucRor:
             if key and key not in authors_by_doi:
                 authors_by_doi[key] = authors
         values = []
-        for doi in cleaned.doi:
+        # country_codes của lam_sach đã là quốc gia tách từ tên nước trong affiliation,
+        # nên dùng lại làm mốc "trước ROR" thay vì tách lại từ danh sách tác giả.
+        for doi, codes in zip(cleaned.doi, cleaned.country_codes.fillna('')):
             authors = authors_by_doi.get(doi, [])
-            old, _ = countries(authors)
+            old = [c for c in codes.split('|') if c]
             ror_codes, places = set(), set()
             id_hit = name_hit = False
             for author in authors if isinstance(authors, list) else []:

@@ -15,12 +15,14 @@ from .lop_co_so import NguonDuLieu, LoiApiError, DuLieuRongError
 
 
 def now():
+    """Trả thời điểm UTC theo ISO 8601 để lưu trong metadata."""
     return datetime.now(timezone.utc).isoformat()
 
 
 class NguonCrossrefJson(NguonDuLieu):
     """Đọc các trang JSON Crossref đã lưu."""
     def __init__(self, path):
+        """Nhận một tệp hoặc thư mục trang JSON."""
         self.path = Path(path)
 
     def cac_lo(self, so_trang=8):
@@ -37,6 +39,7 @@ class NguonCrossrefJson(NguonDuLieu):
                 yield pd.DataFrame(rows)
 
     def doc(self):
+        """Ghép các lô Crossref theo thứ tự tên tệp."""
         frames = list(self.cac_lo())
         if not frames:
             raise DuLieuRongError(f'Không có bản ghi Crossref: {self.path}')
@@ -70,15 +73,18 @@ def nguon_crossref(config):
 class NguonDoajCsv(NguonDuLieu):
     """Đọc CSV DOAJ theo tên cột."""
     def __init__(self, path):
+        """Nhận đường dẫn CSV danh mục DOAJ."""
         self.path = Path(path)
 
     def doc(self):
+        """Giữ nguyên chuỗi ISSN và ô trống trong bảng tạp chí."""
         return pd.read_csv(self.path, dtype=str, keep_default_na=False)
 
 
 class KhachApiCrossref:
     """Tải theo cursor, lưu từng trang nguyên trạng và có thể tiếp tục."""
     def __init__(self, config):
+        """Khởi tạo phiên HTTP có thử lại khi máy chủ tạm thời không đáp ứng."""
         self.config = config
         self.session = requests.Session()
         retry = Retry(total=config.values['crossref']['retry'], backoff_factor=2,
@@ -89,6 +95,7 @@ class KhachApiCrossref:
         self.errors = []
 
     def get(self, url, **kwargs):
+        """Gửi yêu cầu có giới hạn thời gian và chuyển lỗi HTTP thành LoiApiError."""
         try:
             r = self.session.get(url, timeout=self.config.values['crossref']['timeout'], **kwargs)
             r.raise_for_status()
@@ -98,6 +105,7 @@ class KhachApiCrossref:
             raise LoiApiError(f'Không tải được {url}: {exc}') from exc
 
     def tai(self, *, toan_bo=False):
+        """Tải hoặc sử dụng lại các trang Crossref và trả thống kê theo năm."""
         c = self.config.values['crossref']
         root = self.config.root / 'data/toan_bo_crossref' if toan_bo else self.config.root
         raw = root / 'data/raw/crossref_works'
@@ -120,7 +128,7 @@ class KhachApiCrossref:
                 if (cap is not None and previous.get('tran_nam') is None
                         and all(str(y) in years for y in self.config.values['nam'])
                         and du_trang(raw, years)):
-                    print('Đã có bản Crossref toàn bộ. Giữ nguyên dữ liệu và metadata.')
+                    logging.info('Đã có bản Crossref toàn bộ. Giữ nguyên dữ liệu và metadata.')
                     return previous
                 raise LoiApiError('Trần tải khác cache hiện tại. Hãy dùng thư mục tải mới.')
             if toan_bo:
@@ -135,7 +143,8 @@ class KhachApiCrossref:
                     f'until-pub-date:{year}-12-31,type:journal-article'}
             if mailto:
                 base['mailto'] = mailto
-            total = self.get(c['endpoint'], params={**base, 'rows': 0}).json()['message']['total-results']
+            response = self.get(c['endpoint'], params={**base, 'rows': 0})
+            total = response.json()['message']['total-results']
             cursor, count, page = '*', 0, 0
             cached = list(raw.glob(f'{year}_*.json'))
             # Cursor hết hạn: đi lại các trang đã lưu để nhận cursor mới,
@@ -148,7 +157,8 @@ class KhachApiCrossref:
                     with path.open(encoding='utf-8') as f:
                         payload = json.load(f)
                     if replay:
-                        params = {**base, 'rows': c['rows'], 'cursor': cursor, 'select': c['select']}
+                        params = {**base, 'rows': c['rows'], 'cursor': cursor,
+                                  'select': c['select']}
                         fresh = self.get(c['endpoint'], params=params).json()
                         old_dois = [x.get('DOI') for x in payload['message']['items']]
                         new_dois = [x.get('DOI') for x in fresh['message']['items']]
@@ -173,8 +183,6 @@ class KhachApiCrossref:
                 cursor = message.get('next-cursor')
                 page += 1
                 logging.info('Crossref năm %s trang %s: %s', year, page, count)
-                if toan_bo and page % 10 == 0:
-                    print(f'Crossref {year}: {count:,} bản ghi, {page} trang', flush=True)
                 if toan_bo and len(items) < c['rows']:
                     break
                 if not cursor and (cap is None or count < cap):
@@ -186,14 +194,14 @@ class KhachApiCrossref:
             tmp_meta.write_text(
                 json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
             tmp_meta.replace(meta_path)
-            if toan_bo:
-                print(f'[xong] Crossref {year}: {count:,} bản ghi, {len(seen):,} DOI', flush=True)
+            logging.info('Crossref %s: %d bản ghi, %d DOI', year, count, len(seen))
         return meta
 
 
     def tai_ror(self):
         """Tải snapshot ROR Zenodo chính thức nếu cache chưa tồn tại; kiểm tra checksum."""
         path = self.config.root / 'data/external/ror-v2.16.zip'
+        path.parent.mkdir(parents=True, exist_ok=True)
         meta_path = self.config.root / 'data/external/ror_metadata.json'
         if path.exists() and meta_path.exists():
             return json.loads(meta_path.read_text(encoding='utf-8'))
@@ -220,8 +228,10 @@ class KhachApiCrossref:
         return meta
 
     def tai_doaj(self):
+        """Lưu danh mục DOAJ và ghi mã SHA-256, số dòng, tên cột vào metadata."""
         url = self.config.values['doaj']['url']
         path = self.config.root / 'data/external/doaj_journals.csv'
+        path.parent.mkdir(parents=True, exist_ok=True)
         r = self.get(url, stream=True)
         sha = hashlib.sha256()
         tmp = path.with_suffix('.tmp')

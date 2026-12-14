@@ -5,7 +5,8 @@ Mọi bảng DOAJ/APC dùng snapshot tải tại thời điểm ghi trong metada
 ## Bảng works và works_enriched
 - `doi` (string): Crossref DOI chuẩn hóa, một dòng mỗi DOI hợp lệ.
 - `title`, `abstract`, `subject`, `journal_title`, `publisher` (string): từ Crossref.
-- `publication_date`, `publication_year`: lần lượt chọn ngày in, trực tuyến, issued; thiếu giữ trống.
+- `publication_date`, `publication_year` ưu tiên `issued`, sau đó ngày trực tuyến và ngày in.
+  Để trống nếu cả ba đều thiếu.
 - `issn`: danh sách ISSN hợp lệ sau checksum, phân cách `|`; chuỗi rỗng nếu thiếu/không hợp lệ.
 - `citation_count`, `reference_count`, `author_count`: số Crossref, không biết là NA, không thay bằng 0.
 - `country_codes`: danh sách ISO-3 tổng hợp từ tên affiliation, tra cứu ROR chính xác và
@@ -31,11 +32,16 @@ Mỗi DOI × ISO-3 một dòng, `fractional=1/số quốc gia xác định`; `is
 - b4: tính trên DOI có citation; Q1, median, Q3, IQR theo năm × nhóm; top20 là citation >=
   phân vị 80% của toàn bộ bài có citation cùng năm. Các giá trị bằng ngưỡng có thể khiến tỷ lệ >20%.
 - `b_apc_theo_don_vi`: median mỗi currency riêng, không quy đổi; chính sách tạp chí, không phải khoản chi.
-- `b_ket_qua_mo_hinh`: A không có APC; B thêm snapshot APC. ma trận nhầm lẫn TN, FP, FN, TP.
+- B2 dùng `known_collaboration` làm mẫu số của `international_rate_known`.
+  B3 lưu mẫu số của từng nhóm trong `group_total`. B4 tính `international_rate` trên
+  `n_known_collaboration` và ghi riêng số bài chưa rõ trong `n_unknown_collaboration`.
+- Khi bật `model.bat`, bảng `b_ket_qua_mo_hinh` so sánh A và B. B có thêm thông tin APC.
+  Các cột TN, FP, FN, TP là số quan sát trong từng ô của ma trận nhầm lẫn.
 - `thong_ke_lam_sach`: `gia_tri_thieu` là tổng số ô NA của 4 trường date/citation/reference/country
   trong bảng sau chuẩn hóa trước lọc; `ban_ghi_trung` là số dòng DOI hợp lệ lặp ngoài lần đầu;
   `kieu_sai` là số ô citation/reference có giá trị nhưng không ép được số trong raw;
-  `danh_muc_chuan_hoa` là số mã ISO-3 khác nhau thu được. Đây không phải số đầy đủ của mọi loại lỗi.
+  `danh_muc_chuan_hoa` đếm số ô DOI, tên tạp chí và tóm tắt đã thay đổi khi chuẩn hóa.
+  `doi_khong_hop_le` đếm riêng các dòng thiếu DOI hoặc có DOI sai dạng.
 
 ## Cập nhật ROR và chất lượng (snapshot 2026-11-19)
 
@@ -50,9 +56,9 @@ trong work_country ghi `name_country_tail`, `ror_exact`, hoặc `structured_plac
 
 `b_quoc_gia_thieu_theo_publication_year.csv` và `...journal_title.csv`: tổng DOI, số đã xác
 định trước/sau ROR/cuối cùng, số và tỷ lệ chưa rõ; các tỷ lệ là mô tả độ bao phủ, không phải
-so sánh bản chất quốc gia của từng tạp chí hay năm. `b_ly_do_loc.csv` đếm số DOI ngoài
-giai đoạn theo năm chuẩn hóa, số DOI trong giai đoạn khớp quy tắc rút bài theo tiêu đề
-và số còn lại sau hai bước. `b_loai_tieu_de_rut_bai.csv` liệt kê DOI bị loại theo tiền tố tiêu đề, không
+so sánh bản chất quốc gia của từng tạp chí hay năm. `b_ly_do_loc.csv` đếm riêng DOI lỗi,
+DOI trùng, bài ngoài giai đoạn, bài ngoài chủ đề, tiêu đề khớp quy tắc rút bài và số bài giữ lại.
+Tổng các dòng bằng số bản ghi thô. `b_loai_tieu_de_rut_bai.csv` liệt kê DOI bị loại theo tiền tố tiêu đề, không
 xác định được toàn bộ retraction. `mau_100_kiem_tra.csv` ghi nhãn thủ công sơ bộ, `b_co_mau.csv`
 định nghĩa mẫu số. B1, B2, B3, B4 có cờ dưới 30; nhóm 0 không có trong các bảng dài.
 

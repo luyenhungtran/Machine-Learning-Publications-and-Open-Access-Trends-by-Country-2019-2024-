@@ -29,6 +29,7 @@ class BoGhepNguon:
     """Ghép DOAJ theo ISSN không mơ hồ; giữ một dòng trên DOI."""
 
     def __init__(self, doaj: pd.DataFrame) -> None:
+        """Nhận danh mục tạp chí DOAJ của lần tải đang xét."""
         self.doaj = doaj
 
     def ghep(self, works: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -63,6 +64,7 @@ class BoGhepNguon:
         result = works.copy()
         # Mỗi tổ hợp ISSN chỉ cần tra một lần, kể cả tạp chí xuất hiện hàng nghìn lần.
         def resolve(value):
+            """Trả chỉ số tạp chí nếu các ISSN khớp duy nhất, kèm trạng thái ghép."""
             ids = set().union(*(lookup.get(i, set()) for i in str(value).split('|')))
             if len(ids) == 1:
                 return next(iter(ids)), 'unique_issn'
