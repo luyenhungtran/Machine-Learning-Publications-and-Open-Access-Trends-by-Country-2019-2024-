@@ -12,7 +12,7 @@ from typing import Any
 
 import pandas as pd
 import pycountry
-from .lam_sach import countries, quoc_gia, doi_chuan, _doan_cuoi
+from .lam_sach import quoc_gia, doi_chuan, _doan_cuoi
 
 # Tên tổ chức ngắn hơn ngưỡng này dễ trùng từ thường ('Institute of Technology'...).
 DO_DAI_TEN_TOI_THIEU = 15
@@ -99,7 +99,7 @@ class ChiMucRor:
 
         Tham so:
             raw: bang Crossref tho (can cot DOI, author).
-            cleaned: bang da lam_sach (can cot doi).
+            cleaned: bang da lam_sach (can cot doi, country_codes).
 
         Tra ve:
             Bang moi bai mot dong: country_before, country_after_ror, country_codes, co khop.
@@ -110,9 +110,11 @@ class ChiMucRor:
             if key and key not in authors_by_doi:
                 authors_by_doi[key] = authors
         values = []
-        for doi in cleaned.doi:
+        # country_codes của lam_sach đã là quốc gia tách từ tên nước trong affiliation,
+        # nên dùng lại làm mốc "trước ROR" thay vì tách lại từ danh sách tác giả.
+        for doi, codes in zip(cleaned.doi, cleaned.country_codes.fillna('')):
             authors = authors_by_doi.get(doi, [])
-            old, _ = countries(authors)
+            old = [c for c in codes.split('|') if c]
             ror_codes, places = set(), set()
             id_hit = name_hit = False
             for author in authors if isinstance(authors, list) else []:

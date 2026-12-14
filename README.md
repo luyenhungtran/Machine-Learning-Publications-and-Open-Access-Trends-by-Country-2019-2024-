@@ -36,7 +36,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 pytest -q
-python main.py --giai-doan tat-ca
+python chay.py --giai-doan tat-ca
 jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 jupyter lab notebooks
 ```
@@ -45,12 +45,12 @@ Windows PowerShell: `py -m venv .venv`, `.venv\Scripts\Activate.ps1`, sau đó c
 các lệnh từ `pip install` ở trên; thay wildcard notebook nếu shell không mở rộng.
 Các lệnh trên dùng dữ liệu có sẵn. Khi cần tải qua Internet, chọn một trong các lệnh sau.
 
-- `python main.py --giai-doan nap` tải DOAJ, ROR và Crossref theo cấu hình.
-- `python main.py --giai-doan nap-toan-bo` tải DOAJ, ROR và toàn bộ Crossref như lệnh `python main.py` cũ.
-- `python main.py --giai-doan nap-crossref-toan-bo` chỉ tải toàn bộ Crossref.
+- `python chay.py --giai-doan nap` tải DOAJ, ROR và Crossref theo cấu hình (trần `tran_nam`).
+- `python chay.py --giai-doan nap --toan-bo` tải DOAJ, ROR và toàn bộ Crossref.
+- `python chay.py --giai-doan nap --toan-bo --chi-crossref` chỉ tải toàn bộ Crossref.
 
 Hai chế độ tải toàn bộ lưu riêng dữ liệu Crossref trong `data/toan_bo_crossref/`.
-Dùng `python main.py --help` để xem các giai đoạn. Đặt biến môi trường
+Dùng `python chay.py --help` để xem các giai đoạn. Đặt biến môi trường
 `CROSSREF_MAILTO` để dùng polite pool, nếu không dùng public pool. ROR cache được giữ theo
 phiên bản; DOAJ được tải lại. Resume Crossref khi có trang chưa đủ trần sẽ đi lại các trang
 cũ để lấy cursor mới và đối chiếu thứ tự DOI; nếu nguồn đổi thứ tự, chương trình dừng và
