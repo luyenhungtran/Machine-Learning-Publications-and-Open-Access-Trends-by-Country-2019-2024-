@@ -202,6 +202,27 @@ def date(x: Any) -> str | None:
 
 # Các bước làm sạch
 
+def gan_so_quoc_gia(df: pd.DataFrame) -> pd.DataFrame:
+    """Gán num_countries và is_international từ cột country_codes (mã ISO-3 nối '|').
+
+    Đây là nơi duy nhất tính hai cột này: lam_sach gọi sau khi tách quốc gia từ
+    affiliation, chuan_bi gọi lại sau khi ROR bổ sung quốc gia.
+
+    Tham so:
+        df: bảng có cột country_codes; chuỗi rỗng nghĩa là chưa rõ quốc gia.
+
+    Tra ve:
+        Chính df (đã sửa tại chỗ). Bài chưa rõ quốc gia nhận NA ở cả hai cột,
+        không bị coi là "một nước" hay "trong nước".
+    """
+    if 'country_codes' not in df:
+        return df
+    co_quoc_gia = df.country_codes.fillna('').ne('')
+    df['num_countries'] = (df.country_codes.str.count(r'\|') + 1).where(co_quoc_gia)
+    df['is_international'] = df.num_countries.gt(1).astype('boolean').where(co_quoc_gia)
+    return df
+
+
 class BuocChuanKieu(BuocLamSach):
     """Trích các trường Crossref lồng nhau thành cột phẳng, đúng kiểu; thiếu để thiếu."""
 
@@ -242,10 +263,8 @@ class BuocChuanKieu(BuocLamSach):
                          'subject': json.dumps(row.get('subject', []), ensure_ascii=False),
                          'abstract': row.get('abstract') if isinstance(row.get('abstract'), str)
                          else '',
-                         'country_codes': '|'.join(codes), 'has_affiliation': aff,
-                         'num_countries': len(codes) if codes else None,
-                         'is_international': len(codes) > 1 if codes else None})
-        return pd.DataFrame(rows)
+                         'country_codes': '|'.join(codes), 'has_affiliation': aff})
+        return gan_so_quoc_gia(pd.DataFrame(rows))
 
 
 class BuocChuanVanBan(BuocLamSach):

@@ -58,12 +58,15 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any,
     qualifying = grouped.loc[grouped.du_dieu_kien, ['journal_title', 'publication_year']]
     valid = eligible.merge(qualifying, on=['journal_title', 'publication_year'], how='inner')
     panel_years = cfg['nam_panel_co_dinh']
-    panel = qualifying[qualifying.publication_year.isin(panel_years)].groupby('journal_title').publication_year.nunique()
+    panel = (qualifying[qualifying.publication_year.isin(panel_years)]
+             .groupby('journal_title').publication_year.nunique())
     common = sorted(panel[panel == len(panel_years)].index.tolist())
     fixed = valid[valid.journal_title.isin(common) & valid.publication_year.isin(panel_years)]
     cohorts = {'toan_bo': df, 'tap_chi_nam_day_du': valid, 'tap_chi_co_dinh': fixed}
-    # Dùng cùng thứ tự phụ theo mã nước như B1 khi đồng hạng.
-    top = wc.groupby('country_code').doi.nunique().nlargest(10).index.tolist()
+    # Tập top 10 lấy từ cột is_top10 (phan_tich.gan_nhom), không tự chọn lại.
+    # nlargest chỉ để xếp thứ tự, cùng thứ tự phụ theo mã nước như B1 khi đồng hạng.
+    top = (wc.loc[wc.is_top10].groupby('country_code').doi.nunique()
+           .nlargest(10).index.tolist())
     names = wc.drop_duplicates('country_code').set_index('country_code').country_name.to_dict()
     summary_rows, country_rows = [], []
     for cohort, frame in cohorts.items():
@@ -77,18 +80,21 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any,
             summary_rows.append({'tap': cohort, 'nam': year, 'so_doi': n,
                 'so_tap_chi': int(part.journal_title.nunique()),
                 'so_day_du_tat_ca_tac_gia': int(part.affiliation_tat_ca_tac_gia.sum()),
-                'ty_le_day_du_tat_ca_tac_gia': part.affiliation_tat_ca_tac_gia.mean() if n else np.nan,
+                'ty_le_day_du_tat_ca_tac_gia': (part.affiliation_tat_ca_tac_gia.mean()
+                                                if n else np.nan),
                 'so_doi_biet_quoc_gia': countries,
                 'ty_le_biet_quoc_gia': countries / n if n else np.nan})
             by_country = country_records.groupby('country_code').agg(
                 full=('doi', 'nunique'), fractional=('fractional', 'sum'))
             for country in top:
                 full = int(by_country.loc[country, 'full']) if country in by_country.index else 0
-                frac = float(by_country.loc[country, 'fractional']) if country in by_country.index else 0.0
+                frac = (float(by_country.loc[country, 'fractional'])
+                        if country in by_country.index else 0.0)
                 country_rows.append({'tap': cohort, 'nam': year, 'country_code': country,
                     'country_name': names.get(country, country), 'so_doi_trong_tap': n,
                     'so_doi_biet_quoc_gia': countries, 'so_luot_gan_quoc_gia': full_denominator,
-                    'full': full if countries else np.nan, 'fractional': frac if countries else np.nan,
+                    'full': full if countries else np.nan,
+                    'fractional': frac if countries else np.nan,
                     'full_share': full / full_denominator if full_denominator else np.nan,
                     'fractional_share': frac / countries if countries else np.nan})
     summary = pd.DataFrame(summary_rows)
@@ -116,7 +122,8 @@ def ve_nhay_cam(trends: pd.DataFrame, out: str | Path, dpi: int) -> None:
                     transform=ax.transAxes, ha='center', va='center', fontsize=9)
         for group, vals in data.groupby('tap'):
             vals = vals.sort_values('nam')
-            ax.plot(vals.nam, vals.fractional_share * 100, marker='o', label=labels.get(group, group))
+            ax.plot(vals.nam, vals.fractional_share * 100, marker='o',
+                    label=labels.get(group, group))
         ax.set_title(country)
         ax.set_xlabel('Năm xuất bản')
         ax.set_ylabel('Tỷ trọng theo cách đếm phân số (%)')

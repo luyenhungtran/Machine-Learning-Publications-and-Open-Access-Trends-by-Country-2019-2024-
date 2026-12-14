@@ -44,3 +44,10 @@ model:
   top_quantile: 0.8
 plot:
   dpi: 180
+# Loc chu de: giu bai co mot tu khoa (crossref.tu_khoa + tu_khoa_bosung_tu_mau) trong
+# title, abstract hoac subject. Notebook 1_1 thay 61% ban ghi tai ve khong ve hoc may.
+loc_chu_de: true
+# Nam chi tai mot phan (2024: 31/192 trang): giu dong, danh co nam_chua_du.
+nam_chua_du_lieu: [2024]
+# true: xuat them bang kiem tra chi tiet (rut bai, quoc gia thieu theo tap chi, ...).
+xuat_bang_chi_tiet: false
