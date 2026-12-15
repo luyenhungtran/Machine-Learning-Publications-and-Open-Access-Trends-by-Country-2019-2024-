@@ -5,17 +5,12 @@ thanh_vien:
   - '24110198 Nguyễn Vương Hữu Lộc'
   - '24110218 Cam Vĩ Phong'
 seed: 42
-loc_chu_de: true
-xuat_bang_chi_tiet: true
-nam_chua_du_lieu: []
 nam: [2019, 2020, 2021, 2022, 2023, 2024]
 crossref:
-  tai_toan_bo: false
-  chi_crossref: false
   endpoint: https://api.crossref.org/works
   query: machine learning
   rows: 1000
-  tran_nam: 10000
+  tran_nam: null
   timeout: 60
   retry: 4
   mailto: null
@@ -43,11 +38,16 @@ doaj:
 retraction_title_pattern: '^\s*(?:retracted(?: article)?\s*[:–-]|\[retracted\]|retraction notice|notice of retraction)'
 min_country: 5
 model:
-  # Phần mở rộng tùy chọn khi chạy phan-tich hoặc tat-ca.
-  bat: false
   train_years: [2019, 2020, 2021, 2022]
   test_years: [2023, 2024]
   random_forest_trees: 150
   top_quantile: 0.8
 plot:
   dpi: 180
+# Loc chu de: giu bai co mot tu khoa (crossref.tu_khoa + tu_khoa_bosung_tu_mau) trong
+# title, abstract hoac subject. Notebook 1_1 thay 61% ban ghi tai ve khong ve hoc may.
+loc_chu_de: true
+# Nam chi tai mot phan (bo full hien da du 767/767 trang cho ca 6 nam 2019-2024).
+nam_chua_du_lieu: []
+# true: xuat them bang kiem tra chi tiet (rut bai, quoc gia thieu theo tap chi, ...).
+xuat_bang_chi_tiet: false

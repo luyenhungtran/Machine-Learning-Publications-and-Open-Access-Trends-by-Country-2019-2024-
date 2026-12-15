@@ -124,7 +124,6 @@ def quoc_gia(name: Any) -> str | None:
 
 @lru_cache(maxsize=16384)
 def _tra_ten_nuoc(part: str) -> str | None:
-    """Tra bí danh và mã ISO-3, lưu đệm các tên địa điểm thường gặp."""
     if part.lower() in BI_DANH_NUOC:
         return BI_DANH_NUOC[part.lower()]
     # Mã hai/ba ký tự có thể là bang hoặc địa phương (GA, CA): chỉ nhận qua bí danh.
@@ -273,7 +272,6 @@ class BuocChuanVanBan(BuocLamSach):
     JATS trong abstract. `so_o_doi` = số ô bị đổi của từng cột."""
 
     def __init__(self) -> None:
-        """Khởi tạo bộ đếm số ô văn bản thay đổi theo cột."""
         self.so_o_doi: dict[str, int] = {}
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -310,8 +308,13 @@ class BuocBoTrung(BuocLamSach):
 
         Tra ve:
             Ban sao moi DOI mot dong.
+        Ngoai le:
+            DuLieuRongError: khi cot doi toan gia tri thieu hoac sai dinh dang.
         """
-        return df.loc[df['doi'].notna()].drop_duplicates('doi').copy()
+        cleaned = df.loc[df['doi'].notna()].drop_duplicates('doi').copy()
+        if cleaned.empty:
+            raise DuLieuRongError('Cột doi toàn giá trị thiếu hoặc không hợp lệ')
+        return cleaned
 
 
 class BuocXuLyThieu(BuocLamSach):
@@ -354,15 +357,12 @@ class QuyTrinhLamSach:
     """Áp dụng danh sách bước theo thứ tự, không thay đổi đầu vào."""
 
     def __init__(self, buoc: list[BuocLamSach]) -> None:
-        """Sao chép thứ tự các bước làm sạch."""
         self.buoc = list(buoc)
 
     def __len__(self) -> int:
-        """Trả số bước trong quy trình."""
         return len(self.buoc)
 
     def __repr__(self) -> str:
-        """Liệt kê các bước theo thứ tự thực thi."""
         return 'QuyTrinhLamSach(' + ', '.join(type(b).__name__ for b in self.buoc) + ')'
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:

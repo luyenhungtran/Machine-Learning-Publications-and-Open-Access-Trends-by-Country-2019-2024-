@@ -1,9 +1,11 @@
+# Du lieu va ket qua sinh ra tu ma (muc 4.1)
+data/
+ket_qua/
+
+# Moi truong ao va bo dem Python
 .venv/
 __pycache__/
+*.pyc
 .pytest_cache/
 .ipynb_checkpoints/
-*.pyc
-/data/
-giao_trinh/
-giao_trinh.zip
-*.html
+.pipeline-*/

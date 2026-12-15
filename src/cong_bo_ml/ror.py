@@ -33,7 +33,6 @@ def normalize(value: str) -> str:
 class ChiMucRor:
     """Chỉ mục ID và tên chính thức ROR, bỏ tên không đơn nghĩa theo quốc gia."""
     def __init__(self, path: str | Path) -> None:
-        """Đọc tệp ZIP ROR và lập chỉ mục tổ chức theo ID và tên."""
         self.by_id: dict[str, str] = {}
         names = defaultdict(set)
         with zipfile.ZipFile(path) as archive:
@@ -54,11 +53,9 @@ class ChiMucRor:
         self.by_name = {k: next(iter(v)) for k, v in names.items() if len(v) == 1}
 
     def __len__(self) -> int:
-        """Đếm số ID ROR gắn được với một quốc gia."""
         return len(self.by_id)
 
     def __repr__(self) -> str:
-        """Tóm tắt độ lớn của hai chỉ mục ROR."""
         return f'ChiMucRor({len(self.by_id)} ID, {len(self.by_name)} ten don nghia)'
 
     def affiliation(self, aff: dict[str, Any]) -> tuple[set[str], set[str], bool, bool]:

@@ -1,35 +1,103 @@
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
-from cong_bo_ml.lam_sach import lam_sach, thong_ke_lam_sach, issn_chuan, countries
+from cong_bo_ml import lam_sach, thong_ke_lam_sach
+from cong_bo_ml.lam_sach import issn_chuan, countries
 from cong_bo_ml.lop_co_so import DuLieuRongError, ThieuCotError
 
 
-def test_khong_sua_dau_vao(raw):
+def test_lam_sach_khong_sua_dau_vao(raw):
     before = raw.copy(deep=True)
     lam_sach(raw)
     assert_frame_equal(raw, before)
 
 
-def test_idempotent(clean):
+def test_lam_sach_idempotent(clean):
     assert_frame_equal(lam_sach(clean), clean)
 
 
-def test_rong():
+def test_lam_sach_bang_rong():
     with pytest.raises(DuLieuRongError):
         lam_sach(pd.DataFrame())
 
 
-def test_thieu_cot(raw):
+def test_lam_sach_thieu_cot(raw):
     with pytest.raises(ThieuCotError):
         lam_sach(raw.drop(columns=['DOI']))
 
 
-def test_doi_duy_nhat(clean):
+def test_lam_sach_cot_doi_toan_thieu(raw):
+    bad = raw.copy()
+    bad['DOI'] = None
+    with pytest.raises(DuLieuRongError):
+        lam_sach(bad)
+
+
+def test_lam_sach_cot_trich_dan_toan_thieu(raw):
+    part = raw.copy()
+    part['is-referenced-by-count'] = None
+    cleaned = lam_sach(part)
+    assert len(cleaned) > 0 and cleaned['citation_count'].isna().all()
+
+
+def test_lam_sach_doi_duy_nhat(clean):
     assert clean.doi.is_unique
 
 
-def test_thong_ke_trung_tu_ban_ghi_that(raw):
+def test_thong_ke_lam_sach_bat_bien_tinh_tay():
+    """Kiểm thử bất biến: so sánh cả 4 khoá với đáp số tính tay trên mẫu 4 dòng."""
+    sample = pd.DataFrame([
+        {
+            'DOI': 'https://doi.org/10.1000/ABC',  # chuẩn hoá DOI (+1 danh_muc)
+            'title': ['Paper A'],
+            'container-title': ['Journal\nOne™'],  # chuẩn hoá tên tạp chí (+1 danh_muc)
+            'abstract': '<jats:p>Deep learning</jats:p>',  # bỏ thẻ JATS (+1 danh_muc)
+            'issued': {'date-parts': [[2022, 5, 1]]},
+            'is-referenced-by-count': 'khong_phai_so',  # sai kiểu (+1 kieu_sai, thành NA -> +1 thiếu)
+            'references-count': 10,
+            'author': [{'affiliation': [{'name': 'MIT, USA'}]}],
+            'ISSN': ['1234-5679'],
+        },
+        {
+            'DOI': '10.1000/abc',  # trùng DOI với dòng 1 (+1 ban_ghi_trung)
+            'title': ['Paper A dup'],
+            'container-title': ['Journal One'],
+            'abstract': 'Clean abstract',
+            'issued': {'date-parts': [[2022, 5, 1]]},
+            'is-referenced-by-count': 5,
+            'references-count': 10,
+            'author': [{'affiliation': [{'name': 'MIT, USA'}]}],
+            'ISSN': ['1234-5679'],
+        },
+        {
+            'DOI': '10.1000/def',  # đã chuẩn DOI, tạp chí, abstract
+            'title': ['Paper B'],
+            'container-title': ['Clean Journal'],
+            'abstract': 'Plain text',
+            'issued': None,  # thiếu ngày (+1 thiếu)
+            'is-referenced-by-count': 7,
+            'references-count': 'abc',  # sai kiểu (+1 kieu_sai, thành NA -> +1 thiếu)
+            'author': [{'affiliation': []}],  # thiếu quốc gia (+1 thiếu)
+            'ISSN': [],
+        },
+    ])
+    cleaned = lam_sach(sample)
+    stats = thong_ke_lam_sach(sample, cleaned)
+    # Tính tay:
+    # - gia_tri_thieu: dòng 1 thiếu citation_count (1); dòng 3 thiếu publication_date,
+    #   reference_count, num_countries (3) => tổng = 4.
+    # - ban_ghi_trung: dòng 2 trùng DOI '10.1000/abc' => 1.
+    # - kieu_sai: 'khong_phai_so' và 'abc' => 2.
+    # - danh_muc_chuan_hoa: DOI dòng 1 (1) + journal_title dòng 1 (1) + abstract dòng 1 (1) => 3.
+    assert stats == {
+        'gia_tri_thieu': 4,
+        'ban_ghi_trung': 1,
+        'kieu_sai': 2,
+        'danh_muc_chuan_hoa': 3,
+    }
+
+
+def test_thong_ke_lam_sach_trung_tu_ban_ghi_that(raw):
     duplicate = pd.concat([raw, raw.iloc[[0]]], ignore_index=True)
     stats = thong_ke_lam_sach(duplicate, lam_sach(duplicate))
     assert stats['ban_ghi_trung'] == 1

@@ -1,7 +1,9 @@
 bang,so_doi,so_dong_nhom,ghi_chu
-b1_san_luong_quoc_gia,100482,181,Mỗi DOI có quốc gia tính một lần trong cỡ mẫu.
-b2_xu_huong_oa_theo_nam,334231,6,Tất cả DOI theo năm.
-b3_co_cau_oa_theo_nhom_quoc_gia,334231,15,Bao gồm nhóm chưa rõ quốc gia.
-b4_trich_dan_theo_hinh_thuc,334231,18,Chỉ tính DOI có số trích dẫn.
+b1_san_luong_quoc_gia,100475,181,Mỗi DOI có quốc gia tính một lần trong cỡ mẫu.
+b2_xu_huong_oa_theo_nam,334235,6,Tất cả DOI theo năm.
+b3_co_cau_oa_theo_nhom_quoc_gia,334235,15,Bao gồm nhóm chưa rõ quốc gia.
+b4_trich_dan_theo_hinh_thuc,334235,18,Chỉ tính DOI có số trích dẫn.
 nhay_cam_tap_chi_nam_day_du,61256,,Xem mẫu số theo từng năm.
 nhay_cam_panel_co_dinh,36974,,Xem mẫu số theo từng năm.
+ML_train,162877,,"Đủ điều kiện theo cấu hình năm 2019, 2020, 2021, 2022"
+ML_test,171358,,"Đủ điều kiện theo cấu hình năm 2023, 2024"

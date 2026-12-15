@@ -4,7 +4,7 @@ rest,BRL,49,1300.0
 rest,CAD,2,2650.0
 rest,CHF,7013,2600.0
 rest,CNY,4,16400.0
-rest,EUR,790,2110.0
+rest,EUR,789,2110.0
 rest,GBP,704,2100.0
 rest,IDR,38,1500000.0
 rest,INR,1,40000.0
@@ -28,7 +28,7 @@ top10_any,CAD,3,1600.0
 top10_any,CHF,16324,2600.0
 top10_any,CNY,16,13000.0
 top10_any,EGP,1,1250.0
-top10_any,EUR,2167,2440.0
+top10_any,EUR,2162,2440.0
 top10_any,GBP,2851,2100.0
 top10_any,INR,30,11900.0
 top10_any,IQD,7,500000.0
@@ -50,7 +50,7 @@ unknown,CHF,7015,3150.0
 unknown,CNY,146,10000.0
 unknown,CZK,19,10000.0
 unknown,EGP,105,1500.0
-unknown,EUR,19186,2490.0
+unknown,EUR,19192,2490.0
 unknown,GBP,18435,2290.0
 unknown,IDR,1271,1000000.0
 unknown,INR,112,15000.0

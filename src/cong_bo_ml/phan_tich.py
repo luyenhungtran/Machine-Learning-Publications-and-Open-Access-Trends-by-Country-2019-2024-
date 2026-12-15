@@ -306,7 +306,7 @@ class BoTraLoiCauHoi:
         df['country_group'] = df['country_codes'].map(lambda s: self._nhom_quoc_gia(s, top))
         return df, wc, b1
 
-    def tra_loi(self, df: pd.DataFrame, b1=None) -> dict[str, Any]:
+    def tra_loi(self, df: pd.DataFrame, b1: pd.DataFrame | None = None) -> dict[str, Any]:
         """Tóm tắt các con số chính cho ``tom_tat.json``.
 
         Tham so:
@@ -320,8 +320,51 @@ class BoTraLoiCauHoi:
             b1, _ = self.bang_quoc_gia(country_table(df))
         co_quoc_gia = df['country_codes'].map(lambda s: bool(_tach_ma(s)))
         hop_tac = df['is_international'] if 'is_international' in df else pd.Series(dtype=object)
-        return {'so_bai': len(df), 'so_bai_co_quoc_gia': int(co_quoc_gia.sum()),
-                'so_bai_hop_tac_quoc_te': int((hop_tac == True).sum()),  # noqa: E712
-                'quoc_gia_dan_dau': b1.iloc[0]['country_name'] if not b1.empty else None,
-                'cr5_full': float(b1.iloc[0]['CR5_full']) if not b1.empty else None,
-                'doaj': df['apc_status'].value_counts().to_dict()}
+        doaj_counts = df['apc_status'].value_counts().to_dict()
+        return {
+            'so_bai': len(df),
+            'so_bai_co_quoc_gia': int(co_quoc_gia.sum()),
+            'so_bai_hop_tac_quoc_te': int((hop_tac == True).sum()),  # noqa: E712
+            'quoc_gia_dan_dau': (
+                str(b1.iloc[0]['country_name']) if not b1.empty else 'khong_xac_dinh'
+            ),
+            'cr5_full': round(float(b1.iloc[0]['CR5_full']), 4) if not b1.empty else 0.0,
+            'so_bai_doaj_apc_yes': int(doaj_counts.get('DOAJ_APC_YES', 0)),
+            'so_bai_doaj_apc_no': int(doaj_counts.get('DOAJ_APC_NO', 0)),
+            'so_bai_doaj_apc_unknown': int(doaj_counts.get('DOAJ_APC_UNKNOWN', 0)),
+            'so_bai_khong_khop_doaj': int(doaj_counts.get('NOT_MATCHED_DOAJ', 0)),
+        }
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tổng hợp số bài theo danh sách cột ``theo``.
+
+    Tham so:
+        df: bảng dữ liệu đã làm sạch.
+        theo: danh sách tên cột dùng để nhóm.
+
+    Tra ve:
+        Bảng mới, mỗi dòng là một nhóm kèm cột ``so_bai``.
+
+    Ngoai le:
+        ThieuCotError: khi một tên cột trong ``theo`` không có trong ``df``.
+        DuLieuRongError: khi ``df`` rỗng.
+    """
+    return BoTongHop().tong_hop(df, theo)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tính các chỉ số chính trả lời câu hỏi phân tích từ bảng đã làm sạch và ghép DOAJ.
+
+    Tham so:
+        df: bảng một dòng mỗi DOI đã ghép DOAJ.
+
+    Tra ve:
+        Từ điển phẳng các số liệu/chuỗi chính (số bài, số bài có quốc gia, hợp tác quốc tế,
+        quốc gia dẫn đầu, CR5 đếm nguyên và số bài theo từng trạng thái DOAJ/APC).
+
+    Ngoai le:
+        ThieuCotError: khi ``df`` thiếu cột bắt buộc.
+        DuLieuRongError: khi ``df`` rỗng.
+    """
+    return BoTraLoiCauHoi().tra_loi(df)

@@ -5,14 +5,19 @@ from pathlib import Path
 from typing import Any
 import numpy as np
 import pandas as pd
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
 from .lam_sach import doi_chuan
 
 
 def affiliation_day_du(raw: pd.DataFrame, df: pd.DataFrame) -> pd.Series:
-    """Một bài đầy đủ nếu có tác giả và mọi tác giả có ít nhất một affiliation không rỗng."""
+    """Kiểm tra mỗi bài có tác giả và mọi tác giả đều có ít nhất một affiliation không rỗng.
+
+    Tham so:
+        raw: bảng Crossref thô có cột ``DOI`` và ``author``.
+        df: bảng bài báo đã làm sạch có cột ``doi``.
+
+    Tra ve:
+        Series kiểu ``bool`` cùng chỉ số với ``df``.
+    """
     values = {}
     for key, authors in zip(raw.DOI, raw.get('author', [None] * len(raw))):
         doi = doi_chuan(key)
@@ -22,7 +27,6 @@ def affiliation_day_du(raw: pd.DataFrame, df: pd.DataFrame) -> pd.Series:
             values[doi] = False
             continue
         def has_aff(author):
-            """Kiểm tra tên, mã tổ chức hoặc địa điểm trong địa chỉ của tác giả."""
             if not isinstance(author, dict):
                 return False
             affs = author.get('affiliation')
@@ -41,9 +45,19 @@ def affiliation_day_du(raw: pd.DataFrame, df: pd.DataFrame) -> pd.Series:
     return df.doi.map(values).fillna(False).astype(bool)
 
 
-def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any, target: str | Path,
-             *, top: list[str] | None = None) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
-    """So sánh toàn mẫu, nhóm tạp chí–năm đủ và panel tạp chí cố định."""
+def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any,
+             target: str | Path) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+    """So sánh toàn mẫu, nhóm tạp chí–năm đủ affiliation và panel tạp chí cố định.
+
+    Tham so:
+        df: bảng bài báo đã làm sạch và ghép DOAJ.
+        wc: bảng (bài × quốc gia) đã gắn ``is_top10``.
+        config: đối tượng ``CauHinh``.
+        target: thư mục ghi các bảng CSV phân tích độ nhạy.
+
+    Tra ve:
+        Bộ ba ``(bảng mẫu số theo năm, bảng tỷ trọng theo quốc gia, danh sách tạp chí panel)``.
+    """
     target = Path(target)
     cfg = config.values['phan_tich_nhay_cam']
     eligible = df[df.journal_title.notna() & df.journal_title.str.strip().ne('')].copy()
@@ -54,7 +68,7 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any, target: str | Path
     grouped['ty_le_biet_quoc_gia'] = grouped.n_biet_quoc_gia / grouped.n_doi
     grouped['du_dieu_kien'] = ((grouped.n_doi >= cfg['min_bai_moi_tap_chi_nam']) &
                                (grouped.ty_le_day_du >= cfg['min_ty_le_affiliation']))
-    if config.values.get('xuat_bang_chi_tiet', True):
+    if config.values.get('xuat_bang_chi_tiet', False):
         grouped.to_csv(target / 'b_nhay_cam_affiliation_tap_chi_nam.csv', index=False)
     qualifying = grouped.loc[grouped.du_dieu_kien, ['journal_title', 'publication_year']]
     valid = eligible.merge(qualifying, on=['journal_title', 'publication_year'], how='inner')
@@ -64,9 +78,10 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any, target: str | Path
     common = sorted(panel[panel == len(panel_years)].index.tolist())
     fixed = valid[valid.journal_title.isin(common) & valid.publication_year.isin(panel_years)]
     cohorts = {'toan_bo': df, 'tap_chi_nam_day_du': valid, 'tap_chi_co_dinh': fixed}
-    # Khi gọi riêng không có B1, dùng cờ đã lưu trên bảng bài × quốc gia.
-    if top is None:
-        top = wc.loc[wc.is_top10, 'country_code'].drop_duplicates().tolist()
+    # Tập top 10 lấy từ cột is_top10 (phan_tich.gan_nhom), không tự chọn lại.
+    # nlargest chỉ để xếp thứ tự, cùng thứ tự phụ theo mã nước như B1 khi đồng hạng.
+    top = (wc.loc[wc.is_top10].groupby('country_code').doi.nunique()
+           .nlargest(10).index.tolist())
     names = wc.drop_duplicates('country_code').set_index('country_code').country_name.to_dict()
     summary_rows, country_rows = [], []
     for cohort, frame in cohorts.items():
@@ -104,14 +119,23 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any, target: str | Path
         'full_share', 'fractional_share'])
     summary.to_csv(target / 'b_nhay_cam_affiliation_mau_so.csv', index=False)
     trends.to_csv(target / 'b_nhay_cam_affiliation_quoc_gia.csv', index=False)
-    if config.values.get('xuat_bang_chi_tiet', True):
+    if config.values.get('xuat_bang_chi_tiet', False):
         pd.DataFrame({'journal_title': common}).to_csv(
             target / 'b_nhay_cam_affiliation_panel.csv', index=False)
     return summary, trends, common
 
 
 def ve_nhay_cam(trends: pd.DataFrame, out: str | Path, dpi: int) -> None:
-    """Đường tỷ trọng fractional có khoảng trống khi không có mẫu."""
+    """Vẽ đường tỷ trọng fractional theo năm có khoảng trống khi không có mẫu.
+
+    Tham so:
+        trends: bảng tỷ trọng theo quốc gia từ ``nhay_cam``.
+        out: đường dẫn tệp PNG đầu ra.
+        dpi: độ phân giải lưu ảnh.
+    """
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
     labels = {'toan_bo': 'Toàn bộ mẫu', 'tap_chi_nam_day_du': 'Tạp chí đủ dữ liệu theo năm',
               'tap_chi_co_dinh': 'Nhóm tạp chí cố định'}

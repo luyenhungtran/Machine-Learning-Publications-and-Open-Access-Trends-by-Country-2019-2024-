@@ -1,8 +1,10 @@
 {
-  "so_tap_chi_doaj": 23724,
+  "so_tap_chi_doaj": 23672,
   "tap_chi_khong_co_issn": 0,
-  "issn_gan_nhieu_tap_chi": 4,
+  "issn_gan_nhieu_tap_chi": 5,
   "apc_yes_co_usd (%)": 52.4,
-  "tap_chi_oa_sau_2019 (%)": 27.0,
-  "bai_ml_khop_doaj (%)": 29.26
+  "tap_chi_oa_sau_2019 (%)": 26.9,
+  "so_doi_phan_tich": 334235,
+  "bai_ml_khop_doaj (%)": 28.9,
+  "khong_khop_co_url_cc": 52036
 }

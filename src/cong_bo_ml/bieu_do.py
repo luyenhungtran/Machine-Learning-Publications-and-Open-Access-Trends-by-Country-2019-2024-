@@ -1,12 +1,13 @@
-"""Vẽ bốn hình, không mở cửa sổ."""
-from pathlib import Path
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
-import numpy as np
-from .phan_tich import STATUSES
+"""Vẽ bốn hình chính, không mở cửa sổ tương tác."""
+from __future__ import annotations
 
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from .phan_tich import BoTraLoiCauHoi, STATUSES
 
 MAU = {
     'DOAJ_APC_YES': '#D55E00',  # cam đỏ: có phí
@@ -20,29 +21,38 @@ NHAN_STATUS = {
     'DOAJ_APC_UNKNOWN': 'DOAJ: APC không rõ',
     'NOT_MATCHED_DOAJ': 'Không khớp DOAJ',
 }
-assert set(MAU) == set(NHAN_STATUS) == set(STATUSES), \
-    'MAU / NHAN_STATUS không khớp với STATUSES'
-
 NHAN_NHOM = {'top10_any': 'Có quốc gia top 10',
              'rest': 'Các nước còn lại',
              'unknown': 'Không rõ quốc gia'}
 NHAN_QT = {True: 'nhiều quốc gia', False: 'một quốc gia'}
 
 
-class NguoiVeBieuDo:
-    """Tạo hình từ các bảng đã tính (không tự tính lại)."""
+def _tai_pyplot() -> tuple[Any, Any]:
+    """Nạp matplotlib với backend Agg khi cần vẽ, tránh tác dụng phụ lúc import."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+    return plt, MaxNLocator
 
-    @staticmethod
-    def _luu(fig, duong_dan):
-        """Lưu hình PNG và giải phóng tài nguyên của Matplotlib."""
+
+class NguoiVeBieuDo:
+    """Tạo bốn hình PNG từ các bảng kết quả đã tính (không tự tính lại)."""
+
+    def __init__(self, dpi: int = 180) -> None:
+        self.dpi = dpi
+
+    def _luu(self, fig: Any, duong_dan: Path) -> Path:
+        """Lưu hình ra tệp PNG với độ phân giải cấu hình và đóng figure."""
+        plt, _ = _tai_pyplot()
         fig.tight_layout()
-        fig.savefig(duong_dan, dpi=180, bbox_inches='tight')
+        fig.savefig(duong_dan, dpi=self.dpi, bbox_inches='tight')
         plt.close(fig)
         return duong_dan
 
     @staticmethod
-    def _cot_chong(ax, nhan_x, ma_tran):
-        """ma_tran: dict status -> mảng % theo từng cột."""
+    def _cot_chong(ax: Any, nhan_x: Any, ma_tran: dict[str, Any]) -> None:
+        """Vẽ biểu đồ cột chồng 100% theo các trạng thái DOAJ/APC."""
         day = np.zeros(len(nhan_x))
         for s in STATUSES:
             v = np.asarray(ma_tran.get(s, np.zeros(len(nhan_x))), dtype=float)
@@ -52,11 +62,24 @@ class NguoiVeBieuDo:
         ax.set_ylim(0, 100)
         ax.legend(fontsize=8, loc='upper left', bbox_to_anchor=(1, 1))
 
-    def ve(self, b1, b2, b3, b4, thu_muc_ra):
-        """Dùng các bảng B1–B4 để vẽ và trả danh sách đường dẫn H1–H4."""
+    def ve(self, b1: pd.DataFrame, b2: pd.DataFrame, b3: pd.DataFrame,
+           b4: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+        """Vẽ và lưu bốn biểu đồ chính (H1–H4) vào thư mục đích.
+
+        Tham so:
+            b1: bảng sản lượng theo quốc gia.
+            b2: bảng xu hướng DOAJ/APC theo năm.
+            b3: bảng cơ cấu DOAJ/APC theo nhóm quốc gia và hợp tác quốc tế.
+            b4: bảng phân bố trích dẫn theo năm và trạng thái DOAJ/APC.
+            thu_muc_ra: đường dẫn thư mục lưu các tệp PNG.
+
+        Tra ve:
+            Danh sách đường dẫn bốn tệp PNG đã xuất.
+        """
+        plt, MaxNLocator = _tai_pyplot()
         out = Path(thu_muc_ra)
         out.mkdir(parents=True, exist_ok=True)
-        paths = []
+        paths: list[Path] = []
 
         # H1: top 10 quốc gia
         fig, ax = plt.subplots(figsize=(10, 6))
@@ -113,3 +136,21 @@ class NguoiVeBieuDo:
         paths.append(self._luu(fig, out / 'h4_trich_dan_theo_hinh_thuc.png'))
 
         return paths
+
+
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """Tính các bảng phân tích từ ``df`` và vẽ bốn biểu đồ vào ``thu_muc_ra``.
+
+    Tham so:
+        df: bảng bài báo đã làm sạch và ghép DOAJ.
+        thu_muc_ra: đường dẫn thư mục lưu các tệp biểu đồ PNG.
+
+    Tra ve:
+        Danh sách đường dẫn các tệp biểu đồ PNG đã tạo.
+
+    Ngoai le:
+        ThieuCotError: khi ``df`` thiếu cột bắt buộc.
+        DuLieuRongError: khi ``df`` không có bản ghi nào.
+    """
+    _, _, tables = BoTraLoiCauHoi().tao_bang(df)
+    return NguoiVeBieuDo().ve(*tables, thu_muc_ra)

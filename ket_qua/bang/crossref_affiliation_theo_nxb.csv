@@ -1,21 +1,9 @@
-﻿publisher,so_bai,co_aff_1,moi_tg_aff,co_ror
-Elsevier BV,81350,0.0,0.0,0.0
-Springer Science and Business Media LLC,49518,0.1,0.1,0.0
-Institute of Electrical and Electronics Engineers (IEEE),44312,57.9,57.9,0.0
-MDPI AG,32095,99.9,99.8,0.0
-Wiley,25092,84.0,83.4,0.0
-Informa UK Limited,21131,91.6,91.0,0.0
-IOP Publishing,12312,2.6,2.6,0.0
-SAGE Publications,11284,92.8,90.9,0.0
-Frontiers Media SA,9197,0.3,0.3,0.0
-Oxford University Press (OUP),6702,93.1,91.7,0.0
-Emerald,5377,9.2,9.2,0.0
-Ovid Technologies (Wolters Kluwer Health),5081,63.9,58.7,0.0
-Inderscience Publishers,4671,0.0,0.0,0.0
-American Chemical Society (ACS),3999,96.8,96.0,0.0
-International Association of Online Engineering (IAOE),2858,0.0,0.0,0.0
-Association for Computing Machinery (ACM),2571,98.9,98.6,0.0
-Association for the Advancement of Artificial Intelligence (AAAI),2434,0.0,0.0,0.0
-Public Library of Science (PLoS),2404,0.0,0.0,0.0
-Universitas Pendidikan Ganesha,2354,0.0,0.0,0.0
-American Psychological Association (APA),2278,0.0,0.0,0.0
+﻿publisher,so_doi,Có tên cơ quan (%),Đủ affiliation (%),Biết nước trước ROR (%)
+Elsevier BV,63282,0.04,0.04,0.04
+Springer Science and Business Media LLC,39618,0.15,0.15,0.04
+MDPI AG,30838,99.95,99.84,99.88
+Institute of Electrical and Electronics Engineers (IEEE),29697,65.64,65.6,63.77
+Wiley,16049,91.07,90.46,23.14
+Frontiers Media SA,6988,0.19,0.19,0.16
+IOP Publishing,6912,4.56,4.53,0.01
+Oxford University Press (OUP),5770,95.25,93.95,73.28

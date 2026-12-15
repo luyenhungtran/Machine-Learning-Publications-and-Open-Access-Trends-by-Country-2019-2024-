@@ -1,87 +1,72 @@
 # Từ điển dữ liệu và mẫu số
 
-Mọi bảng DOAJ/APC dùng snapshot tải tại thời điểm ghi trong metadata, không phải trạng thái lịch sử.
+Mọi bảng DOAJ/APC dùng snapshot tải tại thời điểm ghi trong metadata (`data/external/`), không phải trạng thái lịch sử tại năm xuất bản.
 
-## Bảng works và works_enriched
-- `doi` (string): Crossref DOI chuẩn hóa, một dòng mỗi DOI hợp lệ.
-- `title`, `abstract`, `subject`, `journal_title`, `publisher` (string): từ Crossref.
-- `publication_date`, `publication_year` ưu tiên `issued`, sau đó ngày trực tuyến và ngày in.
-  Để trống nếu cả ba đều thiếu.
-- `issn`: danh sách ISSN hợp lệ sau checksum, phân cách `|`; chuỗi rỗng nếu thiếu/không hợp lệ.
-- `citation_count`, `reference_count`, `author_count`: số Crossref, không biết là NA, không thay bằng 0.
-- `country_codes`: danh sách ISO-3 tổng hợp từ tên affiliation, tra cứu ROR chính xác và
-  địa điểm có cấu trúc như mục dưới; vẫn có thể sai hoặc bỏ sót. Không dùng tên tác giả.
-- `num_countries`, `is_international`: số quốc gia xác định được và >1; NA nếu không xác định được.
-  Một quốc gia đã xác định không chứng minh không có quốc gia nào khác bị thiếu.
-- `has_affiliation`: có ít nhất một chuỗi affiliation không rỗng.
-- `apc_status`, `doaj_title`, `doaj_row`, `match_status`, `apc_amount_raw`,
-  `publisher_country`, `oa_start`, `doaj_added`, `doaj_updated`, `doaj_subjects`: từ snapshot DOAJ,
-  ghép ISSN duy nhất; nhiều ứng viên được đánh dấu ambiguous và không gán DOAJ.
-- `country_group`: top10_any nếu có ít nhất một nước trong top 10 toàn kỳ theo full;
-  rest nếu chỉ có nước ngoài top10; unknown nếu không xác định. Nhóm không phải thuộc tính đơn quốc gia.
+## 1. Bảng `works.csv` và `works_enriched.csv` (`data/processed/`)
 
-## work_country
-Mỗi DOI × ISO-3 một dòng, `fractional=1/số quốc gia xác định`; `is_top10` cố định toàn kỳ.
+Mỗi dòng tương ứng đúng một `doi` hợp lệ duy nhất sau khi làm sạch.
 
-## Bảng kết quả
-- b1: `full` số DOI có nước đó; `fractional` tổng trọng số; shares lấy tổng full hoặc fractional làm mẫu số;
-  CR5/CR10 chọn 5/10 quốc gia cao nhất của từng phương pháp. Các cột year là full counting.
-- b2: số và tỷ lệ mỗi nhãn trên tổng DOI từng năm; domestic/international chỉ là dựa trên quốc gia đã nhận diện;
-  collaboration_unknown không tính vào hai nhóm đó.
-- b3: số và tỷ lệ mỗi nhãn trong từng tổ hợp country_group × international; NA là chưa xác định.
-- b4: tính trên DOI có citation; Q1, median, Q3, IQR theo năm × nhóm; top20 là citation >=
-  phân vị 80% của toàn bộ bài có citation cùng năm. Các giá trị bằng ngưỡng có thể khiến tỷ lệ >20%.
-- `b_apc_theo_don_vi`: median mỗi currency riêng, không quy đổi; chính sách tạp chí, không phải khoản chi.
-- B2 dùng `known_collaboration` làm mẫu số của `international_rate_known`.
-  B3 lưu mẫu số của từng nhóm trong `group_total`. B4 tính `international_rate` trên
-  `n_known_collaboration` và ghi riêng số bài chưa rõ trong `n_unknown_collaboration`.
-- Khi bật `model.bat`, bảng `b_ket_qua_mo_hinh` so sánh A và B. B có thêm thông tin APC.
-  Các cột TN, FP, FN, TP là số quan sát trong từng ô của ma trận nhầm lẫn.
-- `thong_ke_lam_sach`: `gia_tri_thieu` là tổng số ô NA của 4 trường date/citation/reference/country
-  trong bảng sau chuẩn hóa trước lọc; `ban_ghi_trung` là số dòng DOI hợp lệ lặp ngoài lần đầu;
-  `kieu_sai` là số ô citation/reference có giá trị nhưng không ép được số trong raw;
-  `danh_muc_chuan_hoa` đếm số ô DOI, tên tạp chí và tóm tắt đã thay đổi khi chuẩn hóa.
-  `doi_khong_hop_le` đếm riêng các dòng thiếu DOI hoặc có DOI sai dạng.
+| Cột | Kiểu dữ liệu | Đơn vị | Miền giá trị | Ý nghĩa |
+|---|---|---|---|---|
+| `doi` | `string` | Định danh | Chuỗi thường khớp `^10\.\d{4,9}/\S+$` | Crossref DOI đã chuẩn hoá, duy nhất mỗi dòng. |
+| `title` | `string` | Văn bản | Chuỗi không xuống dòng hoặc `NA` | Tiêu đề bài báo đã gộp khoảng trắng. |
+| `publication_date` | `string` | Thời gian | `YYYY`, `YYYY-MM`, `YYYY-MM-DD` hoặc `NA` | Ngày xuất bản theo thứ tự ưu tiên `issued → published-online → published-print`. |
+| `publication_year` | `int` | Năm | `[2019, 2024]` | Năm xuất bản trích từ `publication_date`. |
+| `journal_title` | `string` | Văn bản | Chuỗi đã bỏ `™®©` hoặc `NA` | Tên tạp chí chuẩn hoá từ `container-title`. |
+| `issn` | `string` | Định danh | Chuỗi mã 8 ký tự phân cách `\|` hoặc rỗng | Danh sách ISSN hợp lệ sau kiểm tra chữ số kiểm tra mod-11. |
+| `publisher` | `string` | Văn bản | Chuỗi tự do hoặc `NA` | Tên nhà xuất bản từ Crossref. |
+| `citation_count` | `float` / `Int64` | Lượt trích dẫn | `≥ 0` hoặc `NA` | Số trích dẫn (`is-referenced-by-count`), thiếu giữ `NA`, không điền 0. |
+| `reference_count` | `float` / `Int64` | Tài liệu | `≥ 0` hoặc `NA` | Số tài liệu tham khảo, thiếu giữ `NA`, không điền 0. |
+| `author_count` | `float` / `Int64` | Tác giả | `≥ 1` hoặc `NA` | Số tác giả khai báo trong Crossref. |
+| `license` | `string` (JSON) | — | Chuỗi JSON mảng đối tượng | Thông tin giấy phép từ Crossref. |
+| `subject` | `string` (JSON) | — | Chuỗi JSON mảng chuỗi | Danh mục chủ đề từ Crossref. |
+| `abstract` | `string` | Văn bản | Chuỗi đã bỏ thẻ XML JATS (có thể rỗng) | Tóm tắt bài báo đã giải mã HTML và bỏ thẻ JATS. |
+| `country_codes` | `string` | Mã ISO-3 | Các mã 3 chữ in hoa phân cách `\|` hoặc rỗng | Hợp quốc gia từ affiliation, ROR chính xác và trường `place`. |
+| `country_before` | `string` | Mã ISO-3 | Các mã phân cách `\|` hoặc rỗng | Quốc gia suy từ thành phần cuối tên affiliation trước bước ROR. |
+| `country_after_ror` | `string` | Mã ISO-3 | Các mã phân cách `\|` hoặc rỗng | Quốc gia sau khi bổ sung ROR ID / tên hiển thị đơn nghĩa dài ≥ 15 ký tự. |
+| `num_countries` | `float` / `Int64` | Quốc gia | `≥ 1` hoặc `NA` | Số quốc gia xác định được trên bài; `NA` nếu chưa xác định. |
+| `is_international` | `boolean` | — | `True`, `False`, `NA` | `True` khi `num_countries > 1`, `False` khi `= 1`, `NA` khi chưa rõ. |
+| `has_affiliation` | `bool` | — | `True`, `False` | Bài có ít nhất một chuỗi affiliation không rỗng. |
+| `affiliation_tat_ca_tac_gia` | `bool` | — | `True`, `False` | Bài có tác giả và mọi tác giả đều có ít nhất một affiliation khai báo. |
+| `ror_id_match`, `ror_name_match`, `place_match` | `bool` | — | `True`, `False` | Cờ ghi nhận nguồn bổ sung quốc gia cho bài. |
+| `has_country_before`, `has_country_after_ror`, `has_country_final` | `bool` | — | `True`, `False` | Cờ có ít nhất một quốc gia tại từng mốc xử lý. |
+| `nam_chua_du` | `bool` | — | `True`, `False` | Đánh dấu bài thuộc năm cấu hình tải chưa đủ (`nam_chua_du_lieu`). |
+| `apc_status` | `string` | Danh mục | `DOAJ_APC_YES`, `DOAJ_APC_NO`, `DOAJ_APC_UNKNOWN`, `NOT_MATCHED_DOAJ` | Trạng thái APC theo snapshot DOAJ hiện tại. |
+| `match_status` | `string` | Danh mục | `unique_issn`, `ambiguous_issn`, `no_match` | Trạng thái khớp khoá ISSN với bảng DOAJ. |
+| `doaj_title`, `apc_amount_raw`, `publisher_country`, `oa_start`, `doaj_added`, `doaj_updated`, `doaj_subjects`, `doaj_row` | `string` / `int` | — | Giá trị từ DOAJ hoặc `NA` | Siêu dữ liệu tạp chí tương ứng dòng khớp duy nhất trong DOAJ. |
+| `country_group` | `string` | Danh mục | `top10_any`, `rest`, `unknown` | Có ít nhất một nước thuộc top 10 toàn kỳ (`top10_any`), chỉ nước ngoài top 10 (`rest`), hoặc chưa rõ (`unknown`). |
 
-## Cập nhật ROR và chất lượng (snapshot 2026-11-19)
+## 2. Bảng `work_country.csv` (`data/processed/`)
 
-`country_before` là quốc gia suy từ thành phần cuối tên affiliation theo quy tắc cũ.
-`country_after_ror` là hợp của `country_before` với nước tra ROR ID hoặc tên hiển thị chính xác;
-chỉ nhận một mã quốc gia duy nhất trong record ROR và tên dài >=15 ký tự, không đa nghĩa theo
-quốc gia. Nếu tên ROR và trường place trực tiếp xung đột thì bỏ ghép tên; ID được ưu tiên.
-`country_codes` là hợp với nước được nhận diện từ trường `place` có cấu trúc của Crossref.
-`ror_id_match`, `ror_name_match`, `place_match` là các cờ theo DOI; `has_country_before`,
-`has_country_after_ror`, `has_country_final` dùng cùng mẫu số DOI sau lọc. `country_confidence`
-trong work_country ghi `name_country_tail`, `ror_exact`, hoặc `structured_place` theo thứ tự ưu tiên.
+Mỗi dòng tương ứng một cặp `(doi, country_code)` duy nhất.
 
-`b_quoc_gia_thieu_theo_publication_year.csv` và `...journal_title.csv`: tổng DOI, số đã xác
-định trước/sau ROR/cuối cùng, số và tỷ lệ chưa rõ; các tỷ lệ là mô tả độ bao phủ, không phải
-so sánh bản chất quốc gia của từng tạp chí hay năm. `b_ly_do_loc.csv` đếm riêng DOI lỗi,
-DOI trùng, bài ngoài giai đoạn, bài ngoài chủ đề, tiêu đề khớp quy tắc rút bài và số bài giữ lại.
-Tổng các dòng bằng số bản ghi thô. `b_loai_tieu_de_rut_bai.csv` liệt kê DOI bị loại theo tiền tố tiêu đề, không
-xác định được toàn bộ retraction. `mau_100_kiem_tra.csv` ghi nhãn thủ công sơ bộ, `b_co_mau.csv`
-định nghĩa mẫu số. B1, B2, B3, B4 có cờ dưới 30; nhóm 0 không có trong các bảng dài.
+| Cột | Kiểu dữ liệu | Đơn vị | Miền giá trị | Ý nghĩa |
+|---|---|---|---|---|
+| `doi` | `string` | Định danh | Chuỗi DOI hợp lệ | Khoá liên kết tới bảng `works_enriched`. |
+| `country_code` | `string` | Mã ISO-3 | 3 chữ in hoa (vd `CHN`, `USA`, `VNM`) | Mã quốc gia xác định được của bài. |
+| `country_name` | `string` | Văn bản | Tên tiếng Anh chuẩn `pycountry` | Tên đầy đủ của quốc gia. |
+| `country_confidence` | `string` | Danh mục | `name_country_tail`, `ror_exact`, `structured_place` | Nguồn xác định quốc gia theo thứ tự ưu tiên giảm dần. |
+| `publication_year` | `int` | Năm | `[2019, 2024]` | Năm xuất bản của bài. |
+| `fractional` | `float` | Trọng số bài | `(0, 1]` | Trọng số đếm phân số `1 / num_countries` (tổng theo mỗi DOI luôn bằng 1). |
+| `is_top10` | `bool` | — | `True`, `False` | Quốc gia thuộc top 10 toàn kỳ theo `full counting`. |
 
-## Độ nhạy affiliation và đối chiếu bộ lọc
+## 3. Các bảng kết quả chính (`ket_qua/bang/`)
 
-- `affiliation_tat_ca_tac_gia`: bài có danh sách tác giả không rỗng và mỗi tác giả có ít
-  nhất một affiliation ghi tên, định danh hoặc nơi chốn. Không có tác giả/affiliation thì
-  là không đầy đủ. Đây là độ đầy đủ của metadata khai báo, không xác minh đúng địa chỉ.
-- `b_nhay_cam_affiliation_tap_chi_nam.csv`: từng cặp tên tạp chí Crossref × năm, số DOI,
-  số và tỷ lệ DOI có affiliation cho tất cả tác giả, tỷ lệ DOI biết ít nhất một quốc gia,
-  cờ đủ điều kiện. Ngưỡng cấu hình: ít nhất 30 DOI và tỷ lệ đầy đủ ≥80%. Nhóm theo tên
-  tạp chí có thể chịu ảnh hưởng thay đổi tên, cách viết và nhập nhằng.
-- `b_nhay_cam_affiliation_mau_so.csv`: mẫu số mỗi năm của toàn bộ, các cặp tạp chí–năm
-  đạt ngưỡng, và panel tên tạp chí cố định đạt ngưỡng trong cả 2022, 2023, 2024. Năm
-  không có mẫu có `so_doi=0` và tỷ lệ NA, không phải tỷ lệ 0. Panel được chọn thăm dò.
-- `b_nhay_cam_affiliation_quoc_gia.csv`: top 10 nước xác định cố định trên toàn giai đoạn;
-  full là số DOI của nước, fractional là tổng 1/n nước đã nhận diện trên mỗi DOI;
-  `fractional_share` = fractional / số DOI biết nước trong tập–năm; `full_share` = full /
-  tổng lượt DOI×nước, không phải chia tổng DOI. Khi không có DOI biết nước cả hai là NA.
-  Tập đạt ngưỡng gồm mọi DOI thuộc cặp đạt ngưỡng, kể cả DOI riêng lẻ không đầy đủ.
-- `b_nhay_cam_affiliation_panel.csv`: tên các tạp chí cố định. Kết quả nhóm đạt ngưỡng
-  không chứng minh độ phủ quốc gia đầy đủ hoặc sự khác biệt theo thời gian là nhân quả.
-- `mau_100_kiem_tra.csv` lưu lần đánh giá bộ lọc từ khóa trước đây.
-  `giu` là quyết định ban đầu, `giu_moi` là quyết định sau mở rộng từ khóa;
-  nhãn giữ nguyên. `nguon_tu_khoa_bo_sung.csv` liên kết từng cụm mới với DOI mẫu.
-  Tỷ lệ sai trên chính tập được dùng để chọn từ khóa là đánh giá trong mẫu, không độc lập.
+| Tệp bảng | Cột chính | Đơn vị & Miền giá trị | Ý nghĩa & Mẫu số |
+|---|---|---|---|
+| `b1_san_luong_quoc_gia.csv` | `country_code`, `country_name`, `full`, `fractional`, `rank`, `duoi_30`, `full_share`, `fractional_share`, `CR5_full`, `CR10_full`, `CR5_fractional`, `CR10_fractional`, `is_top10`, `year_2019..2024` | `full` ≥ 1 (bài); `fractional` > 0 (trọng số); `*_share`, `CR5_*`, `CR10_*` ∈ `[0, 1]` (tỷ lệ); `rank` ≥ 1 | Sản lượng theo quốc gia; `CR5`/`CR10` là tổng thị phần 5/10 nước dẫn đầu của từng phương pháp. Các cột `year_*` dùng full counting. |
+| `b2_xu_huong_oa_theo_nam.csv` | `publication_year`, `total`, `<STATUS>`, `<STATUS>_share`, `<STATUS>_duoi_30`, `domestic`, `international`, `known_collaboration`, `collaboration_unknown`, `international_rate_known`, `unknown_collaboration_rate`, `doaj_matched`, `doaj_matched_share` | Số bài ≥ 0; tỷ lệ ∈ `[0, 1]` | Số và tỷ lệ từng nhãn DOAJ/APC trên tổng DOI từng năm (`domestic + international = known_collaboration`, `known_collaboration + collaboration_unknown = total`). |
+| `b3_co_cau_oa_theo_nhom_quoc_gia.csv` | `country_group`, `is_international`, `apc_status`, `n`, `duoi_30`, `group_total`, `share` | `n`, `group_total` ≥ 1 (bài); `share` ∈ `[0, 1]` | Cơ cấu nhãn DOAJ/APC trong từng tổ hợp `country_group × is_international`. Nhóm có `n < 30` được đánh cờ `duoi_30`. |
+| `b4_trich_dan_theo_hinh_thuc.csv` | `publication_year`, `apc_status`, `n`, `median`, `q1`, `q3`, `top20_rate`, `zero_count`, `n_known_collaboration`, `international_rate`, `n_unknown_collaboration`, `iqr`, `duoi_30` | `n`, `zero_count` ≥ 0 (bài); `q1`, `median`, `q3`, `iqr` ≥ 0 (lượt trích dẫn); `top20_rate`, `international_rate` ∈ `[0, 1]` | Phân bố trích dẫn trên DOI có `citation_count`; `top20_rate` là tỷ lệ bài đạt ≥ phân vị 80% cùng năm (có thể > 0,2 khi đồng hạng). |
+| `b_apc_theo_don_vi.csv` | `country_group`, `currency`, `count`, `median` | `count` ≥ 1 (lượt); `median` ≥ 0 (đơn vị tiền tệ gốc) | Số lượt và trung vị mức APC công bố theo nhóm quốc gia × từng đơn vị tiền tệ riêng (không quy đổi ngoại tệ). |
+| `b_co_mau.csv` | `bang`, `so_doi`, `so_dong_nhom`, `ghi_chu` | `so_doi` ≥ 0 (DOI); `so_dong_nhom` ≥ 0 hoặc `NA` | Tổng hợp cỡ mẫu và mẫu số sử dụng cho từng bảng kết quả và tập độ nhạy. |
+| `b_ly_do_loc.csv` & `b_ly_do_loc_chu_de.csv` | `ly_do`, `so_bai` | `so_bai` ≥ 0 (bài) | Thống kê số bài bị loại theo từng lý do (ngoài năm, ngoài chủ đề, tiêu đề rút bài) và số bài giữ lại. |
+| `b_quoc_gia_thieu_theo_publication_year.csv` | `publication_year`, `so_bai`, `truoc`, `sau_ror`, `sau_cung`, `khong_ro`, `ty_le_khong_ro` | Số bài ≥ 0; `ty_le_khong_ro` ∈ `[0, 1]` | Theo dõi độ bao phủ xác định quốc gia qua các bước theo từng năm. |
+| `b_nhay_cam_affiliation_mau_so.csv` & `b_nhay_cam_affiliation_quoc_gia.csv` | `tap`, `nam`, `so_doi`, `so_tap_chi`, `ty_le_day_du_tat_ca_tac_gia`, `so_doi_biet_quoc_gia`, `full_share`, `fractional_share` | Số lượng ≥ 0; tỷ lệ ∈ `[0, 1]` hoặc `NA` khi `so_doi = 0` | Đối chiếu toàn mẫu, các cặp tạp chí–năm đạt ngưỡng (≥ 30 DOI và ≥ 80% đủ affiliation) và panel cố định 2022–2024. |
+
+## 4. Định nghĩa 4 khoá trong `thong_ke_lam_sach` (`ket_qua/tom_tat.json`)
+
+- `gia_tri_thieu` (`int`, ≥ 0, đơn vị: ô): tổng số ô `NA` ở 4 cột `publication_date`, `citation_count`, `reference_count`, `num_countries` trong bảng sau làm sạch.
+- `ban_ghi_trung` (`int`, ≥ 0, đơn vị: dòng): số dòng DOI hợp lệ lặp ngoài bản đầu tiên (gộp cả trùng trong lô và trùng xuyên lô).
+- `kieu_sai` (`int`, ≥ 0, đơn vị: ô): số ô trong `is-referenced-by-count` và `references-count` có giá trị nhưng không ép được sang kiểu số.
+- `danh_muc_chuan_hoa` (`int`, ≥ 0, đơn vị: ô): tổng số ô bị thay đổi khi chuẩn hoá DOI (chữ hoa/tiền tố), `journal_title` (khoảng trắng/ký hiệu `™®©`) và `abstract` (thẻ XML JATS).

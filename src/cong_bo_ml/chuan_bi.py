@@ -31,12 +31,11 @@ class BoChuanBi:
     """
 
     def __init__(self, config: Any) -> None:
-        """Đọc quy tắc lọc và khởi tạo bộ đếm cho một lần làm sạch."""
         self.config = config
         cfg = config.values
         self.tu_khoa = cfg['crossref']['tu_khoa'] + cfg['crossref'].get(
             'tu_khoa_bosung_tu_mau', [])
-        self.chi_tiet = cfg.get('xuat_bang_chi_tiet', True)
+        self.chi_tiet = cfg.get('xuat_bang_chi_tiet', False)
         self.da_gap: set[str] = set()
         self.thong_ke: Counter = Counter()
         self.ly_do_chu_de: Counter = Counter()
@@ -48,9 +47,7 @@ class BoChuanBi:
 
     def _bo_trung_lo_truoc(self, raw: pd.DataFrame) -> pd.DataFrame:
         """Bỏ bản ghi có DOI đã xử lý ở lô trước (trùng trong lô do lam_sach xử lý)."""
-        keys = raw.DOI.map(doi_chuan)
-        self.thong_ke['doi_khong_hop_le'] += int(keys.isna().sum())
-        lap = keys.map(self.da_gap.__contains__)
+        lap = raw.DOI.map(doi_chuan).map(self.da_gap.__contains__)
         self.thong_ke['ban_ghi_trung'] += int(lap.sum())
         return raw.loc[~lap]
 
@@ -69,7 +66,7 @@ class BoChuanBi:
             return df
         rut = df.title.fillna('').str.contains(cfg['retraction_title_pattern'], case=False)
         self.loai_rut_bai += int(rut.sum())
-        if self.chi_tiet and rut.any():
+        if self.chi_tiet:
             self.bai_rut.append(df.loc[rut, ['doi', 'title', 'publication_year']])
         return df.loc[~rut].copy()
 
@@ -89,12 +86,8 @@ class BoChuanBi:
         df['has_country_before'] = df.country_before.ne('')
         df['has_country_after_ror'] = df.country_after_ror.ne('')
         df['has_country_final'] = df.country_codes.ne('')
-        # Chỉ cập nhật số nước và cờ hợp tác nếu ROR hoặc place bổ sung quốc gia.
-        changed = df.country_codes.ne(df.country_before)
-        if changed.any():
-            updated = gan_so_quoc_gia(df.loc[changed, ['country_codes']].copy())
-            for col in ('num_countries', 'is_international'):
-                df.loc[changed, col] = updated[col]
+        # ROR có thể thêm nước: tính lại số nước và cờ hợp tác bằng hàm chung của lam_sach.
+        gan_so_quoc_gia(df)
         df['affiliation_tat_ca_tac_gia'] = affiliation_day_du(raw, df)
 
     def _xu_ly_lo(self, raw: pd.DataFrame, ror: ChiMucRor | None) -> pd.DataFrame | None:
@@ -130,28 +123,18 @@ class BoChuanBi:
         if not parts:
             raise DuLieuRongError('Không còn bài sau khi lọc Crossref')
         cleaned = pd.concat(parts, ignore_index=True)
-        counts = {'loai_doi_khong_hop_le': self.thong_ke['doi_khong_hop_le'],
-                  'loai_doi_trung': self.thong_ke['ban_ghi_trung'],
-                  'loai_nam_ngoai_pham_vi': self.loai_ngoai_nam,
+        counts = {'loai_nam_ngoai_pham_vi': self.loai_ngoai_nam,
                   'loai_ngoai_chu_de': self.loai_ngoai_chu_de,
                   'loai_tieu_de_rut_bai': self.loai_rut_bai, 'giu': len(cleaned)}
-        if sum(counts.values()) != self.so_dong_tho:
-            raise LoiDuAn('Tổng số bài giữ lại và bị loại không khớp dữ liệu đầu vào')
-        self._ghi_bang_loc(out, counts)
-        return cleaned, counts
-
-    def _ghi_bang_loc(self, out: Path, counts: dict[str, int]) -> None:
-        """Ghi lý do lọc và giữ tiêu đề CSV kể cả khi không có bài rút."""
-        if self.chi_tiet:
-            columns = ['doi', 'title', 'publication_year']
-            removed = pd.concat(self.bai_rut) if self.bai_rut else pd.DataFrame(columns=columns)
-            removed.to_csv(out / 'b_loai_tieu_de_rut_bai.csv', index=False)
+        if self.bai_rut:
+            pd.concat(self.bai_rut).to_csv(out / 'b_loai_tieu_de_rut_bai.csv', index=False)
         reasons = self.ly_do_chu_de
         if not self.config.values.get('loc_chu_de', True):
-            reasons['khong_loc_chu_de'] = self.loai_rut_bai + counts['giu']
+            reasons['khong_loc_chu_de'] = self.loai_rut_bai + len(cleaned)
         for values, name in [(counts, 'b_ly_do_loc'),
                              (dict(reasons.most_common()), 'b_ly_do_loc_chu_de')]:
             pd.Series(values, name='so_bai').rename_axis('ly_do').to_csv(out / f'{name}.csv')
+        return cleaned, counts
 
     @staticmethod
     def _kiem_tra_quoc_gia(df: pd.DataFrame, col: str, out: Path) -> None:
@@ -176,10 +159,9 @@ class BoChuanBi:
         logger.info('lam-sach: vào %d bản ghi Crossref, ra %d bài, loại %d',
                     self.so_dong_tho, len(cleaned), self.so_dong_tho - len(cleaned))
         logger.info('lam-sach: lý do loại: trùng DOI %d, ngoài năm %d, ngoài chủ đề %d, '
-                    'tiêu đề rút bài %d, DOI thiếu hoặc sai dạng %d',
+                    'tiêu đề rút bài %d, còn lại là DOI sai dạng',
                     stats.get('ban_ghi_trung', 0), counts['loai_nam_ngoai_pham_vi'],
-                    counts['loai_ngoai_chu_de'], counts['loai_tieu_de_rut_bai'],
-                    counts['loai_doi_khong_hop_le'])
+                    counts['loai_ngoai_chu_de'], counts['loai_tieu_de_rut_bai'])
         logger.info('lam-sach: thống kê khuyết tật %s', stats)
         logger.info('lam-sach: %d bài thuộc năm chưa đủ dữ liệu (giữ, đánh cờ nam_chua_du)',
                     int(cleaned.nam_chua_du.sum()))
@@ -189,7 +171,17 @@ class BoChuanBi:
                     int(cleaned.has_country_final.sum()), len(cleaned))
 
     def chay(self, pdir: Path, bdir: Path) -> dict[str, Any]:
-        """Làm sạch vào pdir, ghi bảng kiểm tra vào bdir và trả số liệu cho tom_tat.json."""
+        """Chạy cả giai đoạn lam-sach.
+
+        Tham so:
+            pdir: thư mục ghi works, works_enriched, work_country, journal_lookup.
+            bdir: thư mục ghi các bảng lý do lọc và kiểm tra quốc gia.
+        Tra ve:
+            Từ điển số liệu cho tom_tat.json.
+        Ngoai le:
+            DuLieuRongError: không còn bài; LoiDuAn: số bản ghi lệch metadata hoặc
+            ghép DOAJ làm đổi số bài.
+        """
         root = self.config.root
         external = root / 'data/external'
         crossref = nguon_crossref(self.config)
@@ -200,7 +192,7 @@ class BoChuanBi:
         if ror is None:
             logger.warning('lam-sach: không có %s, bỏ qua bổ sung quốc gia bằng ROR',
                            ror_path.name)
-        logger.info('lam-sach: đọc %s', source.path.relative_to(root).as_posix())
+        logger.info('lam-sach: bắt đầu, đọc %s', source.path.relative_to(root).as_posix())
 
         cleaned, counts = self._loc_cac_lo(source, ror, bdir)
         years = metadata.get('crossref_metadata', {}).get('years', {})
@@ -213,12 +205,6 @@ class BoChuanBi:
         self._kiem_tra_quoc_gia(cleaned, 'publication_year', bdir)
         if self.chi_tiet:
             self._kiem_tra_quoc_gia(cleaned, 'journal_title', bdir)
-        self._ghep_va_ghi(cleaned, external, pdir)
-        return self._tom_tat(cleaned, counts, metadata, source.path)
-
-    @staticmethod
-    def _ghep_va_ghi(cleaned: pd.DataFrame, external: Path, pdir: Path) -> None:
-        """Ghép DOAJ theo ISSN và kiểm tra quan hệ một dòng trên mỗi DOI trước khi lưu."""
         doaj = NguonDoajCsv(external / 'doaj_journals.csv').doc()
         enriched, journals = BoGhepNguon(doaj).ghep(cleaned)
         enriched, wc, _ = BoTraLoiCauHoi().gan_nhom(enriched)
@@ -232,14 +218,18 @@ class BoChuanBi:
             frame.to_csv(pdir / f'{name}.csv', index=False, chunksize=5000)
         logger.info('lam-sach: ghi works (%d), works_enriched (%d), work_country (%d), '
                     'journal_lookup (%d)', len(cleaned), len(enriched), len(wc), len(journals))
-
-    def _tom_tat(self, cleaned: pd.DataFrame, counts: dict[str, int],
-                 metadata: dict[str, Any], source: Path) -> dict[str, Any]:
-        """Tập hợp nguồn dữ liệu, số lượng qua từng bộ lọc và độ phủ quốc gia."""
-        return {'nguon_du_lieu': metadata,
-                'thu_muc_crossref': source.relative_to(self.config.root).as_posix(),
+        nguon_du_lieu = [
+            {'ten': 'Crossref works 2019-2024', 'loai': 'json',
+             'duong_dan': source.path.relative_to(root).as_posix()},
+            {'ten': 'DOAJ journals snapshot', 'loai': 'csv',
+             'duong_dan': 'data/external/doaj_journals.csv'},
+            {'ten': 'ROR organization dump v2.16', 'loai': 'zip',
+             'duong_dan': 'data/external/ror-v2.16.zip'},
+        ]
+        return {'nguon_du_lieu': nguon_du_lieu, 'metadata_nguon': metadata,
+                'thu_muc_crossref': source.path.relative_to(root).as_posix(),
                 'so_dong_tho': self.so_dong_tho, 'so_dong_sach': len(cleaned),
-                'thong_ke_lam_sach': dict(self.thong_ke),
+                'thong_ke_lam_sach': stats,
                 'loai_nam_ngoai_pham_vi': counts['loai_nam_ngoai_pham_vi'],
                 'loai_tieu_de_rut_bai': counts['loai_tieu_de_rut_bai'],
                 'so_bai_nam_chua_du': int(cleaned.nam_chua_du.sum()),

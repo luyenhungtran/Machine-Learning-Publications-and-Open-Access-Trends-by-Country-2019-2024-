@@ -1,7 +1,42 @@
 import pytest
+import cong_bo_ml
+from cong_bo_ml import nap_du_lieu
+from cong_bo_ml.cau_hinh import CauHinh
 from cong_bo_ml.nap import NguonCrossrefJson, NguonDoajCsv
-from cong_bo_ml.lop_co_so import DuLieuRongError
+from cong_bo_ml.lop_co_so import DuLieuRongError, LoiDuAn
 from conftest import ROOT
+
+
+def test_giao_dien_cong_khai_du_sau_ham():
+    expected = [
+        'nap_du_lieu', 'lam_sach', 'thong_ke_lam_sach',
+        'tong_hop', 'tra_loi_cau_hoi', 've_bieu_do',
+    ]
+    assert cong_bo_ml.__all__ == expected
+    for name in expected:
+        assert callable(getattr(cong_bo_ml, name))
+
+
+def test_nap_du_lieu_crossref_hop_le():
+    df = nap_du_lieu(ROOT / 'crossref.json')
+    assert len(df) == 22 and 'DOI' in df
+
+
+def test_nap_du_lieu_doaj_csv_hop_le():
+    df = nap_du_lieu(ROOT / 'doaj.csv')
+    assert not df.empty and 'APC' in df
+
+
+def test_nap_du_lieu_thu_muc_rong(tmp_path):
+    with pytest.raises(DuLieuRongError):
+        nap_du_lieu(tmp_path)
+
+
+def test_cau_hinh_thieu_khoa_bat_buoc(tmp_path):
+    cfg_file = tmp_path / 'bad.yaml'
+    cfg_file.write_text('seed: 42\n', encoding='utf-8')
+    with pytest.raises(LoiDuAn):
+        CauHinh.tu_tep(cfg_file)
 
 
 def test_nguon_crossref_co_du_lieu(raw):
