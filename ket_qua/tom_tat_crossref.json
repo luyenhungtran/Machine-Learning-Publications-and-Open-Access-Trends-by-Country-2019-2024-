@@ -1,0 +1,38 @@
+{
+  "tong_bai_crossref": 765181,
+  "so_trang": 767,
+  "kiem_tra": {
+    "Số dòng thô": 765181,
+    "DOI có chữ hoa": 0,
+    "DOI có tiền tố": 0,
+    "Tên tạp chí có ™, ®, © hoặc xuống dòng": 219,
+    "Tóm tắt có thẻ XML/JATS": 422422,
+    "is-referenced-by-count thiếu": 0,
+    "is-referenced-by-count sai kiểu": 0,
+    "is-referenced-by-count âm": 0,
+    "references-count thiếu": 0,
+    "references-count sai kiểu": 0,
+    "references-count âm": 0,
+    "Lượt ISSN gốc": 1144461,
+    "Lượt ISSN sai dạng hoặc sai chữ số kiểm tra": 0,
+    "DOI thiếu hoặc sai dạng": 0,
+    "DOI hợp lệ bị lặp": 0,
+    "Tiêu đề khớp mẫu rút bài (DOI hợp lệ duy nhất)": 2934
+  },
+  "ly_do_loc": {
+    "loai_nam_ngoai_pham_vi": 0,
+    "loai_ngoai_chu_de": 428618,
+    "loai_tieu_de_rut_bai": 2332,
+    "giu": 334231
+  },
+  "bai_theo_nam": {
+    "2019": 20807,
+    "2020": 32803,
+    "2021": 46700,
+    "2022": 62563,
+    "2023": 74405,
+    "2024": 96953
+  },
+  "so_cap_tap_chi_nam_dat": 636,
+  "bai_khong_co_issn_hop_le": 2432
+}

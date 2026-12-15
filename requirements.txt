@@ -1,5 +1,5 @@
 # Ghim đúng phiên bản đã chạy thử (pip freeze, Python 3.12.10).
-pandas==3.1.1
+pandas==3.1.2
 numpy==2.5.5
 requests==2.34.2
 urllib3==2.8.0
@@ -10,3 +10,5 @@ pytest==9.2.0
 # Chạy lại notebook bằng jupyter nbconvert.
 nbconvert==7.18.0
 ipykernel==7.4.0
+# Mô hình tùy chọn
+scikit-learn==1.10.0

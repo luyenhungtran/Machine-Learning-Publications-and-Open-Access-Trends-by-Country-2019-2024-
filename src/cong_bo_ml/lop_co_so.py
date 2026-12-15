@@ -1,4 +1,9 @@
-"""Giao diện nguồn, bước làm sạch và ngoại lệ dự án."""
+"""Giao diện nguồn, bước làm sạch và ngoại lệ dự án.
+
+Các ngoại lệ nghiệp vụ cùng kế thừa LoiDuAn để CLI xử lý thống nhất.
+Hai lớp trừu tượng (ABC) quy định giao diện cho từng nguồn và bước làm sạch.
+Lớp con phải triển khai phương thức đánh dấu @abstractmethod trước khi khởi tạo.
+"""
 from abc import ABC, abstractmethod
 import pandas as pd
 

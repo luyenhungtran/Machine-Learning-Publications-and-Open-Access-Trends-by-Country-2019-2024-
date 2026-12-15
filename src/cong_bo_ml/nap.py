@@ -41,16 +41,28 @@ class NguonCrossrefJson(NguonDuLieu):
 
         Ngoai le:
             DuLieuRongError: khi thư mục không có trang JSON nào.
+            LoiApiError: khi các trang cùng năm báo tổng kết quả khác nhau.
         """
         paths = sorted(self.path.glob('*.json')) if self.path.is_dir() else [self.path]
         if not paths:
             raise DuLieuRongError(f'Không có trang Crossref: {self.path}')
+        # Giữ bộ đếm qua các lô để phát hiện trang từ hai lần tải khác nhau.
+        totals = {}
         for i in range(0, len(paths), so_trang):
             rows = []
             for path in paths[i:i + so_trang]:
                 with path.open(encoding='utf-8') as f:
-                    rows.extend(json.load(f)['message']['items'])
+                    message = json.load(f)['message']
+                year, sep, page = path.stem.partition('_')
+                total = message.get('total-results')
+                if sep and len(year) == 4 and year.isdigit() and page.isdigit() and total is not None:
+                    if totals.setdefault(year, total) != total:
+                        raise LoiApiError(
+                            f'Crossref {year} có total-results khác nhau tại {path.name}. '
+                            'Kiểm tra các trang hoặc tải lại vào một thư mục riêng.')
+                rows.extend(message['items'])
             if rows:
+                # yield chỉ giữ lô hiện tại trong bộ nhớ khi bên gọi xử lý.
                 yield pd.DataFrame(rows)
 
     def doc(self) -> pd.DataFrame:
@@ -102,8 +114,20 @@ def nguon_crossref(config: Any) -> Path:
         raw = full / 'raw/crossref_works'
         if (set(years) == set(map(str, config.values['nam']))
                 and meta.get('query') == config.values['crossref']['query']
-                and meta.get('tran_nam') is None and du_trang(raw, years)):
+                and meta.get('tran_nam') is None and du_trang(raw, years)
+                and all(not v.get('not_downloaded') for v in years.values())):
             return full
+        if config.values['crossref'].get('tai_toan_bo'):
+            raise LoiApiError('Bản Crossref đầy đủ thiếu trang hoặc khác cấu hình. '
+                              'Hãy kiểm tra metadata và chạy lại giai đoạn nap.')
+    # Các dự án cũ có thể đặt toàn bộ dữ liệu ở data/raw. Chỉ từ chối khi
+    # metadata xác nhận đây là mẫu giới hạn nhưng người dùng yêu cầu bản đầy đủ.
+    legacy = data / 'external/crossref_metadata.json'
+    if config.values['crossref'].get('tai_toan_bo') and legacy.exists():
+        years = json.loads(legacy.read_text(encoding='utf-8')).get('years', {})
+        if any(v.get('not_downloaded', 0) > 0 for v in years.values()):
+            raise LoiApiError('Chỉ có mẫu Crossref giới hạn. Chạy nap để tải đủ '
+                              'hoặc đặt crossref.tai_toan_bo thành false để dùng mẫu.')
     return data
 
 
@@ -129,6 +153,7 @@ class KhachApiCrossref:
     def __init__(self, config: Any) -> None:
         """Tạo phiên HTTP có thử lại (retry, timeout lấy từ khóa crossref của cấu hình)."""
         self.config = config
+        # Tái sử dụng kết nối HTTP giữa các trang của cùng truy vấn.
         self.session = requests.Session()
         retry = Retry(total=config.values['crossref']['retry'], backoff_factor=2,
                       status_forcelist=[429, 500, 502, 503, 504],
@@ -171,6 +196,7 @@ class KhachApiCrossref:
             LoiApiError: cấu hình khác cache, thứ tự trang đổi, hoặc lỗi mạng.
         """
         c = self.config.values['crossref']
+        # Tách bản đầy đủ khỏi mẫu giới hạn để không trộn trang khi tải tiếp.
         root = self.config.duong_dan('toan_bo_crossref' if toan_bo else 'data')
         raw = root / 'raw/crossref_works'
         raw.mkdir(parents=True, exist_ok=True)
@@ -197,7 +223,8 @@ class KhachApiCrossref:
                 raise LoiApiError('Trần tải khác cache hiện tại. Hãy dùng thư mục tải mới.')
             if toan_bo:
                 meta['years'] = {y: years[y] for y in map(str, self.config.values['nam'])
-                                 if y in years and du_trang(raw, {y: years[y]})}
+                                 if y in years and not years[y].get('not_downloaded')
+                                 and du_trang(raw, {y: years[y]})}
                 if len(meta['years']) == len(self.config.values['nam']):
                     return previous
         for year in self.config.values['nam']:
@@ -253,6 +280,9 @@ class KhachApiCrossref:
                     break
                 if not cursor and (cap is None or count < cap):
                     raise LoiApiError(f'Crossref thiếu cursor năm {year}, trang {page}.')
+            if toan_bo and count != total:
+                raise LoiApiError(f'Crossref {year} tải được {count}/{total} bản ghi. '
+                                  'Hãy kiểm tra nguồn trước khi tiếp tục.')
             meta['years'][str(year)] = {'total_results': total, 'downloaded': count,
                                         'unique_doi': len(seen), 'pages': page,
                                         'not_downloaded': max(total - count, 0)}
@@ -313,6 +343,7 @@ class KhachApiCrossref:
         url = self.config.values['doaj']['url']
         path = self.config.duong_dan('doaj_csv')
         path.parent.mkdir(parents=True, exist_ok=True)
+        # Tải theo luồng và chỉ thay CSV sau khi đã nhận đủ các khối.
         r = self.get(url, stream=True)
         sha = hashlib.sha256()
         tmp = path.with_suffix('.tmp')

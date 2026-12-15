@@ -8,7 +8,7 @@ seed: 42
 nam: [2019, 2020, 2021, 2022, 2023, 2024]
 crossref:
   # Giai đoạn nap: true thì tải hết mọi trang vào duong_dan.toan_bo_crossref.
-  tai_toan_bo: false
+  tai_toan_bo: true
   # Giai đoạn nap: true thì chỉ tải Crossref, bỏ qua DOAJ và ROR.
   chi_crossref: false
   endpoint: https://api.crossref.org/works
@@ -41,17 +41,21 @@ doaj:
   url: https://doaj.org/csv
 retraction_title_pattern: '^\s*(?:retracted(?: article)?\s*[:–-]|\[retracted\]|retraction notice|notice of retraction)'
 min_country: 5
+# Mô hình hồi cứu chỉ dùng khi gọi riêng.
+model:
+  train_years: [2019, 2020, 2021, 2022]
+  test_years: [2023, 2024]
+  random_forest_trees: 150
+  top_quantile: 0.8
 plot:
   dpi: 180
-# Loc chu de: giu bai co mot tu khoa (crossref.tu_khoa + tu_khoa_bosung_tu_mau) trong
-# title, abstract hoac subject. Notebook 1_1 thay 61% ban ghi tai ve khong ve hoc may.
+# Giữ bài có từ khóa học máy trong tiêu đề, tóm tắt hoặc chủ đề.
 loc_chu_de: true
-# Nam chi tai mot phan: giu dong, danh co nam_chua_du. Khi co crossref_metadata.json,
-# lay nam co not_downloaded > 0 tu metadata; danh sach duoi chi dung khi khong co metadata.
-nam_chua_du_lieu: [2024]
-# true: xuat them bang kiem tra chi tiet (rut bai, quoc gia thieu theo tap chi, ...).
+# Chỉ dùng danh sách này khi không có metadata về số bản ghi còn thiếu.
+nam_chua_du_lieu: []
+# Xuất các bảng chi tiết để đối chiếu bài bị loại, quốc gia thiếu và độ nhạy.
 xuat_bang_chi_tiet: true
-# Duong dan, tuong doi goc kho. Pipeline yeu cau cac thu muc ra nam trong kho.
+# Đường dẫn tính từ thư mục chứa YAML. Thư mục kết quả phải nằm trong dự án.
 duong_dan:
   data: data
   toan_bo_crossref: data/toan_bo_crossref/data
@@ -63,10 +67,10 @@ duong_dan:
   hinh: ket_qua/hinh
   tom_tat: ket_qua/tom_tat.json
   nhat_ky: ket_qua/nhat_ky.log
-# Nguong phan tich: nhom duoi nguong_it_mau bai bi danh co duoi_30; so nuoc dan dau.
+# Ngưỡng đánh dấu nhóm ít bài và số nước dẫn đầu.
 phan_tich:
   nguong_it_mau: 30
   so_nuoc_dan_dau: 10
-# ROR: chi ghep ten to chuc dai tu nguong nay tro len.
+# Chỉ ghép tên tổ chức dài từ ngưỡng này trở lên.
 ror:
   do_dai_ten_toi_thieu: 15

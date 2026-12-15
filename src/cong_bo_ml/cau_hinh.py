@@ -2,6 +2,10 @@
 from pathlib import Path
 import yaml
 
+from .lop_co_so import LoiDuAn
+
+KHOA_BAT_BUOC = ('nhom', 'thanh_vien', 'seed', 'nam', 'crossref')
+
 # Giá trị dùng khi cau_hinh.yaml chưa có khóa duong_dan (tệp cấu hình cũ vẫn chạy được).
 DUONG_DAN_MAC_DINH = {
     'data': 'data',
@@ -43,10 +47,23 @@ class CauHinh:
 
         Ngoai le:
             FileNotFoundError: khi không có tệp.
+            LoiDuAn: khi cấu hình thiếu khóa hoặc sai kiểu.
         """
         path = Path(path)
         with path.open(encoding='utf-8') as f:
-            return cls(yaml.safe_load(f), path.resolve().parent)
+            # safe_load đọc YAML thành các cấu trúc Python cơ bản.
+            data = yaml.safe_load(f)
+        if not isinstance(data, dict):
+            raise LoiDuAn(f'Tệp cấu hình không hợp lệ: {path.name}')
+        missing = [k for k in KHOA_BAT_BUOC if k not in data]
+        if missing:
+            raise LoiDuAn(f'Tệp {path.name} thiếu khoá bắt buộc: {missing}')
+        if type(data['seed']) is not int:
+            raise LoiDuAn(f'Khoá seed trong {path.name} phải là số nguyên')
+        if not isinstance(data['crossref'], dict):
+            raise LoiDuAn('Khoá crossref phải là một nhóm cấu hình')
+        # Dùng thư mục chứa YAML để mọi đường dẫn ổn định khi đổi nơi chạy lệnh.
+        return cls(data, path.resolve().parent)
 
     @property
     def seed(self) -> int:

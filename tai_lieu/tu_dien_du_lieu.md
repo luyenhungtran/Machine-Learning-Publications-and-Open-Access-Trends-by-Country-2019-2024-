@@ -46,7 +46,7 @@ Mỗi DOI × ISO-3 một dòng, `fractional=1/số quốc gia xác định`; `is
 
 ## Cập nhật ROR và chất lượng (snapshot 2026-11-19)
 
-`country_before` là quốc gia suy từ thành phần cuối tên affiliation theo quy tắc cũ.
+`country_before` là quốc gia suy từ thành phần cuối tên affiliation sau chuẩn hóa. Tên “Georgia” cần bằng chứng bổ sung vì có thể chỉ quốc gia hoặc bang của Hoa Kỳ.
 `country_after_ror` là hợp của `country_before` với nước tra ROR ID hoặc tên hiển thị chính xác;
 chỉ nhận một mã quốc gia duy nhất trong record ROR và tên dài >=15 ký tự, không đa nghĩa theo
 quốc gia. Nếu tên ROR và trường place trực tiếp xung đột thì bỏ ghép tên; ID được ưu tiên.
@@ -60,7 +60,7 @@ trong work_country ghi `name_country_tail`, `ror_exact`, hoặc `structured_plac
 so sánh bản chất quốc gia của từng tạp chí hay năm. `b_ly_do_loc.csv` đếm mỗi bản ghi thô
 đúng một lần: DOI thiếu hoặc sai dạng, DOI trùng, năm ngoài 2019–2024, ngoài chủ đề, tiêu
 đề rút bài, và số giữ lại. Tổng các dòng bằng `so_dong_tho`; lệch thì lam-sach dừng với lỗi. `b_loai_tieu_de_rut_bai.csv` liệt kê DOI bị loại theo tiền tố tiêu đề, không
-xác định được toàn bộ retraction. `mau_100_kiem_tra.csv` ghi nhãn thủ công sơ bộ, `b_co_mau.csv`
+xác định được toàn bộ retraction. `mau_100_kiem_tra.csv` ghi nhãn sơ bộ của trợ lý AI trên mẫu cũ, `b_co_mau.csv`
 định nghĩa mẫu số. B1, B2, B3, B4 có cờ dưới 30; nhóm 0 không có trong các bảng dài.
 
 ## Độ nhạy affiliation và đối chiếu bộ lọc

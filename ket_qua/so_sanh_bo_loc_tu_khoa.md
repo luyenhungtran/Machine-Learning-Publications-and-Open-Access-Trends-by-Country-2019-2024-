@@ -1,4 +1,6 @@
-# So sánh kết quả trước và sau khi bỏ lọc từ khóa
+# Thử nghiệm trước đây trên 60.000 bản ghi
+
+> Các số liệu dưới đây chỉ áp dụng cho mẫu thử giới hạn. Xem [báo cáo chính](../README.md) để biết kết quả trên 767 trang.
 
 Hai lần phân tích sử dụng cùng snapshot Crossref, DOAJ và ROR. Lần chạy mới bỏ bước lọc từ khóa sau khi truy vấn Crossref, giữ bộ lọc theo năm 2019–2024 và quy tắc nhận diện rút bài theo tiêu đề.
 
@@ -71,7 +73,7 @@ Trung vị trích dẫn gộp các năm giảm từ 28 xuống 20. Trung vị c�
 | 2023 | 24 | 19 |
 | 2024 | 18 | 15 |
 
-Trong 2019 và 2020, trung vị của nhóm DOAJ có APC thấp hơn nhóm không ghép DOAJ ở lần chạy cũ và cao hơn ở lần chạy mới. Xem [bảng trích dẫn theo năm và nhóm DOAJ/APC](bang/b4_trich_dan_theo_hinh_thuc.csv).
+Trong 2019 và 2020, trung vị của nhóm DOAJ có APC thấp hơn nhóm không ghép DOAJ ở lần chạy cũ và cao hơn ở lần chạy mới.
 
 ## Mô hình hồi cứu
 

@@ -86,7 +86,7 @@ def test_nap_tu_cache_khong_in_tien_do(du_an):
     root = du_an.parent
     cfg = yaml.safe_load(du_an.read_text(encoding='utf-8'))
     cfg['nam'] = [2019]
-    cfg['crossref'].update(chi_crossref=True, endpoint='mock://crossref')
+    cfg['crossref'].update(chi_crossref=True, tai_toan_bo=False, endpoint='mock://crossref')
     du_an.write_text(yaml.safe_dump(cfg), encoding='utf-8')
     meta = {'query': cfg['crossref']['query'], 'rows': cfg['crossref']['rows'],
             'endpoint': 'mock://crossref', 'tran_nam': None,

@@ -8,7 +8,7 @@ import pandas as pd
 
 from .bieu_do import NguoiVeBieuDo
 from .lam_sach import lam_sach, thong_ke_lam_sach
-from .nap import NguonCrossrefJson
+from .nap import NguonCrossrefJson, NguonDoajCsv
 from .phan_tich import BoTongHop, BoTraLoiCauHoi
 
 __all__ = ["nap_du_lieu", "lam_sach", "thong_ke_lam_sach",
@@ -16,10 +16,10 @@ __all__ = ["nap_du_lieu", "lam_sach", "thong_ke_lam_sach",
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
-    """Đọc một tệp hoặc một thư mục trang JSON Crossref thành bảng thô; không ghi tệp.
+    """Đọc CSV DOAJ, một tệp hoặc một thư mục JSON Crossref thành bảng thô.
 
     Tham so:
-        duong_dan: tệp .json hoặc thư mục chứa các trang .json.
+        duong_dan: tệp .csv, tệp .json hoặc thư mục chứa các trang .json.
 
     Tra ve:
         Bảng mỗi dòng một bản ghi Crossref, cột giữ tên gốc (DOI, title, author, ...).
@@ -27,7 +27,10 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     Ngoai le:
         DuLieuRongError: khi thư mục không có trang JSON nào.
     """
-    return NguonCrossrefJson(duong_dan).doc()
+    path = Path(duong_dan)
+    if path.is_file() and path.suffix.lower() == '.csv':
+        return NguonDoajCsv(path).doc()
+    return NguonCrossrefJson(path).doc()
 
 
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:

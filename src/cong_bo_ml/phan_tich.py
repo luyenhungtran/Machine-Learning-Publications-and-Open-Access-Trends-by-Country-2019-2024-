@@ -345,7 +345,8 @@ class BoTraLoiCauHoi:
         trang_thai = df['apc_status'].value_counts()
         kq = {'so_bai': len(df), 'so_bai_co_quoc_gia': int(co_quoc_gia.sum()),
               'so_bai_hop_tac_quoc_te': int((hop_tac == True).sum()),  # noqa: E712
-              'quoc_gia_dan_dau': dau['country_name'] if dau is not None else None,
+              'quoc_gia_dan_dau': (dau['country_name'] if dau is not None
+                                   else 'khong_xac_dinh'),
               'ty_le_bai_quoc_gia_dan_dau': (float(dau['paper_share'])
                                              if dau is not None else None),
               'cr5_full': float(dau['CR5_full']) if dau is not None else None,
