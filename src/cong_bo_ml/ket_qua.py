@@ -27,12 +27,20 @@ class BoKetQua:
     """Tính bảng trả lời câu hỏi, kiểm tra bất biến và vẽ hình từ dữ liệu đã chuẩn bị."""
 
     def __init__(self, config: Any, summary: dict[str, Any]) -> None:
+        """Nhận cấu hình và từ điển tóm tắt dùng chung với Pipeline (ghi kết quả vào đó)."""
         self.config = config
         self.summary = summary
-        self.bo = BoTraLoiCauHoi()
+        self.bo = BoTraLoiCauHoi(config)
 
     def doc_bai(self, pdir: Path, columns: list[str]) -> pd.DataFrame:
         """Đọc works_enriched.csv với các cột cần, kiểm tra DOI và số bài.
+
+        Tham so:
+            pdir: thư mục data/processed.
+            columns: các cột cần thêm ngoài COT_CHUNG.
+
+        Tra ve:
+            Bảng bài, mỗi DOI một dòng.
 
         Ngoai le:
             LoiDuAn: bảng rỗng, thiếu hoặc trùng DOI, số bài khác tom_tat.json.
@@ -75,8 +83,11 @@ class BoKetQua:
 
     def bang_co_mau(self, df: pd.DataFrame, wc: pd.DataFrame, tables: list[pd.DataFrame],
                     sensitivity: pd.DataFrame) -> pd.DataFrame:
-        """Bảng cỡ mẫu của từng bảng kết quả, tập độ nhạy và hai tập năm train/test."""
-        cfg = self.config.values
+        """Bảng cỡ mẫu của từng bảng kết quả và của hai tập trong phân tích độ nhạy.
+
+        Tra ve:
+            Bảng (bang, so_doi, so_dong_nhom, ghi_chu).
+        """
         counts = [wc.doi.nunique(), len(df), len(df), df.citation_count.notna().sum()]
         rows = [(name, count, len(table), note)
                 for name, table, count, note in zip(BANG, tables, counts, GHI_CHU_CO_MAU)]
@@ -84,11 +95,6 @@ class BoKetQua:
             name = 'panel_co_dinh' if label == 'tap_chi_co_dinh' else label
             n = sensitivity.loc[sensitivity.tap.eq(label), 'so_doi'].sum()
             rows.append((f'nhay_cam_{name}', n, None, 'Xem mẫu số theo từng năm.'))
-        for split in ('train', 'test'):
-            years = cfg['model'][split + '_years']
-            n = (df.publication_year.isin(years) & df.citation_count.notna()).sum()
-            note = 'Đủ điều kiện theo cấu hình năm ' + ', '.join(map(str, years))
-            rows.append(('ML_' + split, n, None, note))
         table = pd.DataFrame(rows, columns=['bang', 'so_doi', 'so_dong_nhom', 'ghi_chu'])
         table['so_dong_nhom'] = table.so_dong_nhom.astype('Int64')
         return table
@@ -100,10 +106,11 @@ class BoKetQua:
                                  'affiliation_tat_ca_tac_gia', 'apc_amount_raw'])
         wc = pd.read_csv(pdir / 'work_country.csv')
         logger.info('phan-tich: bắt đầu, vào %d bài, %d dòng (bài × quốc gia)', len(df), len(wc))
-        b1, _ = self.bo.bang_quoc_gia(wc)
+        b1, top = self.bo.bang_quoc_gia(wc)
         tables = self.bo.tong_hop_bang(df, b1)
         self.kiem_tra(df, wc, tables)
-        sensitivity, _, panel = nhay_cam(df, wc, self.config, out)
+        sensitivity, _, panel = nhay_cam(df, wc, self.config, out, top=top)
+        self._ghi_nhat_ky_bang(df, tables)
         for name, table in zip(BANG, tables):
             table.to_csv(out / f'{name}.csv', index=False)
         self.bang_co_mau(df, wc, tables, sensitivity).to_csv(out / 'b_co_mau.csv', index=False)
@@ -112,7 +119,8 @@ class BoKetQua:
             self.bo.bang_hang_theo_nam(wc).to_csv(
                 out / 'b_nhay_cam_top10_tung_nam.csv', index=False)
         self.summary['ket_qua'] = self.bo.tra_loi(df, b1)
-        self.summary['bang'] = [f'ket_qua/bang/{name}.csv' for name in BANG]
+        rel = self.config.duong_dan('bang').relative_to(self.config.root).as_posix()
+        self.summary['bang'] = [f'{rel}/{name}.csv' for name in BANG]
         self.summary['nhay_cam_affiliation'] = {
             'cau_hinh': cfg['phan_tich_nhay_cam'],
             'so_tap_chi_panel_co_dinh': len(panel), 'tap_chi_panel_co_dinh': panel,
@@ -122,24 +130,28 @@ class BoKetQua:
         logger.info('phan-tich: ra %d bảng chính (%s) và bảng phụ',
                     len(BANG), ', '.join(f'{n} {len(t)} dòng' for n, t in zip(BANG, tables)))
 
+    @staticmethod
+    def _ghi_nhat_ky_bang(df: pd.DataFrame, tables: list[pd.DataFrame]) -> None:
+        """Ghi vào nhật ký số DOI vào, dùng, bị loại (kèm lý do) và số dòng ra của b1-b4."""
+        counts = (int(df.num_countries.notna().sum()), len(df), len(df),
+                  int(df.citation_count.notna().sum()))
+        reasons = ('thiếu quốc gia', 'giữ mọi nhóm DOAJ', 'giữ cả nhóm chưa rõ',
+                   'thiếu số trích dẫn')
+        for name, table, n, reason in zip(BANG, tables, counts, reasons):
+            logger.info('phan-tich %s: vào %d DOI, dùng %d, ra %d dòng, loại %d (%s)',
+                        name, len(df), n, len(table), len(df) - n, reason)
+
     def bieu_do(self, bdir: Path, out: Path) -> None:
         """Giai đoạn bieu-do: vẽ H1-H4 từ b1-b4 và H5 độ nhạy; ghi tên hình vào summary."""
         tables = [pd.read_csv(bdir / f'{name}.csv') for name in BANG]
         trends = pd.read_csv(bdir / 'b_nhay_cam_affiliation_quoc_gia.csv')
-        logger.info('bieu-do: bắt đầu, vào %d bảng', len(tables) + 1)
-        paths = NguoiVeBieuDo().ve(*tables, out)
+        for name, table in zip((*BANG, 'b_nhay_cam_affiliation_quoc_gia'), [*tables, trends]):
+            logger.info('bieu-do: vào %s (%d dòng)', name, len(table))
+        dpi = self.config.values['plot']['dpi']
+        paths = NguoiVeBieuDo(dpi).ve(*tables, out)
         extra = out / 'h5_nhay_cam_affiliation.png'
-        ve_nhay_cam(trends, extra, self.config.values['plot']['dpi'])
-        self.summary['hinh'] = [f'ket_qua/hinh/{p.name}' for p in [*paths, extra]]
+        ve_nhay_cam(trends, extra, dpi)
+        rel = self.config.duong_dan('hinh').relative_to(self.config.root).as_posix()
+        self.summary['hinh'] = [f'{rel}/{p.name}' for p in [*paths, extra]]
         logger.info('bieu-do: ra %d hình: %s', len(self.summary['hinh']),
                     ', '.join(self.summary['hinh']))
-
-    def mo_hinh(self, pdir: Path, out: Path) -> None:
-        """Phần mở rộng ngoài phạm vi đề (mục 2.2): chỉ chạy khi gọi riêng từ Python."""
-        from .mo_hinh import MoHinhDuBao
-        df = self.doc_bai(pdir, ['author_count', 'reference_count'])
-        logger.info('mo-hinh: bắt đầu, vào %d bài', len(df))
-        scores = MoHinhDuBao(self.config).chay(df, out)
-        self.summary['mo_hinh'] = {'cau_hinh': self.config.values['model'],
-                                   'train_n': int(scores.train_n.iloc[0]),
-                                   'test_n': int(scores.test_n.iloc[0])}

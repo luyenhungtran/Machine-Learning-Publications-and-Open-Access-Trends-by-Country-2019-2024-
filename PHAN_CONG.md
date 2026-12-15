@@ -1,7 +1,9 @@
-# Đề xuất phân công để nhóm xác nhận
+# Phân công
 
-Đây là phân công đề xuất, không phải xác nhận các cá nhân đã thực hiện công việc.
-- Trần Hùng Luyện (24110201): thu thập Crossref/DOAJ, cache, cấu hình và kiểm thử tải.
-- Nguyễn Vương Hữu Lộc (24110198): làm sạch DOI/ISSN/quốc gia, ghép nguồn, kiểm thử dữ liệu và notebook khảo sát.
-- Cam Vĩ Phong (24110218): phân tích, biểu đồ, mô hình, notebook kết quả và tổng hợp tài liệu.
-- Cả nhóm: kiểm tra thủ công, xem lại kết luận, thống nhất báo cáo và chuẩn bị trình bày.
+| MSSV | Họ tên | Mô-đun và lớp phụ trách | Số commit |
+|---|---|---|---|
+| 24110201 | Trần Hùng Luyện | `nap.py` (NguonCrossrefJson, NguonDoajCsv, KhachApiCrossref), `cau_hinh.py` (CauHinh), `chay.py` | 16 |
+| 24110198 | Nguyễn Vương Hữu Lộc | `lam_sach.py` (QuyTrinhLamSach, năm lớp con của BuocLamSach), `ror.py` (ChiMucRor), `nhay_cam.py`, `phan_tich.py` (BoTongHop, BoTraLoiCauHoi), `pipeline.py` (Pipeline), `chuan_bi.py` (BoChuanBi), `ket_qua.py` (BoKetQua) | 18 |
+| 24110218 | Cam Vĩ Phong | `bieu_do.py` (NguoiVeBieuDo), `notebooks/` | 11 |
+
+Số commit đếm bằng `git shortlog -sn HEAD`, gộp các tên tác giả của cùng một người.

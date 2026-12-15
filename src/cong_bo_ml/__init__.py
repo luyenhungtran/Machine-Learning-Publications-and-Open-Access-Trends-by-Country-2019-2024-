@@ -1,24 +1,79 @@
-"""Sáu giao diện công khai; không tải mạng ngoài CLI nap."""
+"""Sáu giao diện công khai (đề mục 5.2); không tải mạng ngoài CLI nap.
+
+Mỗi hàm là lớp vỏ mỏng: tạo đối tượng của lớp tương ứng rồi gọi phương thức.
+"""
 from pathlib import Path
+
 import pandas as pd
-from .nap import NguonCrossrefJson
-from .lam_sach import lam_sach, thong_ke_lam_sach
-from .phan_tich import BoTongHop, BoTraLoiCauHoi
+
 from .bieu_do import NguoiVeBieuDo
+from .lam_sach import lam_sach, thong_ke_lam_sach
+from .nap import NguonCrossrefJson
+from .phan_tich import BoTongHop, BoTraLoiCauHoi
+
+__all__ = ["nap_du_lieu", "lam_sach", "thong_ke_lam_sach",
+           "tong_hop", "tra_loi_cau_hoi", "ve_bieu_do"]
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
+    """Đọc một tệp hoặc một thư mục trang JSON Crossref thành bảng thô; không ghi tệp.
+
+    Tham so:
+        duong_dan: tệp .json hoặc thư mục chứa các trang .json.
+
+    Tra ve:
+        Bảng mỗi dòng một bản ghi Crossref, cột giữ tên gốc (DOI, title, author, ...).
+
+    Ngoai le:
+        DuLieuRongError: khi thư mục không có trang JSON nào.
+    """
     return NguonCrossrefJson(duong_dan).doc()
 
 
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Đếm số bài theo các cột được chỉ định, mỗi DOI một lần.
+
+    Tham so:
+        df: bảng đã làm sạch.
+        theo: danh sách tên cột dùng để nhóm.
+
+    Tra ve:
+        Bảng các cột ``theo`` và cột so_bai.
+
+    Ngoai le:
+        ThieuCotError: khi một tên cột trong ``theo`` không có trong df.
+        DuLieuRongError: khi df rỗng.
+    """
     return BoTongHop().tong_hop(df, theo)
 
 
 def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Các con số trả lời câu hỏi phân tích (khóa ket_qua của tom_tat.json).
+
+    Tham so:
+        df: bảng bài đã ghép DOAJ (cột doi, publication_year, apc_status, country_codes).
+
+    Tra ve:
+        Từ điển phẳng: số bài, quốc gia dẫn đầu, CR5/CR10, số bài theo trạng thái DOAJ, ...
+
+    Ngoai le:
+        ThieuCotError: khi thiếu cột bắt buộc. DuLieuRongError: khi df rỗng.
+    """
     return BoTraLoiCauHoi().tra_loi(df)
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """Tính bốn bảng b1-b4 từ df rồi vẽ bốn hình PNG vào thu_muc_ra (chỉ ghi ở đó).
+
+    Tham so:
+        df: bảng bài đã ghép DOAJ.
+        thu_muc_ra: thư mục ghi hình; tự tạo nếu chưa có.
+
+    Tra ve:
+        Danh sách đường dẫn các tệp PNG đã ghi.
+
+    Ngoai le:
+        ThieuCotError: khi thiếu cột bắt buộc. DuLieuRongError: khi df rỗng.
+    """
     _, _, tables = BoTraLoiCauHoi().tao_bang(df)
     return NguoiVeBieuDo().ve(*tables, thu_muc_ra)

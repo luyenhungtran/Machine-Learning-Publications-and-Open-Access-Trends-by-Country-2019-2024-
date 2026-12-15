@@ -29,6 +29,7 @@ class BoGhepNguon:
     """Ghép DOAJ theo ISSN không mơ hồ; giữ một dòng trên DOI."""
 
     def __init__(self, doaj: pd.DataFrame) -> None:
+        """Giữ bảng tạp chí DOAJ (từ NguonDoajCsv) để ghép."""
         self.doaj = doaj
 
     def ghep(self, works: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:

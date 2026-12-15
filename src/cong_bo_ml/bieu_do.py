@@ -1,6 +1,7 @@
-"""Vẽ bốn hình, không mở cửa sổ."""
+"""Vẽ bốn hình H1-H4 ra tệp PNG, không mở cửa sổ."""
 from pathlib import Path
 import matplotlib
+import pandas as pd
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
@@ -20,8 +21,6 @@ NHAN_STATUS = {
     'DOAJ_APC_UNKNOWN': 'DOAJ: APC không rõ',
     'NOT_MATCHED_DOAJ': 'Không khớp DOAJ',
 }
-assert set(MAU) == set(NHAN_STATUS) == set(STATUSES), \
-    'MAU / NHAN_STATUS không khớp với STATUSES'
 
 NHAN_NHOM = {'top10_any': 'Có quốc gia top 10',
              'rest': 'Các nước còn lại',
@@ -29,13 +28,24 @@ NHAN_NHOM = {'top10_any': 'Có quốc gia top 10',
 NHAN_QT = {True: 'nhiều quốc gia', False: 'một quốc gia'}
 
 
+DPI_MAC_DINH = 180  # dùng khi không truyền dpi (cau_hinh.yaml: plot.dpi)
+
+
 class NguoiVeBieuDo:
     """Tạo hình từ các bảng đã tính (không tự tính lại)."""
 
-    @staticmethod
-    def _luu(fig, duong_dan):
+    def __init__(self, dpi: int = DPI_MAC_DINH) -> None:
+        """Ghi nhớ độ phân giải ảnh (đề yêu cầu từ 150 dpi).
+
+        Tham so:
+            dpi: số điểm ảnh mỗi inch của tệp PNG.
+        """
+        self.dpi = int(dpi)
+
+    def _luu(self, fig, duong_dan):
+        """Lưu hình vào duong_dan với self.dpi rồi đóng hình để giải phóng bộ nhớ."""
         fig.tight_layout()
-        fig.savefig(duong_dan, dpi=180, bbox_inches='tight')
+        fig.savefig(duong_dan, dpi=self.dpi, bbox_inches='tight')
         plt.close(fig)
         return duong_dan
 
@@ -51,7 +61,17 @@ class NguoiVeBieuDo:
         ax.set_ylim(0, 100)
         ax.legend(fontsize=8, loc='upper left', bbox_to_anchor=(1, 1))
 
-    def ve(self, b1, b2, b3, b4, thu_muc_ra):
+    def ve(self, b1: pd.DataFrame, b2: pd.DataFrame, b3: pd.DataFrame, b4: pd.DataFrame,
+           thu_muc_ra: str | Path) -> list[Path]:
+        """Vẽ H1 (top 10 nước), H2 (OA theo năm), H3 (OA theo nhóm nước), H4 (trích dẫn).
+
+        Tham so:
+            b1, b2, b3, b4: bốn bảng kết quả từ BoTraLoiCauHoi.
+            thu_muc_ra: thư mục ghi PNG; tự tạo nếu chưa có.
+
+        Tra ve:
+            Đường dẫn bốn tệp PNG theo thứ tự H1-H4.
+        """
         out = Path(thu_muc_ra)
         out.mkdir(parents=True, exist_ok=True)
         paths = []

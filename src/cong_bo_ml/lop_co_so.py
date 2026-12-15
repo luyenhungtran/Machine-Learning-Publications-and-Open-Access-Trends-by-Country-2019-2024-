@@ -24,7 +24,11 @@ class NguonDuLieu(ABC):
 
     @abstractmethod
     def doc(self) -> pd.DataFrame:
-        """Đọc nguồn."""
+        """Đọc nguồn.
+
+        Tra ve:
+            Bảng dữ liệu thô của nguồn.
+        """
         raise NotImplementedError
 
 
@@ -33,5 +37,12 @@ class BuocLamSach(ABC):
 
     @abstractmethod
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Trả về dữ liệu đã biến đổi."""
+        """Biến đổi df, không sửa df truyền vào.
+
+        Tham so:
+            df: bảng đầu vào.
+
+        Tra ve:
+            Bảng mới đã biến đổi.
+        """
         raise NotImplementedError

@@ -3,3 +3,10 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 *.pyc
+# Dữ liệu và kết quả sinh ra (đề mục 4.1)
+data/
+ket_qua/
+# Tài liệu môn học tải về máy, không thuộc kho mã
+giao_trinh/
+giao_trinh.zip
+*.html

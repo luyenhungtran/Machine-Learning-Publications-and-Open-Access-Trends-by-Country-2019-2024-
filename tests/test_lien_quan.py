@@ -16,11 +16,26 @@ def test_danh_gia_lap_lai(raw):
     assert danh_gia_lien_quan(clean, cfg).equals(danh_gia_lien_quan(clean, cfg))
 
 
+def test_khop_tu_khoa_giu_nguyen_quy_tac_unicode(raw):
+    """Cách tìm nhanh cho ASCII phải ra đúng như str.contains(case=False) (review_1)."""
+    import re
+    import pandas as pd
+
+    df = lam_sach(raw)
+    cfg = mac_dinh().values['crossref']
+    for words in (cfg['tu_khoa'] + cfg['tu_khoa_bosung_tu_mau'], ['học máy', 'AI', 'C++']):
+        pattern = '|'.join(re.escape(w) for w in words)
+        found = pd.Series(False, index=df.index)
+        for col in ['title', 'abstract', 'subject']:
+            found |= df[col].fillna('').astype(str).str.contains(pattern, case=False)
+        assert danh_gia_lien_quan(df, words).lien_quan.equals(found)
+
+
 def test_phu_pham_vi_12_tieu_de_that():
     import pandas as pd
     from conftest import ROOT
     from cong_bo_ml.cau_hinh import mac_dinh
-    sample = pd.read_csv(ROOT / 'mau_12_tieu_de.csv').fillna('')
+    sample = pd.read_csv(ROOT / 'mau_12_tieu_de.csv', dtype=str, keep_default_na=False)
     config = mac_dinh().values['crossref']
     before = danh_gia_lien_quan(sample, config['tu_khoa'])
     after = danh_gia_lien_quan(sample, config['tu_khoa'] + config['tu_khoa_bosung_tu_mau'])

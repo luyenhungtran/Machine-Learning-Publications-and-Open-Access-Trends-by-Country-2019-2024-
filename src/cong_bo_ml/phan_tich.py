@@ -11,7 +11,8 @@ from .lop_co_so import ThieuCotError, DuLieuRongError
 
 STATUSES = ['DOAJ_APC_YES', 'DOAJ_APC_NO', 'DOAJ_APC_UNKNOWN', 'NOT_MATCHED_DOAJ']
 COT_BAT_BUOC = ['doi', 'publication_year', 'apc_status', 'country_codes']
-NGUONG_IT_MAU = 30  # nhóm có ít hơn 30 bài được đánh cờ duoi_30
+# Giá trị mặc định khi cau_hinh.yaml không có khóa phan_tich.
+NGUONG_IT_MAU = 30  # nhóm có ít hơn ngưỡng này được đánh cờ duoi_30
 SO_NUOC_DAN_DAU = 10
 COT_BANG_QUOC_GIA = ['doi', 'country_code', 'country_name',
                      'country_confidence', 'publication_year', 'fractional']
@@ -101,7 +102,21 @@ class BoTongHop:
 
 class BoTraLoiCauHoi:
     """Tính bốn bảng trả lời câu hỏi: sản lượng quốc gia, xu hướng OA,
-    cơ cấu OA theo nhóm quốc gia và trích dẫn theo hình thức xuất bản."""
+    cơ cấu OA theo nhóm quốc gia và trích dẫn theo hình thức xuất bản.
+
+    Hai ngưỡng (ít mẫu, số nước dẫn đầu) là thuộc tính của đối tượng, đọc từ cau_hinh.yaml.
+    Các hàm không cần ngưỡng để là staticmethod.
+    """
+
+    def __init__(self, config: Any = None) -> None:
+        """Đọc ngưỡng từ khóa phan_tich của cấu hình.
+
+        Tham so:
+            config: CauHinh; None thì dùng NGUONG_IT_MAU và SO_NUOC_DAN_DAU.
+        """
+        cfg = (config.values.get('phan_tich') or {}) if config is not None else {}
+        self.nguong_it_mau = int(cfg.get('nguong_it_mau', NGUONG_IT_MAU))
+        self.so_nuoc_dan_dau = int(cfg.get('so_nuoc_dan_dau', SO_NUOC_DAN_DAU))
 
     @staticmethod
     def _kiem_tra(works: pd.DataFrame) -> None:
@@ -112,14 +127,17 @@ class BoTraLoiCauHoi:
         if works.empty:
             raise DuLieuRongError('Không có bài để phân tích')
 
-    @staticmethod
-    def bang_quoc_gia(wc: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    def bang_quoc_gia(self, wc: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
         """b1: số bài theo quốc gia (đếm nguyên và đếm phân số), thị phần, CR5/CR10.
+
+        Ba mẫu số khác nhau: full_share chia tổng lượt gán nước (bài nhiều nước tính nhiều
+        lần); paper_share chia số bài biết nước; fractional_share chia tổng phân số (cũng
+        bằng số bài biết nước).
 
         Tham so:
             wc: bảng (bài × quốc gia) từ ``country_table``.
         Tra ve:
-            (b1, danh sách mã ``SO_NUOC_DAN_DAU`` nước dẫn đầu theo đếm nguyên).
+            (b1, danh sách mã ``so_nuoc_dan_dau`` nước dẫn đầu theo đếm nguyên).
         """
         if wc.empty:
             cot = ['country_code', 'country_name', 'full', 'fractional']
@@ -129,15 +147,16 @@ class BoTraLoiCauHoi:
         b1 = b1.sort_values(['full', 'country_code'], ascending=[False, True])
         b1 = b1.reset_index(drop=True)
         b1['rank'] = np.arange(1, len(b1) + 1)
-        b1['duoi_30'] = b1['full'] < NGUONG_IT_MAU
+        b1['duoi_30'] = b1['full'] < self.nguong_it_mau
         b1['full_share'] = b1['full'] / b1['full'].sum()
         b1['fractional_share'] = b1['fractional'] / b1['fractional'].sum()
+        b1['paper_share'] = b1['full'] / wc['doi'].nunique()
         # b1 đã xếp theo full giảm dần nên head(5) là 5 nước lớn nhất theo đếm nguyên.
         b1['CR5_full'] = b1['full_share'].head(5).sum()
         b1['CR10_full'] = b1['full_share'].head(10).sum()
         b1['CR5_fractional'] = b1['fractional_share'].nlargest(5).sum()
         b1['CR10_fractional'] = b1['fractional_share'].nlargest(10).sum()
-        top = b1['country_code'].head(SO_NUOC_DAN_DAU).tolist()
+        top = b1['country_code'].head(self.so_nuoc_dan_dau).tolist()
         b1['is_top10'] = b1['country_code'].isin(top)
         yearly = wc.groupby(['country_code', 'publication_year']).doi.nunique()
         yearly = yearly.unstack(fill_value=0)
@@ -152,8 +171,7 @@ class BoTraLoiCauHoi:
             return 'unknown'
         return 'top10_any' if set(tach) & set(top) else 'rest'
 
-    @staticmethod
-    def _bang_xu_huong_oa(df: pd.DataFrame) -> pd.DataFrame:
+    def _bang_xu_huong_oa(self, df: pd.DataFrame) -> pd.DataFrame:
         """b2: số bài và tỷ lệ theo ``apc_status`` từng năm, kèm số bài hợp tác quốc tế."""
         grouped = df.groupby(['publication_year', 'apc_status'], dropna=False).size().unstack(
             fill_value=0)
@@ -161,7 +179,7 @@ class BoTraLoiCauHoi:
         b2['total'] = b2[STATUSES].sum(axis=1)
         for s in STATUSES:
             b2[s + '_share'] = b2[s] / b2['total']
-            b2[s + '_duoi_30'] = b2[s] < NGUONG_IT_MAU
+            b2[s + '_duoi_30'] = b2[s] < self.nguong_it_mau
         collab = df.groupby('publication_year')['is_international'].agg(
             international=lambda x: (x == True).sum(),  # noqa: E712 (cột object có None)
             domestic=lambda x: (x == False).sum(),  # noqa: E712
@@ -175,22 +193,22 @@ class BoTraLoiCauHoi:
         b2['doaj_matched_share'] = b2.doaj_matched / b2.total
         return b2
 
-    @staticmethod
-    def _bang_co_cau_oa(df: pd.DataFrame) -> pd.DataFrame:
+    def _bang_co_cau_oa(self, df: pd.DataFrame) -> pd.DataFrame:
         """b3: cơ cấu ``apc_status`` trong từng (nhóm quốc gia × có hợp tác quốc tế)."""
         nhom = ['country_group', 'is_international']
         b3 = df.groupby(nhom + ['apc_status'], dropna=False).size().reset_index(name='n')
-        b3['duoi_30'] = b3['n'] < NGUONG_IT_MAU
+        b3['duoi_30'] = b3['n'] < self.nguong_it_mau
         b3['group_total'] = b3.groupby(nhom, dropna=False)['n'].transform('sum')
         b3['share'] = b3['n'] / b3.group_total
         return b3
 
-    @staticmethod
-    def _bang_trich_dan(df: pd.DataFrame) -> pd.DataFrame:
+    def _bang_trich_dan(self, df: pd.DataFrame) -> pd.DataFrame:
         """b4: phân phối trích dẫn theo năm × ``apc_status``.
 
         ``top20_rate`` là tỷ lệ bài thuộc 20% trích dẫn cao nhất *của cùng năm*,
-        để không so bài cũ (có nhiều thời gian được trích) với bài mới.
+        để không so bài cũ (có nhiều thời gian được trích) với bài mới. Bài bằng đúng
+        ngưỡng phân vị 80% cũng được tính (>=), nên khi nhiều bài đồng hạng ở ngưỡng thì
+        tỷ lệ chung có thể hơn 20%.
         """
         citation = df.dropna(subset=['citation_count', 'publication_year']).copy()
         citation['threshold'] = citation.groupby('publication_year')['citation_count'].transform(
@@ -205,7 +223,7 @@ class BoTraLoiCauHoi:
             international_rate=('is_international', 'mean')).reset_index()
         b4['n_unknown_collaboration'] = b4.n - b4.n_known_collaboration
         b4['iqr'] = b4['q3'] - b4['q1']
-        b4['duoi_30'] = b4['n'] < NGUONG_IT_MAU
+        b4['duoi_30'] = b4['n'] < self.nguong_it_mau
         return b4
 
     @staticmethod
@@ -306,22 +324,32 @@ class BoTraLoiCauHoi:
         df['country_group'] = df['country_codes'].map(lambda s: self._nhom_quoc_gia(s, top))
         return df, wc, b1
 
-    def tra_loi(self, df: pd.DataFrame, b1=None) -> dict[str, Any]:
+    def tra_loi(self, df: pd.DataFrame, b1: pd.DataFrame | None = None) -> dict[str, Any]:
         """Tóm tắt các con số chính cho ``tom_tat.json``.
 
         Tham so:
             df: bảng một dòng mỗi DOI đã ghép DOAJ.
         Tra ve:
-            Từ điển: số bài, số bài có quốc gia, số bài hợp tác quốc tế,
-            quốc gia dẫn đầu, CR5 (đếm nguyên), số bài theo ``apc_status``.
+            Từ điển phẳng (mỗi giá trị là số hoặc chuỗi): số bài, số bài có quốc gia, số bài
+            hợp tác quốc tế, quốc gia dẫn đầu và tỷ lệ bài của nước đó, CR5/CR10 (đếm
+            nguyên), số bài theo từng trạng thái DOAJ.
+        Ngoai le:
+            ThieuCotError, DuLieuRongError: dữ liệu đầu vào không dùng được.
         """
         self._kiem_tra(df)
         if b1 is None:
             b1, _ = self.bang_quoc_gia(country_table(df))
         co_quoc_gia = df['country_codes'].map(lambda s: bool(_tach_ma(s)))
         hop_tac = df['is_international'] if 'is_international' in df else pd.Series(dtype=object)
-        return {'so_bai': len(df), 'so_bai_co_quoc_gia': int(co_quoc_gia.sum()),
-                'so_bai_hop_tac_quoc_te': int((hop_tac == True).sum()),  # noqa: E712
-                'quoc_gia_dan_dau': b1.iloc[0]['country_name'] if not b1.empty else None,
-                'cr5_full': float(b1.iloc[0]['CR5_full']) if not b1.empty else None,
-                'doaj': df['apc_status'].value_counts().to_dict()}
+        dau = b1.iloc[0] if not b1.empty else None
+        trang_thai = df['apc_status'].value_counts()
+        kq = {'so_bai': len(df), 'so_bai_co_quoc_gia': int(co_quoc_gia.sum()),
+              'so_bai_hop_tac_quoc_te': int((hop_tac == True).sum()),  # noqa: E712
+              'quoc_gia_dan_dau': dau['country_name'] if dau is not None else None,
+              'ty_le_bai_quoc_gia_dan_dau': (float(dau['paper_share'])
+                                             if dau is not None else None),
+              'cr5_full': float(dau['CR5_full']) if dau is not None else None,
+              'cr10_full': float(dau['CR10_full']) if dau is not None else None}
+        for status in STATUSES:
+            kq['so_bai_' + status.lower()] = int(trang_thai.get(status, 0))
+        return kq

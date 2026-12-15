@@ -54,3 +54,19 @@ def test_ga_khong_phai_gabon(raw):
                for a in author.get('affiliation', [])):
             found.append(countries(authors)[0])
     assert found and all('USA' in codes and 'GAB' not in codes for codes in found)
+
+
+def test_georgia_khong_doan_tu_ten_nuoc():
+    # "Atlanta, Georgia" có thể là bang Mỹ: tên nước cuối không đủ để gán GEO.
+    from cong_bo_ml.lam_sach import quoc_gia
+    assert quoc_gia('Georgia') is None
+    assert quoc_gia(' Georgia.') is None
+    assert quoc_gia('USA') == 'USA'
+
+
+def test_so_quoc_gia_na_khi_khong_ro():
+    from cong_bo_ml.lam_sach import gan_so_quoc_gia
+    df = gan_so_quoc_gia(pd.DataFrame({'country_codes': ['CHN|USA', 'VNM', '']}))
+    assert df.num_countries.tolist()[:2] == [2, 1]
+    assert pd.isna(df.num_countries.iloc[2]) and pd.isna(df.is_international.iloc[2])
+    assert df.is_international.iloc[0] and not df.is_international.iloc[1]

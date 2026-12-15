@@ -19,20 +19,29 @@ DO_DAI_TEN_TOI_THIEU = 15
 
 
 def normalize(value: str) -> str:
-    """Chuan hoa ten de so khop: NFKC, gop khoang trang, khong phan biet hoa thuong.
+    """Chuẩn hóa tên để so khớp: NFKC, gộp khoảng trắng, không phân biệt hoa thường.
 
     Tham so:
-        value: ten to chuc.
+        value: tên tổ chức.
 
     Tra ve:
-        Chuoi da chuan hoa.
+        Chuỗi đã chuẩn hóa.
     """
     return re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', value).strip()).casefold()
 
 
 class ChiMucRor:
     """Chỉ mục ID và tên chính thức ROR, bỏ tên không đơn nghĩa theo quốc gia."""
-    def __init__(self, path: str | Path) -> None:
+
+    def __init__(self, path: str | Path, do_dai_toi_thieu: int | None = None) -> None:
+        """Đọc snapshot ROR (zip chứa CSV) từng dòng, không giải nén ra đĩa.
+
+        Tham so:
+            path: tệp zip ROR.
+            do_dai_toi_thieu: chỉ ghép tên tổ chức dài từ ngưỡng này (None: dùng
+                DO_DAI_TEN_TOI_THIEU). Lấy từ ror.do_dai_ten_toi_thieu trong cau_hinh.yaml.
+        """
+        do_dai = DO_DAI_TEN_TOI_THIEU if do_dai_toi_thieu is None else do_dai_toi_thieu
         self.by_id: dict[str, str] = {}
         names = defaultdict(set)
         with zipfile.ZipFile(path) as archive:
@@ -48,27 +57,29 @@ class ChiMucRor:
                     code = country.alpha_3
                     self.by_id[row['id'].lower()] = code
                     name = normalize(row['names.types.ror_display'])
-                    if row['status'] == 'active' and len(name) >= DO_DAI_TEN_TOI_THIEU:
+                    if row['status'] == 'active' and len(name) >= do_dai:
                         names[name].add(code)
         self.by_name = {k: next(iter(v)) for k, v in names.items() if len(v) == 1}
 
     def __len__(self) -> int:
+        """Số ROR ID trong chỉ mục."""
         return len(self.by_id)
 
     def __repr__(self) -> str:
-        return f'ChiMucRor({len(self.by_id)} ID, {len(self.by_name)} ten don nghia)'
+        """Mô tả ngắn: số ID và số tên đơn nghĩa."""
+        return f'ChiMucRor({len(self.by_id)} ID, {len(self.by_name)} tên đơn nghĩa)'
 
     def affiliation(self, aff: dict[str, Any]) -> tuple[set[str], set[str], bool, bool]:
-        """Suy quoc gia cua mot affiliation Crossref.
+        """Suy quốc gia của một affiliation Crossref.
 
-        Thu tu: ma ROR -> ten to chuc don nghia -> truong place. Ten mau thuan voi place
-        thi bo ket qua ghep ten.
+        Thứ tự: mã ROR -> tên tổ chức đơn nghĩa -> trường place. Tên mâu thuẫn với place
+        thì bỏ kết quả ghép tên.
 
         Tham so:
-            aff: mot phan tu cua author['affiliation'].
+            aff: một phần tử của author['affiliation'].
 
         Tra ve:
-            (ma tu ROR, ma tu place, co khop ROR ID, co khop ten).
+            (mã từ ROR, mã từ place, có khớp ROR ID, có khớp tên).
         """
         code_id = set()
         for entry in aff.get('id', []):
@@ -95,14 +106,14 @@ class ChiMucRor:
         return from_ror, place_codes, bool(code_id), bool(name_codes and not code_id)
 
     def enrich(self, raw: pd.DataFrame, cleaned: pd.DataFrame) -> pd.DataFrame:
-        """Bo sung quoc gia tu ROR cho moi bai trong bang sach.
+        """Bổ sung quốc gia từ ROR cho mỗi bài trong bảng sạch.
 
         Tham so:
-            raw: bang Crossref tho (can cot DOI, author).
-            cleaned: bang da lam_sach (can cot doi, country_codes).
+            raw: bảng Crossref thô (cần cột DOI, author).
+            cleaned: bảng đã lam_sach (cần cột doi, country_codes).
 
         Tra ve:
-            Bang moi bai mot dong: country_before, country_after_ror, country_codes, co khop.
+            Bảng mỗi bài một dòng: country_before, country_after_ror, country_codes, cờ khớp.
         """
         authors_by_doi = {}
         for doi, authors in zip(raw.DOI, raw.get('author', [None] * len(raw))):
@@ -123,8 +134,10 @@ class ChiMucRor:
                 for aff in author.get('affiliation', []):
                     if isinstance(aff, dict):
                         r, p, i, n = self.affiliation(aff)
-                        ror_codes.update(r); places.update(p)
-                        id_hit |= i; name_hit |= n and bool(r)
+                        ror_codes.update(r)
+                        places.update(p)
+                        id_hit |= i
+                        name_hit |= n and bool(r)
             baseline = set(old)
             with_ror = baseline | ror_codes
             final = with_ror | places

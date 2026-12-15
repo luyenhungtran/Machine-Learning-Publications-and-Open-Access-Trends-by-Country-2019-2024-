@@ -1,6 +1,6 @@
 """Làm sạch bản ghi Crossref (mỗi DOI một dòng) và ghép snapshot DOAJ theo ISSN.
 
-Các khuyết tật xử lý ở đây lấy từ notebook 1_1-khao-sat-crossref:
+Các khuyết tật xử lý ở đây lấy từ notebook 1.1-khao-sat-crossref:
 DOI viết hoa/có tiền tố, ISSN nhiều dạng, tên tạp chí có xuống dòng hoặc ký hiệu ™,
 abstract chứa thẻ JATS, chuỗi affiliation kết thúc bằng dấu phẩy, tên nước nhiều cách viết,
 DOI trùng, số trích dẫn sai kiểu. Lọc chủ đề và năm được thực hiện theo lô trong chuan_bi.
@@ -43,17 +43,21 @@ BI_DANH_NUOC = {
     'uae': 'ARE', 'u.a.e.': 'ARE', 'saudi arabia': 'SAU', 'ksa': 'SAU',
 }
 
+# Tên vừa là nước vừa là bang Mỹ: "Atlanta, Georgia" không cho biết là Georgia (GEO) hay
+# bang Georgia (USA). Không đoán từ tên nước cuối; để ROR ID hoặc tên tổ chức quyết định.
+TEN_MO_HO = {'georgia'}
+
 
 # Hàm chuẩn hoá một giá trị
 
 def doi_chuan(x: Any) -> str | None:
-    """Bo tien to doi.org/doi:, viet thuong va kiem tra dang DOI.
+    """Bỏ tiền tố doi.org/doi:, viết thường và kiểm tra dạng DOI.
 
     Tham so:
-        x: DOI tho.
+        x: DOI thô.
 
     Tra ve:
-        DOI chu thuong dang '10.xxxx/...', hoac None khi thieu hay sai dang.
+        DOI chữ thường dạng '10.xxxx/...', hoặc None khi thiếu hay sai dạng.
     """
     if not isinstance(x, str):
         return None
@@ -62,13 +66,13 @@ def doi_chuan(x: Any) -> str | None:
 
 
 def gop_khoang_trang(x: Any) -> str | None:
-    """Gop moi khoang trang (ca tab, xuong dong) thanh mot dau cach.
+    """Gộp mọi khoảng trắng (cả tab, xuống dòng) thành một dấu cách.
 
     Tham so:
-        x: chuoi tho.
+        x: chuỗi thô.
 
     Tra ve:
-        Chuoi da gop, hoac None khi thieu hay chi con chuoi rong.
+        Chuỗi đã gộp, hoặc None khi thiếu hay chỉ còn chuỗi rỗng.
     """
     if not isinstance(x, str):
         return None
@@ -76,16 +80,16 @@ def gop_khoang_trang(x: Any) -> str | None:
 
 
 def chuan_ten_tap_chi(x: Any) -> str | None:
-    """Bo ky hieu (TM) (R) (C) roi gop khoang trang trong ten tap chi.
+    """Bỏ ký hiệu ™ ® © rồi gộp khoảng trắng trong tên tạp chí.
 
-    Vi du 'Journal of the American\\nChemical Society' -> 'Journal of the American Chemical
+    Ví dụ 'Journal of the American\\nChemical Society' -> 'Journal of the American Chemical
     Society'; 'The American Surgeon™' -> 'The American Surgeon'.
 
     Tham so:
-        x: ten tap chi tho.
+        x: tên tạp chí thô.
 
     Tra ve:
-        Ten da chuan hoa, hoac None khi thieu.
+        Tên đã chuẩn hóa, hoặc None khi thiếu.
     """
     if not isinstance(x, str):
         return None
@@ -93,13 +97,13 @@ def chuan_ten_tap_chi(x: Any) -> str | None:
 
 
 def lam_sach_abstract(x: Any) -> str:
-    """Bo the XML (JATS), giai ma '&amp;' va gop khoang trang trong abstract.
+    """Bỏ thẻ XML (JATS), giải mã '&amp;' và gộp khoảng trắng trong abstract.
 
     Tham so:
-        x: abstract tho, vd '<jats:p>Deep &amp; wide</jats:p>'.
+        x: abstract thô, ví dụ '<jats:p>Deep &amp; wide</jats:p>'.
 
     Tra ve:
-        Van ban thuan; chuoi rong khi thieu (giu quy uoc cot abstract cua nhom).
+        Văn bản thuần; chuỗi rỗng khi thiếu (giữ quy ước cột abstract của nhóm).
     """
     if not isinstance(x, str):
         return ''
@@ -108,13 +112,13 @@ def lam_sach_abstract(x: Any) -> str:
 
 
 def quoc_gia(name: Any) -> str | None:
-    """Doi mot ten nuoc (mot doan cua chuoi affiliation) thanh ma ISO-3.
+    """Đổi một tên nước (một đoạn của chuỗi affiliation) thành mã ISO-3.
 
     Tham so:
-        name: doan van ban, vd ' P. R. China.'.
+        name: đoạn văn bản, ví dụ ' P. R. China.'.
 
     Tra ve:
-        Ma ISO-3 (vd 'CHN'), hoac None khi khong nhan ra.
+        Mã ISO-3 (ví dụ 'CHN'), hoặc None khi không nhận ra.
     """
     if not isinstance(name, str):
         return None
@@ -124,8 +128,14 @@ def quoc_gia(name: Any) -> str | None:
 
 @lru_cache(maxsize=16384)
 def _tra_ten_nuoc(part: str) -> str | None:
+    """Tra mã ISO-3 của một tên nước đã gọn khoảng trắng; có cache vì tên lặp rất nhiều.
+
+    Thứ tự: bí danh -> tên mơ hồ (None) -> chuỗi ngắn (None) -> pycountry.
+    """
     if part.lower() in BI_DANH_NUOC:
         return BI_DANH_NUOC[part.lower()]
+    if part.lower() in TEN_MO_HO:
+        return None
     # Mã hai/ba ký tự có thể là bang hoặc địa phương (GA, CA): chỉ nhận qua bí danh.
     if len(part) <= 3:
         return None
@@ -146,13 +156,13 @@ def _doan_cuoi(chuoi: str) -> str:
 
 
 def countries(authors: Any) -> tuple[list[str], bool]:
-    """Ma quoc gia suy tu doan cuoi cua moi affiliation, khong lap.
+    """Mã quốc gia suy từ đoạn cuối của mỗi affiliation, không lặp.
 
     Tham so:
-        authors: danh sach tac gia Crossref (moi tac gia co the co 'affiliation').
+        authors: danh sách tác giả Crossref (mỗi tác giả có thể có 'affiliation').
 
     Tra ve:
-        (danh sach ma ISO-3 da sap xep, co it nhat mot affiliation co ten hay khong).
+        (danh sách mã ISO-3 đã sắp xếp, có ít nhất một affiliation có tên hay không).
     """
     found = set()
     has_aff = False
@@ -171,25 +181,25 @@ def countries(authors: Any) -> tuple[list[str], bool]:
 
 
 def first(x: Any) -> str | None:
-    """Phan tu dau cua danh sach Crossref (title, container-title), hoac chinh chuoi do.
+    """Phần tử đầu của danh sách Crossref (title, container-title), hoặc chính chuỗi đó.
 
     Tham so:
-        x: danh sach hoac chuoi.
+        x: danh sách hoặc chuỗi.
 
     Tra ve:
-        Chuoi dau tien, hoac None.
+        Chuỗi đầu tiên, hoặc None.
     """
     return x[0] if isinstance(x, list) and x else (x if isinstance(x, str) else None)
 
 
 def date(x: Any) -> str | None:
-    """Ngay 'YYYY', 'YYYY-MM' hoac 'YYYY-MM-DD' tu truong ngay Crossref.
+    """Ngày 'YYYY', 'YYYY-MM' hoặc 'YYYY-MM-DD' từ trường ngày Crossref.
 
     Tham so:
-        x: dict dang {'date-parts': [[2021, 3, 5]]}.
+        x: dict dạng {'date-parts': [[2021, 3, 5]]}.
 
     Tra ve:
-        Chuoi ngay theo do chi tiet co san, hoac None khi thieu hay sai cau truc.
+        Chuỗi ngày theo độ chi tiết có sẵn, hoặc None khi thiếu hay sai cấu trúc.
     """
     if not isinstance(x, dict):
         return None
@@ -227,16 +237,16 @@ class BuocChuanKieu(BuocLamSach):
     """Trích các trường Crossref lồng nhau thành cột phẳng, đúng kiểu; thiếu để thiếu."""
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Lam phang ban ghi Crossref; bang da phang (co cot doi) thi tra ban sao.
+        """Làm phẳng bản ghi Crossref; bảng đã phẳng (có cột doi) thì trả bản sao.
 
         Tham so:
-            df: bang tho tu NguonCrossrefJson, khong bi sua.
+            df: bảng thô từ NguonCrossrefJson, không bị sửa.
 
         Tra ve:
-            Bang moi dong mot bai voi cac cot doi, title, publication_date, ...
+            Bảng mỗi dòng một bài với các cột doi, title, publication_date, ...
 
         Ngoai le:
-            ThieuCotError: khi khong co cot DOI.
+            ThieuCotError: khi không có cột DOI.
         """
         if 'doi' in df.columns:
             return df.copy(deep=True)
@@ -272,16 +282,17 @@ class BuocChuanVanBan(BuocLamSach):
     JATS trong abstract. `so_o_doi` = số ô bị đổi của từng cột."""
 
     def __init__(self) -> None:
+        """Bắt đầu với bộ đếm số ô đổi rỗng; ap_dung ghi lại cho từng cột."""
         self.so_o_doi: dict[str, int] = {}
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Chuan hoa title, journal_title, abstract neu co; dem so o da doi.
+        """Chuẩn hóa title, journal_title, abstract nếu có; đếm số ô đã đổi.
 
         Tham so:
-            df: bang da lam phang, khong bi sua.
+            df: bảng đã làm phẳng, không bị sửa.
 
         Tra ve:
-            Ban sao da chuan hoa, cung so dong.
+            Bản sao đã chuẩn hóa, cùng số dòng.
         """
         result = df.copy()
         for cot, ham in [('title', gop_khoang_trang), ('journal_title', chuan_ten_tap_chi),
@@ -301,13 +312,13 @@ class BuocBoTrung(BuocLamSach):
     """Loại DOI không hợp lệ và DOI lặp; giữ bản đầu."""
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Bo dong thieu DOI va dong trung DOI.
+        """Bỏ dòng thiếu DOI và dòng trùng DOI.
 
         Tham so:
-            df: bang da lam phang, khong bi sua.
+            df: bảng đã làm phẳng, không bị sửa.
 
         Tra ve:
-            Ban sao moi DOI mot dong.
+            Bản sao mỗi DOI một dòng.
         """
         return df.loc[df['doi'].notna()].drop_duplicates('doi').copy()
 
@@ -316,13 +327,13 @@ class BuocXuLyThieu(BuocLamSach):
     """Số đếm âm hoặc sai kiểu thành thiếu; không điền 0 vào giá trị chưa cung cấp."""
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Ep kieu so cho cac cot dem; gia tri am thanh NaN.
+        """Ép kiểu số cho các cột đếm; giá trị âm thành NaN.
 
         Tham so:
-            df: bang da lam phang, khong bi sua.
+            df: bảng đã làm phẳng, không bị sửa.
 
         Tra ve:
-            Ban sao, cung so dong.
+            Bản sao, cùng số dòng.
         """
         result = df.copy()
         for col in ['citation_count', 'reference_count', 'author_count']:
@@ -334,13 +345,13 @@ class BuocChuanDanhMuc(BuocLamSach):
     """Đảm bảo mỗi chuỗi quốc gia chứa ISO-3 không lặp, đã sắp xếp."""
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Chuan hoa cot country_codes.
+        """Chuẩn hóa cột country_codes.
 
         Tham so:
-            df: bang da lam phang, khong bi sua.
+            df: bảng đã làm phẳng, không bị sửa.
 
         Tra ve:
-            Ban sao, cung so dong.
+            Bản sao, cùng số dòng.
         """
         result = df.copy()
         result['country_codes'] = result['country_codes'].fillna('').map(
@@ -352,31 +363,37 @@ class QuyTrinhLamSach:
     """Áp dụng danh sách bước theo thứ tự, không thay đổi đầu vào."""
 
     def __init__(self, buoc: list[BuocLamSach]) -> None:
+        """Giữ bản sao danh sách bước, theo đúng thứ tự sẽ chạy."""
         self.buoc = list(buoc)
 
     def __len__(self) -> int:
+        """Số bước trong quy trình."""
         return len(self.buoc)
 
     def __repr__(self) -> str:
+        """Tên các bước theo thứ tự, ví dụ QuyTrinhLamSach(BuocChuanKieu, ...)."""
         return 'QuyTrinhLamSach(' + ', '.join(type(b).__name__ for b in self.buoc) + ')'
 
     def ap_dung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Chay lan luot moi buoc.
+        """Chạy lần lượt mọi bước.
 
         Tham so:
-            df: bang tho, khong bi sua.
+            df: bảng thô, không bị sửa.
 
         Tra ve:
-            Bang sach, chi so lien tuc tu 0.
+            Bảng sạch, chỉ số liên tục từ 0.
 
         Ngoai le:
-            DuLieuRongError: khi bang rong.
+            DuLieuRongError: khi bảng rỗng, hoặc không dòng nào có DOI hợp lệ (ví dụ cột
+                DOI toàn giá trị thiếu).
         """
         if df.empty:
             raise DuLieuRongError('DataFrame rỗng')
         result = df.copy(deep=True)
         for step in self.buoc:
             result = step.ap_dung(result)
+        if result.empty:
+            raise DuLieuRongError('Không còn dòng nào có DOI hợp lệ (cột DOI/doi)')
         return result.reset_index(drop=True)
 
 
@@ -385,43 +402,43 @@ def tao_quy_trinh() -> QuyTrinhLamSach:
     sau khi đã ép kiểu.
 
     Tra ve:
-        QuyTrinhLamSach gom nam buoc.
+        QuyTrinhLamSach gồm năm bước.
     """
     return QuyTrinhLamSach([BuocChuanKieu(), BuocChuanVanBan(), BuocBoTrung(),
                             BuocXuLyThieu(), BuocChuanDanhMuc()])
 
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
-    """Lam sach bang Crossref tho thanh bang moi DOI mot dong.
+    """Làm sạch bảng Crossref thô thành bảng mỗi DOI một dòng.
 
     Tham so:
-        df: bang tho (cot Crossref goc) hoac bang da sach (lam lai khong doi gi).
+        df: bảng thô (cột Crossref gốc) hoặc bảng đã sạch (làm lại không đổi gì).
 
     Tra ve:
-        Bang sach; dau vao khong bi sua.
+        Bảng sạch; đầu vào không bị sửa.
 
     Ngoai le:
-        DuLieuRongError: khi bang rong.
-        ThieuCotError: khi thieu cot DOI.
+        DuLieuRongError: khi bảng rỗng hoặc không dòng nào có DOI hợp lệ.
+        ThieuCotError: khi thiếu cột DOI.
     """
     return tao_quy_trinh().ap_dung(df)
 
 
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
-    """Dem bon loai khuyet tat da xu ly, tinh tu hai bang.
+    """Đếm bốn loại khuyết tật đã xử lý, tính từ hai bảng.
 
-    - gia_tri_thieu: so o thieu sau lam sach o cac cot ngay, trich dan, quoc gia.
-    - ban_ghi_trung: so dong trung DOI hop le trong bang tho.
-    - kieu_sai: so o dem trong bang tho khong ep duoc ve so.
-    - danh_muc_chuan_hoa: so o bi doi khi chuan hoa DOI (hoa/tien to), ten tap chi
-      (khoang trang, ky hieu) va abstract (the JATS).
+    - gia_tri_thieu: số ô thiếu sau làm sạch ở các cột ngày, trích dẫn, quốc gia.
+    - ban_ghi_trung: số dòng trùng DOI hợp lệ trong bảng thô.
+    - kieu_sai: số ô đếm trong bảng thô không ép được về số.
+    - danh_muc_chuan_hoa: số ô bị đổi khi chuẩn hóa DOI (hoa/tiền tố), tên tạp chí
+      (khoảng trắng, ký hiệu) và abstract (thẻ JATS).
 
     Tham so:
-        truoc: bang tho dua vao lam_sach.
-        sau: bang lam_sach(truoc) tra ve.
+        truoc: bảng thô đưa vào lam_sach.
+        sau: bảng lam_sach(truoc) trả về.
 
     Tra ve:
-        Tu dien bon khoa tren, gia tri nguyen.
+        Từ điển bốn khóa trên, giá trị nguyên.
     """
     missing = sum(int(sau[c].isna().sum()) for c in
                   ['publication_date', 'citation_count', 'reference_count', 'num_countries']

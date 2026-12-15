@@ -173,3 +173,137 @@ cong_bo_ml.lop_co_so.LoiApiError: Không tải được https://api.crossref.org
 2026-11-30 22:37:50,104 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
 2026-11-30 22:37:50,106 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
 2026-11-30 22:37:50,106 INFO Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:05:54,537 INFO cong_bo_ml.pipeline lam-sach: bắt đầu
+2026-12-14 22:05:56,152 INFO cong_bo_ml.chuan_bi lam-sach: bắt đầu, đọc data/toan_bo_crossref/data/raw/crossref_works
+2026-12-14 22:06:10,758 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 79516 bản ghi Crossref
+2026-12-14 22:06:28,224 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 159500 bản ghi Crossref
+2026-12-14 22:06:45,942 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 239500 bản ghi Crossref
+2026-12-14 22:07:04,791 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 319267 bản ghi Crossref
+2026-12-14 22:07:23,777 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 399267 bản ghi Crossref
+2026-12-14 22:07:42,699 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 479115 bản ghi Crossref
+2026-12-14 22:08:02,597 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 559115 bản ghi Crossref
+2026-12-14 22:08:22,158 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 638292 bản ghi Crossref
+2026-12-14 22:08:42,478 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 718292 bản ghi Crossref
+2026-12-14 22:08:58,077 INFO cong_bo_ml.chuan_bi lam-sach: vào 765181 bản ghi Crossref, ra 334231 bài, loại 430950
+2026-12-14 22:08:58,078 INFO cong_bo_ml.chuan_bi lam-sach: lý do loại: trùng DOI 0, ngoài năm 0, ngoài chủ đề 428618, tiêu đề rút bài 2332, còn lại là DOI sai dạng
+2026-12-14 22:08:58,078 INFO cong_bo_ml.chuan_bi lam-sach: thống kê khuyết tật {'ban_ghi_trung': 0, 'gia_tri_thieu': 615049, 'kieu_sai': 0, 'danh_muc_chuan_hoa': 424676}
+2026-12-14 22:08:58,078 INFO cong_bo_ml.chuan_bi lam-sach: 96953 bài thuộc năm chưa đủ dữ liệu (giữ, đánh cờ nam_chua_du)
+2026-12-14 22:08:58,079 INFO cong_bo_ml.chuan_bi ror: có quốc gia trước ROR 90563, sau ROR 98822, sau cùng 100470 trên 334231 bài
+2026-12-14 22:08:59,827 INFO cong_bo_ml.chuan_bi doaj: vào 334231 bài, 23672 tạp chí DOAJ; ra 334231 bài, trạng thái {'NOT_MATCHED_DOAJ': 237629, 'DOAJ_APC_YES': 87173, 'DOAJ_APC_NO': 9429}
+2026-12-14 22:09:08,919 INFO cong_bo_ml.chuan_bi lam-sach: ghi works (334231), works_enriched (334231), work_country (141160), journal_lookup (23672)
+2026-12-14 22:09:09,243 INFO cong_bo_ml.pipeline lam-sach: xong sau 194.67 giây
+2026-12-14 22:09:09,244 INFO cong_bo_ml.pipeline phan-tich: bắt đầu
+2026-12-14 22:09:09,981 INFO cong_bo_ml.ket_qua phan-tich: bắt đầu, vào 334231 bài, 141160 dòng (bài × quốc gia)
+2026-12-14 22:09:11,854 INFO cong_bo_ml.ket_qua phan-tich: ra 4 bảng chính (b1_san_luong_quoc_gia 181 dòng, b2_xu_huong_oa_theo_nam 6 dòng, b3_co_cau_oa_theo_nhom_quoc_gia 15 dòng, b4_trich_dan_theo_hinh_thuc 18 dòng) và bảng phụ
+2026-12-14 22:09:11,876 INFO cong_bo_ml.pipeline phan-tich: xong sau 2.62 giây
+2026-12-14 22:09:11,876 INFO cong_bo_ml.pipeline bieu-do: bắt đầu
+2026-12-14 22:09:11,915 INFO cong_bo_ml.ket_qua bieu-do: bắt đầu, vào 5 bảng
+2026-12-14 22:09:12,145 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:09:12,145 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:09:12,146 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:09:12,148 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:09:12,150 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:09:12,641 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
+2026-12-14 22:09:12,645 INFO cong_bo_ml.pipeline bieu-do: xong sau 0.75 giây
+2026-12-14 22:10:36,816 INFO cong_bo_ml.pipeline lam-sach: bắt đầu
+2026-12-14 22:10:36,838 INFO cong_bo_ml.chuan_bi lam-sach: năm chưa tải đủ theo metadata: không có
+2026-12-14 22:10:38,836 INFO cong_bo_ml.chuan_bi lam-sach: bắt đầu, đọc data/toan_bo_crossref/data/raw/crossref_works
+2026-12-14 22:10:58,860 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 79516 bản ghi Crossref
+2026-12-14 22:11:42,277 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 159500 bản ghi Crossref
+2026-12-14 22:12:23,339 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 239500 bản ghi Crossref
+2026-12-14 22:13:06,674 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 319267 bản ghi Crossref
+2026-12-14 22:13:56,679 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 399267 bản ghi Crossref
+2026-12-14 22:14:42,653 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 479115 bản ghi Crossref
+2026-12-14 22:15:21,225 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 559115 bản ghi Crossref
+2026-12-14 22:16:11,156 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 638292 bản ghi Crossref
+2026-12-14 22:16:56,680 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 718292 bản ghi Crossref
+2026-12-14 22:17:37,056 INFO cong_bo_ml.chuan_bi lam-sach: vào 765181 bản ghi Crossref, ra 334231 bài, loại 430950
+2026-12-14 22:17:37,056 INFO cong_bo_ml.chuan_bi lam-sach: lý do loại: trùng DOI 0, ngoài năm 0, ngoài chủ đề 428618, tiêu đề rút bài 2332, còn lại là DOI sai dạng
+2026-12-14 22:17:37,056 INFO cong_bo_ml.chuan_bi lam-sach: thống kê khuyết tật {'ban_ghi_trung': 0, 'gia_tri_thieu': 615049, 'kieu_sai': 0, 'danh_muc_chuan_hoa': 424676}
+2026-12-14 22:17:37,058 INFO cong_bo_ml.chuan_bi lam-sach: 0 bài thuộc năm chưa đủ dữ liệu (giữ, đánh cờ nam_chua_du)
+2026-12-14 22:17:37,060 INFO cong_bo_ml.chuan_bi ror: có quốc gia trước ROR 90563, sau ROR 98822, sau cùng 100470 trên 334231 bài
+2026-12-14 22:17:41,797 INFO cong_bo_ml.chuan_bi doaj: vào 334231 bài, 23672 tạp chí DOAJ; ra 334231 bài, trạng thái {'NOT_MATCHED_DOAJ': 237629, 'DOAJ_APC_YES': 87173, 'DOAJ_APC_NO': 9429}
+2026-12-14 22:18:07,031 INFO cong_bo_ml.chuan_bi lam-sach: ghi works (334231), works_enriched (334231), work_country (141160), journal_lookup (23672)
+2026-12-14 22:18:07,718 INFO cong_bo_ml.pipeline lam-sach: xong sau 450.72 giây
+2026-12-14 22:18:07,718 INFO cong_bo_ml.pipeline phan-tich: bắt đầu
+2026-12-14 22:18:09,517 INFO cong_bo_ml.ket_qua phan-tich: bắt đầu, vào 334231 bài, 141160 dòng (bài × quốc gia)
+2026-12-14 22:18:13,493 INFO cong_bo_ml.ket_qua phan-tich: ra 4 bảng chính (b1_san_luong_quoc_gia 181 dòng, b2_xu_huong_oa_theo_nam 6 dòng, b3_co_cau_oa_theo_nhom_quoc_gia 15 dòng, b4_trich_dan_theo_hinh_thuc 18 dòng) và bảng phụ
+2026-12-14 22:18:13,524 INFO cong_bo_ml.pipeline phan-tich: xong sau 5.80 giây
+2026-12-14 22:18:13,524 INFO cong_bo_ml.pipeline bieu-do: bắt đầu
+2026-12-14 22:18:13,554 INFO cong_bo_ml.ket_qua bieu-do: bắt đầu, vào 5 bảng
+2026-12-14 22:18:13,934 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:18:13,934 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:18:13,938 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:18:13,940 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:18:13,943 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:18:14,782 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
+2026-12-14 22:18:14,790 INFO cong_bo_ml.pipeline bieu-do: xong sau 1.27 giây
+2026-12-14 22:20:48,129 INFO cong_bo_ml.pipeline lam-sach: bắt đầu
+2026-12-14 22:20:48,157 INFO cong_bo_ml.chuan_bi lam-sach: năm chưa tải đủ theo metadata: không có
+2026-12-14 22:20:51,729 INFO cong_bo_ml.chuan_bi lam-sach: bắt đầu, đọc data/toan_bo_crossref/data/raw/crossref_works
+2026-12-14 22:21:31,887 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 79516 bản ghi Crossref
+2026-12-14 22:22:13,273 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 159500 bản ghi Crossref
+2026-12-14 22:23:01,335 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 239500 bản ghi Crossref
+2026-12-14 22:23:55,804 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 319267 bản ghi Crossref
+2026-12-14 22:24:49,895 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 399267 bản ghi Crossref
+2026-12-14 22:25:43,874 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 479115 bản ghi Crossref
+2026-12-14 22:26:40,152 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 559115 bản ghi Crossref
+2026-12-14 22:27:23,770 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 638292 bản ghi Crossref
+2026-12-14 22:28:13,267 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 718292 bản ghi Crossref
+2026-12-14 22:28:56,109 INFO cong_bo_ml.chuan_bi lam-sach: vào 765181 bản ghi Crossref, ra 334231 bài, loại 430950
+2026-12-14 22:28:56,110 INFO cong_bo_ml.chuan_bi lam-sach: lý do loại: trùng DOI 0, ngoài năm 0, ngoài chủ đề 428618, tiêu đề rút bài 2332, còn lại là DOI sai dạng
+2026-12-14 22:28:56,110 INFO cong_bo_ml.chuan_bi lam-sach: thống kê khuyết tật {'ban_ghi_trung': 0, 'gia_tri_thieu': 615049, 'kieu_sai': 0, 'danh_muc_chuan_hoa': 424676}
+2026-12-14 22:28:56,110 INFO cong_bo_ml.chuan_bi lam-sach: 0 bài thuộc năm chưa đủ dữ liệu (giữ, đánh cờ nam_chua_du)
+2026-12-14 22:28:56,111 INFO cong_bo_ml.chuan_bi ror: có quốc gia trước ROR 90563, sau ROR 98822, sau cùng 100470 trên 334231 bài
+2026-12-14 22:29:00,115 INFO cong_bo_ml.chuan_bi doaj: vào 334231 bài, 23672 tạp chí DOAJ; ra 334231 bài, trạng thái {'NOT_MATCHED_DOAJ': 237629, 'DOAJ_APC_YES': 87173, 'DOAJ_APC_NO': 9429}
+2026-12-14 22:29:22,189 INFO cong_bo_ml.chuan_bi lam-sach: ghi works (334231), works_enriched (334231), work_country (141160), journal_lookup (23672)
+2026-12-14 22:29:23,031 INFO cong_bo_ml.pipeline lam-sach: xong sau 514.84 giây
+2026-12-14 22:29:23,031 INFO cong_bo_ml.pipeline phan-tich: bắt đầu
+2026-12-14 22:29:24,771 INFO cong_bo_ml.ket_qua phan-tich: bắt đầu, vào 334231 bài, 141160 dòng (bài × quốc gia)
+2026-12-14 22:29:29,056 INFO cong_bo_ml.ket_qua phan-tich: ra 4 bảng chính (b1_san_luong_quoc_gia 181 dòng, b2_xu_huong_oa_theo_nam 6 dòng, b3_co_cau_oa_theo_nhom_quoc_gia 15 dòng, b4_trich_dan_theo_hinh_thuc 18 dòng) và bảng phụ
+2026-12-14 22:29:29,088 INFO cong_bo_ml.pipeline phan-tich: xong sau 6.05 giây
+2026-12-14 22:29:29,088 INFO cong_bo_ml.pipeline bieu-do: bắt đầu
+2026-12-14 22:29:29,114 INFO cong_bo_ml.ket_qua bieu-do: bắt đầu, vào 5 bảng
+2026-12-14 22:29:29,496 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:29:29,497 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:29:29,500 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:29:29,502 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:29:29,504 INFO matplotlib.category Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+2026-12-14 22:29:30,307 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
+2026-12-14 22:29:30,314 INFO cong_bo_ml.pipeline bieu-do: xong sau 1.22 giây
+2026-12-15 10:30:13,030 INFO cong_bo_ml.pipeline lam-sach: bắt đầu
+2026-12-15 10:30:13,054 INFO cong_bo_ml.chuan_bi lam-sach: năm chưa tải đủ theo metadata: không có
+2026-12-15 10:30:14,408 INFO cong_bo_ml.chuan_bi lam-sach: bắt đầu, đọc data/toan_bo_crossref/data/raw/crossref_works
+2026-12-15 10:30:25,687 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 79516 bản ghi Crossref
+2026-12-15 10:30:39,196 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 159500 bản ghi Crossref
+2026-12-15 10:30:53,739 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 239500 bản ghi Crossref
+2026-12-15 10:31:09,210 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 319267 bản ghi Crossref
+2026-12-15 10:31:25,211 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 399267 bản ghi Crossref
+2026-12-15 10:31:40,176 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 479115 bản ghi Crossref
+2026-12-15 10:31:56,378 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 559115 bản ghi Crossref
+2026-12-15 10:32:11,666 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 638292 bản ghi Crossref
+2026-12-15 10:32:33,189 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 718292 bản ghi Crossref
+2026-12-15 10:32:48,726 INFO cong_bo_ml.chuan_bi lam-sach: vào 765181 bản ghi Crossref, ra 334231 bài, loại 430950
+2026-12-15 10:32:48,726 INFO cong_bo_ml.chuan_bi lam-sach: lý do loại: trùng DOI 0, ngoài năm 0, ngoài chủ đề 428618, tiêu đề rút bài 2332, DOI thiếu hoặc sai dạng 0
+2026-12-15 10:32:48,726 INFO cong_bo_ml.chuan_bi lam-sach: thống kê khuyết tật {'ban_ghi_trung': 0, 'gia_tri_thieu': 615049, 'kieu_sai': 0, 'danh_muc_chuan_hoa': 424676}
+2026-12-15 10:32:48,727 INFO cong_bo_ml.chuan_bi lam-sach: 0 bài thuộc năm chưa đủ dữ liệu (giữ, đánh cờ nam_chua_du)
+2026-12-15 10:32:48,727 INFO cong_bo_ml.chuan_bi ror: có quốc gia trước ROR 90563, sau ROR 98822, sau cùng 100470 trên 334231 bài
+2026-12-15 10:32:51,514 INFO cong_bo_ml.chuan_bi doaj: vào 334231 bài, 23672 tạp chí DOAJ; ra 334231 bài, trạng thái {'NOT_MATCHED_DOAJ': 237629, 'DOAJ_APC_YES': 87173, 'DOAJ_APC_NO': 9429}
+2026-12-15 10:33:03,211 INFO cong_bo_ml.chuan_bi lam-sach: ghi works (334231), works_enriched (334231), work_country (141160), journal_lookup (23672)
+2026-12-15 10:33:03,665 INFO cong_bo_ml.pipeline lam-sach: xong sau 170.50 giây
+2026-12-15 10:33:03,665 INFO cong_bo_ml.pipeline phan-tich: bắt đầu
+2026-12-15 10:33:04,485 INFO cong_bo_ml.ket_qua phan-tich: bắt đầu, vào 334231 bài, 141160 dòng (bài × quốc gia)
+2026-12-15 10:33:05,745 INFO cong_bo_ml.ket_qua phan-tich b1_san_luong_quoc_gia: vào 334231 DOI, dùng 100470, ra 181 dòng, loại 233761 (thiếu quốc gia)
+2026-12-15 10:33:05,745 INFO cong_bo_ml.ket_qua phan-tich b2_xu_huong_oa_theo_nam: vào 334231 DOI, dùng 334231, ra 6 dòng, loại 0 (giữ mọi nhóm DOAJ)
+2026-12-15 10:33:05,745 INFO cong_bo_ml.ket_qua phan-tich b3_co_cau_oa_theo_nhom_quoc_gia: vào 334231 DOI, dùng 334231, ra 15 dòng, loại 0 (giữ cả nhóm chưa rõ)
+2026-12-15 10:33:05,745 INFO cong_bo_ml.ket_qua phan-tich b4_trich_dan_theo_hinh_thuc: vào 334231 DOI, dùng 334231, ra 18 dòng, loại 0 (thiếu số trích dẫn)
+2026-12-15 10:33:06,400 INFO cong_bo_ml.ket_qua phan-tich: ra 4 bảng chính (b1_san_luong_quoc_gia 181 dòng, b2_xu_huong_oa_theo_nam 6 dòng, b3_co_cau_oa_theo_nhom_quoc_gia 15 dòng, b4_trich_dan_theo_hinh_thuc 18 dòng) và bảng phụ
+2026-12-15 10:33:06,562 INFO cong_bo_ml.pipeline phan-tich: xong sau 2.77 giây
+2026-12-15 10:33:06,562 INFO cong_bo_ml.pipeline bieu-do: bắt đầu
+2026-12-15 10:33:06,566 INFO cong_bo_ml.ket_qua bieu-do: vào b1_san_luong_quoc_gia (181 dòng)
+2026-12-15 10:33:06,566 INFO cong_bo_ml.ket_qua bieu-do: vào b2_xu_huong_oa_theo_nam (6 dòng)
+2026-12-15 10:33:06,566 INFO cong_bo_ml.ket_qua bieu-do: vào b3_co_cau_oa_theo_nhom_quoc_gia (15 dòng)
+2026-12-15 10:33:06,566 INFO cong_bo_ml.ket_qua bieu-do: vào b4_trich_dan_theo_hinh_thuc (18 dòng)
+2026-12-15 10:33:06,566 INFO cong_bo_ml.ket_qua bieu-do: vào b_nhay_cam_affiliation_quoc_gia (180 dòng)
+2026-12-15 10:33:07,302 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
+2026-12-15 10:33:07,332 INFO cong_bo_ml.pipeline bieu-do: xong sau 0.75 giây
