@@ -95,6 +95,12 @@ class BoKetQua:
             name = 'panel_co_dinh' if label == 'tap_chi_co_dinh' else label
             n = sensitivity.loc[sensitivity.tap.eq(label), 'so_doi'].sum()
             rows.append((f'nhay_cam_{name}', n, None, 'Xem mẫu số theo từng năm.'))
+        model = self.config.values.get('model') or {}
+        for split in (('train', 'test') if model.get('bat') else ()):
+            years = model[split + '_years']
+            n = (df.publication_year.isin(years) & df.citation_count.notna()).sum()
+            note = 'Có số trích dẫn, năm ' + ', '.join(map(str, years))
+            rows.append(('ML_' + split, n, None, note))
         table = pd.DataFrame(rows, columns=['bang', 'so_doi', 'so_dong_nhom', 'ghi_chu'])
         table['so_dong_nhom'] = table.so_dong_nhom.astype('Int64')
         return table
@@ -102,8 +108,12 @@ class BoKetQua:
     def phan_tich(self, pdir: Path, out: Path) -> None:
         """Giai đoạn phan-tich: ghi b1-b4, bảng độ nhạy, cỡ mẫu, APC; cập nhật summary."""
         cfg = self.config.values
-        df = self.doc_bai(pdir, ['country_codes', 'journal_title',
-                                 'affiliation_tat_ca_tac_gia', 'apc_amount_raw'])
+        columns = ['country_codes', 'journal_title', 'affiliation_tat_ca_tac_gia',
+                   'apc_amount_raw']
+        model_enabled = bool((cfg.get('model') or {}).get('bat', False))
+        if model_enabled:
+            columns += ['author_count', 'reference_count']
+        df = self.doc_bai(pdir, columns)
         wc = pd.read_csv(pdir / 'work_country.csv')
         logger.info('phan-tich: bắt đầu, vào %d bài, %d dòng (bài × quốc gia)', len(df), len(wc))
         b1, top = self.bo.bang_quoc_gia(wc)
@@ -127,8 +137,23 @@ class BoKetQua:
             'mau_so_theo_nam': json.loads(
                 sensitivity.to_json(orient='records', double_precision=15))}
         self.summary['hinh'] = []
+        self.summary.pop('mo_hinh', None)
+        if model_enabled:
+            self.mo_hinh(df, out)
         logger.info('phan-tich: ra %d bảng chính (%s) và bảng phụ',
                     len(BANG), ', '.join(f'{n} {len(t)} dòng' for n, t in zip(BANG, tables)))
+
+    def mo_hinh(self, df: pd.DataFrame, out: Path) -> None:
+        """Phần mở rộng tùy chọn (model.bat: true): chạy MoHinhDuBao, ghi tóm tắt vào
+        summary['mo_hinh'] (nằm trong chi_tiet_chay.json, không vào tom_tat.json)."""
+        from .mo_hinh import MoHinhDuBao
+        logger.info('mo-hinh: bắt đầu, vào %d bài', len(df))
+        scores = MoHinhDuBao(self.config).chay(df, out)
+        train_n, test_n = int(scores.train_n.iloc[0]), int(scores.test_n.iloc[0])
+        logger.info('mo-hinh: ra %d kết quả, loại %d bài thiếu trích dẫn hoặc ngoài kỳ',
+                    len(scores), len(df) - train_n - test_n)
+        self.summary['mo_hinh'] = {'cau_hinh': self.config.values['model'],
+                                   'train_n': train_n, 'test_n': test_n}
 
     @staticmethod
     def _ghi_nhat_ky_bang(df: pd.DataFrame, tables: list[pd.DataFrame]) -> None:

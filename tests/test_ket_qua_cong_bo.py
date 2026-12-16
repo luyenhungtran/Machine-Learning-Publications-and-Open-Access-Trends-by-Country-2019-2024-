@@ -38,7 +38,8 @@ def test_ket_qua_cong_bo_dong_nhat():
     if 'ket_qua/bang/b_nhay_cam_affiliation_panel.csv' not in detail['csv_theo_buoc']['phan-tich']:
         return
     panel = detail['nhay_cam_affiliation']['tap_chi_panel_co_dinh']
-    assert sorted(r['journal_title'] for r in doc_bang('b_nhay_cam_affiliation_panel')) == sorted(panel)
+    panel_bang = doc_bang('b_nhay_cam_affiliation_panel')
+    assert sorted(r['journal_title'] for r in panel_bang) == sorted(panel)
     assert len(doc_bang('b_loai_tieu_de_rut_bai')) == counts['loai_tieu_de_rut_bai']
     groups = doc_bang('b_nhay_cam_affiliation_tap_chi_nam')
     eligible = sum(int(r['n_doi']) for r in groups if r['du_dieu_kien'] == 'True')

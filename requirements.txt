@@ -7,8 +7,11 @@ PyYAML==6.0.4
 matplotlib==3.11.2
 pycountry==26.2.16
 pytest==9.2.0
+# Phần mô hình tùy chọn (model.bat trong cau_hinh.yaml).
+scikit-learn==1.10.0
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.8.0
 # Chạy lại notebook bằng jupyter nbconvert.
 nbconvert==7.18.0
 ipykernel==7.4.0
-# Mô hình tùy chọn
-scikit-learn==1.10.0

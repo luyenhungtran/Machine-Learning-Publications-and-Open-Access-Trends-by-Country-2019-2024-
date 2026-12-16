@@ -55,7 +55,8 @@ class NguonCrossrefJson(NguonDuLieu):
                     message = json.load(f)['message']
                 year, sep, page = path.stem.partition('_')
                 total = message.get('total-results')
-                if sep and len(year) == 4 and year.isdigit() and page.isdigit() and total is not None:
+                la_trang = sep and len(year) == 4 and year.isdigit() and page.isdigit()
+                if la_trang and total is not None:
                     if totals.setdefault(year, total) != total:
                         raise LoiApiError(
                             f'Crossref {year} có total-results khác nhau tại {path.name}. '

@@ -36,6 +36,10 @@ Mỗi DOI × ISO-3 một dòng, `fractional=1/số quốc gia xác định`; `is
   nhóm trong `group_total`. B4 tính `international_rate` trên `n_known_collaboration`, ghi riêng
   số bài chưa rõ trong `n_unknown_collaboration`.
 - `b_apc_theo_don_vi`: median mỗi currency riêng, không quy đổi; chính sách tạp chí, không phải khoản chi.
+- Chỉ khi bật `model.bat` (mặc định tắt): `b_ket_qua_mo_hinh` so sánh biến thể A (không có APC)
+  và B (thêm `apc_status`) với 3 mô hình dummy, logistic, random forest; nhãn là bài thuộc top
+  20% trích dẫn cùng năm; train 2019–2022, test 2023–2024. TN, FP, FN, TP là các ô của ma trận
+  nhầm lẫn. `b_tam_quan_trong` ghi mức giảm F1 khi xáo trộn từng đặc trưng (permutation).
 - `thong_ke_lam_sach`: `gia_tri_thieu` là tổng số ô NA của 4 trường date/citation/reference/country
   trong bảng sau chuẩn hóa trước lọc; `ban_ghi_trung` là số dòng DOI hợp lệ lặp ngoài lần đầu;
   `kieu_sai` là số ô citation/reference có giá trị nhưng không ép được số trong raw;

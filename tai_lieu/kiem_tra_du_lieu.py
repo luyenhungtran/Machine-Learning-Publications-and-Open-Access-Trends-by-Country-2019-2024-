@@ -3,6 +3,18 @@ import hashlib
 from pathlib import Path
 
 
+def ma_bam(path: Path) -> str:
+    """SHA-256 của tệp. JSON được đổi CRLF thành LF trước khi băm.
+
+    Giải nén hoặc chép trên Windows có thể đổi xuống dòng LF thành CRLF. Nội dung JSON
+    không đổi nhưng mã băm theo byte sẽ khác, nên JSON được đưa về LF như lúc tải.
+    """
+    data = path.read_bytes()
+    if path.suffix.lower() == '.json':
+        data = data.replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()
+
+
 def kiem_tra(root: Path) -> list[str]:
     """Liệt kê tệp thiếu, dư hoặc sai mã băm trong bộ đầu vào tham chiếu."""
     manifest = root / 'tai_lieu/du_lieu_2026-12-12.sha256'
@@ -17,9 +29,8 @@ def kiem_tra(root: Path) -> list[str]:
         if not path.is_file():
             errors.append(f'Thiếu {rel}')
             continue
-        with path.open('rb') as f:
-            if hashlib.file_digest(f, 'sha256').hexdigest() != digest:
-                errors.append(f'Sai SHA-256 {rel}')
+        if ma_bam(path) != digest:
+            errors.append(f'Sai SHA-256 {rel}')
 
     raw = root / 'data/toan_bo_crossref/data/raw/crossref_works'
     for path in raw.glob('*.json'):

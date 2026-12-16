@@ -53,7 +53,8 @@ def test_thong_ke_lam_sach_bat_bien_tinh_tay():
             'container-title': ['Journal\nOne™'],  # chuẩn hoá tên tạp chí (+1 danh_muc)
             'abstract': '<jats:p>Deep learning</jats:p>',  # bỏ thẻ JATS (+1 danh_muc)
             'issued': {'date-parts': [[2022, 5, 1]]},
-            'is-referenced-by-count': 'khong_phai_so',  # sai kiểu (+1 kieu_sai, thành NA -> +1 thiếu)
+            # sai kiểu (+1 kieu_sai, thành NA -> +1 thiếu)
+            'is-referenced-by-count': 'khong_phai_so',
             'references-count': 10,
             'author': [{'affiliation': [{'name': 'MIT, USA'}]}],
             'ISSN': ['1234-5679'],

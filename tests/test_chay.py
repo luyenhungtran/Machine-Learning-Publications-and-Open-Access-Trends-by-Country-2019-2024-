@@ -97,3 +97,33 @@ def test_nap_tu_cache_khong_in_tien_do(du_an):
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout.splitlines() == ['[xong] nap']
     assert 'vào 24 bản ghi' in (root / 'ket_qua/nhat_ky.log').read_text(encoding='utf-8')
+
+
+def test_mo_hinh_tuy_chon_khong_them_giai_doan(du_an):
+    """Bật model.bat thì ghi 2 CSV mô hình; tắt lại thì không còn trong danh mục."""
+    root = du_an.parent
+    cfg = yaml.safe_load(du_an.read_text(encoding='utf-8'))
+    cfg['model'].update(bat=True, train_years=[2019], test_years=[2021], random_forest_trees=2)
+    cfg['xuat_bang_chi_tiet'] = False
+    du_an.write_text(yaml.safe_dump(cfg), encoding='utf-8')
+    out = root / 'ket_qua'
+    for step in ['lam-sach', 'phan-tich']:
+        proc = goi_cli(root, '--giai-doan', step, '--cau-hinh', du_an.name)
+        assert proc.returncode == 0, proc.stderr
+        assert proc.stdout.splitlines() == [f'[xong] {step}']
+    assert not (out / 'bang/b_nhay_cam_affiliation_panel.csv').exists()
+    scores = pd.read_csv(out / 'bang/b_ket_qua_mo_hinh.csv')
+    assert len(scores) == 6
+    assert (scores.train_n == 21).all() and (scores.test_n == 1).all()
+    assert (out / 'bang/b_tam_quan_trong.csv').is_file()
+    summary = json.loads((out / 'tom_tat.json').read_text(encoding='utf-8'))
+    detail_file = out / 'chi_tiet_chay.json'
+    assert 'mo_hinh' not in summary and len(summary) == 13
+    assert 'mo_hinh' in json.loads(detail_file.read_text(encoding='utf-8'))
+    cfg['model']['bat'] = False
+    du_an.write_text(yaml.safe_dump(cfg), encoding='utf-8')
+    proc = goi_cli(root, '--giai-doan', 'phan-tich', '--cau-hinh', du_an.name)
+    assert proc.returncode == 0, proc.stderr
+    detail = json.loads(detail_file.read_text(encoding='utf-8'))
+    assert 'mo_hinh' not in detail
+    assert 'ket_qua/bang/b_ket_qua_mo_hinh.csv' not in detail['csv_theo_buoc']['phan-tich']
