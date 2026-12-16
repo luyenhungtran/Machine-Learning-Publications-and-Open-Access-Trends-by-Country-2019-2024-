@@ -99,21 +99,40 @@ class NguoiVeBieuDo:
                title='Cơ cấu DOAJ/APC theo năm (snapshot hiện tại)')
         paths.append(self._luu(fig, out / 'h2_xu_huong_oa_2019_2024.png'))
 
-        # H3: theo nhóm quốc gia và hợp tác quốc tế
+        # H3: tỷ lệ bài thuộc tạp chí DOAJ có APC theo nhóm quốc gia và hợp tác quốc tế.
+        # Chỉ vẽ một tỷ lệ để so sánh trực tiếp; cột màu theo nhóm, nhóm cột theo hợp tác.
         fig, ax = plt.subplots(figsize=(10, 6))
-        b3 = b3.copy()
-        b3['group'] = (b3['country_group'].map(NHAN_NHOM)
-                           .fillna(b3['country_group'].astype(str))
-                       + ' / '
-                       + b3['is_international'].map(NHAN_QT)
-                           .fillna('chưa rõ hợp tác'))
-        pv = b3.pivot_table(index='group', columns='apc_status',
-                            values='share', aggfunc='sum', fill_value=0)
-        self._cot_chong(ax, pv.index.tolist(),
-                        {s: pv[s] * 100 for s in STATUSES if s in pv})
-        ax.tick_params(axis='x', rotation=25)
-        ax.set(ylabel='% bài trong nhóm', xlabel='Nhóm quốc gia / hợp tác quốc tế',
-               title='Cơ cấu DOAJ/APC theo nhóm quốc gia và hợp tác quốc tế')
+        co_apc = b3[b3['apc_status'] == 'DOAJ_APC_YES']
+        cum = [('Một quốc gia', 'False'), ('Hợp tác quốc tế', 'True'), ('Chưa rõ quốc gia', 'nan')]
+        nhom_ve = [('top10_any', '#373737', 'Có ít nhất một nước top 10'),
+                   ('rest', MAU['DOAJ_APC_YES'], 'Chỉ có nước ngoài top 10'),
+                   ('unknown', MAU['DOAJ_APC_UNKNOWN'], 'Chưa xác định quốc gia')]
+        rong = .36
+        da_ghi_nhan = set()
+        for i, (_, qt) in enumerate(cum):
+            qt_dong = co_apc['is_international'].map(lambda v: 'nan' if pd.isna(v) else str(v))
+            o = co_apc[qt_dong == qt]
+            nhom_co = [g for g in nhom_ve if g[0] in set(o['country_group'])]
+            for j, (nhom, mau, nhan) in enumerate(nhom_co):
+                r = o[o['country_group'] == nhom].iloc[0]
+                v = r['n'] / r['group_total'] * 100
+                x = i + (j - (len(nhom_co) - 1) / 2) * rong
+                ax.bar(x, v, rong * .92, color=mau, zorder=3,
+                       label=None if nhan in da_ghi_nhan else nhan)
+                da_ghi_nhan.add(nhan)
+                ax.text(x, v + 1, f'{v:.1f}%'.replace('.', ','), ha='center', va='bottom',
+                        fontsize=11, fontweight='bold', color=mau)
+                ax.text(x, 1, f'n = {int(r["group_total"]):,}'.replace(',', '.'),
+                        ha='center', va='bottom', fontsize=7, color='white', zorder=4)
+        ax.set_xticks(range(len(cum)), [c[0] for c in cum])
+        ax.set_ylim(0, 70)
+        ax.yaxis.set_major_formatter(lambda y, _: f'{y:.0f}%')
+        ax.grid(axis='y', color='#d9d9d9', zorder=0)
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.set(ylabel='% bài thuộc tạp chí DOAJ có thu APC',
+               xlabel='Số quốc gia của bài (theo affiliation)',
+               title='Tỷ lệ bài ở tạp chí DOAJ có APC theo nhóm quốc gia và hợp tác quốc tế')
+        ax.legend(fontsize=9, loc='upper left', frameon=False)
         paths.append(self._luu(fig, out / 'h3_co_cau_oa_top10_vs_con_lai.png'))
 
         # H4: trích dẫn
