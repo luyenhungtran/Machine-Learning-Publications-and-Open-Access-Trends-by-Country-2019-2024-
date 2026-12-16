@@ -34,3 +34,39 @@
 2026-12-15 20:22:17,056 INFO cong_bo_ml.ket_qua bieu-do: vào b_nhay_cam_affiliation_quoc_gia (180 dòng)
 2026-12-15 20:22:20,840 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
 2026-12-15 20:22:20,987 INFO cong_bo_ml.pipeline bieu-do: xong sau 3.80 giây
+2026-12-16 15:14:59,332 INFO cong_bo_ml.pipeline lam-sach: bắt đầu
+2026-12-16 15:14:59,354 INFO cong_bo_ml.chuan_bi lam-sach: năm chưa tải đủ theo metadata: không có
+2026-12-16 15:15:00,900 INFO cong_bo_ml.chuan_bi lam-sach: bắt đầu, đọc data/toan_bo_crossref/data/raw/crossref_works
+2026-12-16 15:15:11,868 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 79516 bản ghi Crossref
+2026-12-16 15:15:24,083 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 159500 bản ghi Crossref
+2026-12-16 15:15:37,183 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 239500 bản ghi Crossref
+2026-12-16 15:15:50,690 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 319267 bản ghi Crossref
+2026-12-16 15:16:04,393 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 399267 bản ghi Crossref
+2026-12-16 15:16:17,706 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 479115 bản ghi Crossref
+2026-12-16 15:16:31,219 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 559115 bản ghi Crossref
+2026-12-16 15:16:44,439 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 638292 bản ghi Crossref
+2026-12-16 15:16:58,394 INFO cong_bo_ml.chuan_bi lam-sach: đã đọc 718292 bản ghi Crossref
+2026-12-16 15:17:08,075 INFO cong_bo_ml.chuan_bi lam-sach: vào 765181 bản ghi Crossref, ra 334231 bài, loại 430950
+2026-12-16 15:17:08,075 INFO cong_bo_ml.chuan_bi lam-sach: lý do loại: trùng DOI 0, ngoài năm 0, ngoài chủ đề 428618, tiêu đề rút bài 2332, DOI thiếu hoặc sai dạng 0
+2026-12-16 15:17:08,075 INFO cong_bo_ml.chuan_bi lam-sach: thống kê khuyết tật {'ban_ghi_trung': 0, 'gia_tri_thieu': 615049, 'kieu_sai': 0, 'danh_muc_chuan_hoa': 424676}
+2026-12-16 15:17:08,076 INFO cong_bo_ml.chuan_bi lam-sach: 0 bài thuộc năm chưa đủ dữ liệu (giữ, đánh cờ nam_chua_du)
+2026-12-16 15:17:08,076 INFO cong_bo_ml.chuan_bi ror: có quốc gia trước ROR 90563, sau ROR 98822, sau cùng 100470 trên 334231 bài
+2026-12-16 15:17:09,959 INFO cong_bo_ml.chuan_bi doaj: vào 334231 bài, 23672 tạp chí DOAJ; ra 334231 bài, trạng thái {'NOT_MATCHED_DOAJ': 237629, 'DOAJ_APC_YES': 87173, 'DOAJ_APC_NO': 9429}
+2026-12-16 15:17:18,701 INFO cong_bo_ml.chuan_bi lam-sach: ghi works (334231), works_enriched (334231), work_country (141160), journal_lookup (23672)
+2026-12-16 15:17:19,120 INFO cong_bo_ml.pipeline lam-sach: xong sau 139.64 giây
+2026-12-16 15:17:19,120 INFO cong_bo_ml.pipeline phan-tich: bắt đầu
+2026-12-16 15:17:19,867 INFO cong_bo_ml.ket_qua phan-tich: bắt đầu, vào 334231 bài, 141160 dòng (bài × quốc gia)
+2026-12-16 15:17:21,090 INFO cong_bo_ml.ket_qua phan-tich b1_san_luong_quoc_gia: vào 334231 DOI, dùng 100470, ra 181 dòng, loại 233761 (thiếu quốc gia)
+2026-12-16 15:17:21,090 INFO cong_bo_ml.ket_qua phan-tich b2_xu_huong_oa_theo_nam: vào 334231 DOI, dùng 334231, ra 6 dòng, loại 0 (giữ mọi nhóm DOAJ)
+2026-12-16 15:17:21,090 INFO cong_bo_ml.ket_qua phan-tich b3_co_cau_oa_theo_nhom_quoc_gia: vào 334231 DOI, dùng 334231, ra 15 dòng, loại 0 (giữ cả nhóm chưa rõ)
+2026-12-16 15:17:21,090 INFO cong_bo_ml.ket_qua phan-tich b4_trich_dan_theo_hinh_thuc: vào 334231 DOI, dùng 334231, ra 18 dòng, loại 0 (thiếu số trích dẫn)
+2026-12-16 15:17:21,654 INFO cong_bo_ml.ket_qua phan-tich: ra 4 bảng chính (b1_san_luong_quoc_gia 181 dòng, b2_xu_huong_oa_theo_nam 6 dòng, b3_co_cau_oa_theo_nhom_quoc_gia 15 dòng, b4_trich_dan_theo_hinh_thuc 18 dòng) và bảng phụ
+2026-12-16 15:17:21,754 INFO cong_bo_ml.pipeline phan-tich: xong sau 2.56 giây
+2026-12-16 15:17:21,754 INFO cong_bo_ml.pipeline bieu-do: bắt đầu
+2026-12-16 15:17:21,758 INFO cong_bo_ml.ket_qua bieu-do: vào b1_san_luong_quoc_gia (181 dòng)
+2026-12-16 15:17:21,758 INFO cong_bo_ml.ket_qua bieu-do: vào b2_xu_huong_oa_theo_nam (6 dòng)
+2026-12-16 15:17:21,758 INFO cong_bo_ml.ket_qua bieu-do: vào b3_co_cau_oa_theo_nhom_quoc_gia (15 dòng)
+2026-12-16 15:17:21,758 INFO cong_bo_ml.ket_qua bieu-do: vào b4_trich_dan_theo_hinh_thuc (18 dòng)
+2026-12-16 15:17:21,758 INFO cong_bo_ml.ket_qua bieu-do: vào b_nhay_cam_affiliation_quoc_gia (180 dòng)
+2026-12-16 15:17:22,560 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
+2026-12-16 15:17:22,585 INFO cong_bo_ml.pipeline bieu-do: xong sau 0.81 giây
