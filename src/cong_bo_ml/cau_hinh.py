@@ -53,11 +53,15 @@ class CauHinh:
         with path.open(encoding='utf-8') as f:
             # safe_load đọc YAML thành các cấu trúc Python cơ bản.
             data = yaml.safe_load(f)
+            
         if not isinstance(data, dict):
             raise LoiDuAn(f'Tệp cấu hình không hợp lệ: {path.name}')
+            
         missing = [k for k in KHOA_BAT_BUOC if k not in data]
+        
         if missing:
             raise LoiDuAn(f'Tệp {path.name} thiếu khoá bắt buộc: {missing}')
+            
         if type(data['seed']) is not int:
             raise LoiDuAn(f'Khoá seed trong {path.name} phải là số nguyên')
         if not isinstance(data['crossref'], dict):
@@ -85,8 +89,8 @@ class CauHinh:
         return self.root / (self.values.get('duong_dan') or {}).get(ten, DUONG_DAN_MAC_DINH[ten])
 
 
-def mac_dinh() -> CauHinh:
-    """Đọc cau_hinh.yaml ở gốc kho (dùng trong kiểm thử).
+def mac_dinh() -> CauHinh: #dùng trong pytest
+    """Đọc cau_hinh.yaml (dùng trong kiểm thử).
 
     Tra ve:
         Đối tượng CauHinh.
