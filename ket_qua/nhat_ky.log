@@ -70,3 +70,49 @@
 2026-12-16 12:45:18,985 INFO cong_bo_ml.ket_qua bieu-do: vào b_nhay_cam_affiliation_quoc_gia (180 dòng)
 2026-12-16 12:45:19,680 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
 2026-12-16 12:45:19,720 INFO cong_bo_ml.pipeline bieu-do: xong sau 0.69 giây
+2026-12-16 14:14:22,260 INFO cong_bo_ml.pipeline bieu-do: bắt đầu
+2026-12-16 14:14:22,285 INFO cong_bo_ml.ket_qua bieu-do: vào b1_san_luong_quoc_gia (181 dòng)
+2026-12-16 14:14:22,285 INFO cong_bo_ml.ket_qua bieu-do: vào b2_xu_huong_oa_theo_nam (6 dòng)
+2026-12-16 14:14:22,285 INFO cong_bo_ml.ket_qua bieu-do: vào b3_co_cau_oa_theo_nhom_quoc_gia (15 dòng)
+2026-12-16 14:14:22,285 INFO cong_bo_ml.ket_qua bieu-do: vào b4_trich_dan_theo_hinh_thuc (18 dòng)
+2026-12-16 14:14:22,285 INFO cong_bo_ml.ket_qua bieu-do: vào b_nhay_cam_affiliation_quoc_gia (180 dòng)
+2026-12-16 14:14:23,289 INFO cong_bo_ml.ket_qua bieu-do: ra 5 hình: ket_qua/hinh/h1_top10_quoc_gia.png, ket_qua/hinh/h2_xu_huong_oa_2019_2024.png, ket_qua/hinh/h3_co_cau_oa_top10_vs_con_lai.png, ket_qua/hinh/h4_trich_dan_theo_hinh_thuc.png, ket_qua/hinh/h5_nhay_cam_affiliation.png
+2026-12-16 14:14:23,346 INFO cong_bo_ml.pipeline bieu-do: xong sau 1.03 giây
+2026-12-16 22:28:40,610 INFO cong_bo_ml.pipeline lam-sach: bắt đầu
+2026-12-16 22:28:40,618 INFO cong_bo_ml.chuan_bi lam-sach: năm chưa tải đủ theo metadata: không có
+2026-12-16 22:28:40,618 WARNING cong_bo_ml.chuan_bi lam-sach: không có ror-v2.16.zip, bỏ qua bổ sung quốc gia bằng ROR
+2026-12-16 22:28:40,618 INFO cong_bo_ml.chuan_bi lam-sach: bắt đầu, đọc data/raw/crossref_works
+2026-12-16 22:28:40,621 ERROR root Lỗi giai đoạn tat-ca
+Traceback (most recent call last):
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\src\cong_bo_ml\pipeline.py", line 183, in run
+    self._chay_buoc(step, stage)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\src\cong_bo_ml\pipeline.py", line 79, in _chay_buoc
+    self.summary.update(BoChuanBi(self.config).chay(thu_muc_tam, out))
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\src\cong_bo_ml\chuan_bi.py", line 249, in chay
+    cleaned, counts = self._loc_cac_lo(source, ror, bdir)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\src\cong_bo_ml\chuan_bi.py", line 134, in _loc_cac_lo
+    for i, raw in enumerate(source.cac_lo(), start=1):
+                  ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\src\cong_bo_ml\nap.py", line 54, in cac_lo
+    with path.open(encoding='utf-8') as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Phong\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Python\\nhom08_cong_bo_hoc_may\\Python\\data\\raw\\crossref_works'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\chay.py", line 101, in main
+    run(config, args.giai_doan)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\src\cong_bo_ml\pipeline.py", line 197, in run
+    Pipeline(config).run(phase)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "D:\Python\nhom08_cong_bo_hoc_may\Python\src\cong_bo_ml\pipeline.py", line 185, in run
+    raise LoiDuAn(f'Thiếu dữ liệu đầu vào cho {step}: {exc.filename}') from exc
+cong_bo_ml.lop_co_so.LoiDuAn: Thiếu dữ liệu đầu vào cho lam-sach: D:\Python\nhom08_cong_bo_hoc_may\Python\data\raw\crossref_works
