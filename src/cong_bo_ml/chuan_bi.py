@@ -3,16 +3,22 @@
 Đọc theo lô 8 trang JSON để không giữ toàn bộ Crossref trong bộ nhớ. DOI gặp ở lô trước
 được bỏ ở lô sau (giữ DOI đầu tiên trên toàn bộ các trang).
 """
-from collections import Counter
+from collections import Counter, deque
+from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor
 import json
 import logging
+from multiprocessing import get_context
+import os
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
+from .cau_hinh import CauHinh
 from .ghep_doaj import BoGhepNguon
-from .lam_sach import doi_chuan, gan_so_quoc_gia, lam_sach, thong_ke_lam_sach
+from .lam_sach import (QuyTrinhLamSach, doi_chuan, gan_so_quoc_gia, tao_quy_trinh,
+                       thong_ke_lam_sach)
 from .lien_quan import danh_gia_lien_quan
 from .lop_co_so import DuLieuRongError, LoiDuAn
 from .nap import NguonCrossrefJson, NguonDoajCsv, nguon_crossref
@@ -22,6 +28,15 @@ from .ror import ChiMucRor
 
 logger = logging.getLogger(__name__)
 
+# Mỗi tiến trình con nhận một bản chỉ mục chỉ đọc khi khởi động, không gửi lại mỗi lô.
+_ror_lo: ChiMucRor | None = None
+
+
+def _nhan_chi_muc(ror: ChiMucRor | None) -> None:
+    """Khởi tạo chỉ mục một lần trong từng tiến trình con."""
+    global _ror_lo
+    _ror_lo = ror
+
 
 class BoChuanBi:
     """Biến dữ liệu thô (Crossref, DOAJ, ROR) thành bốn bảng trong data/processed.
@@ -30,9 +45,15 @@ class BoChuanBi:
     ghi bảng lý do lọc, nhật ký và tom_tat.json.
     """
 
-    def __init__(self, config: Any) -> None:
-        """Đọc từ khóa chủ đề từ cấu hình và đặt mọi bộ đếm về 0."""
+    def __init__(self, config: CauHinh, quy_trinh: QuyTrinhLamSach | None = None) -> None:
+        """Nhận quy trình dùng cho các lô, đọc từ khóa và đặt mọi bộ đếm về 0.
+
+        Tham so:
+            config: cấu hình của lần chạy.
+            quy_trinh: các bước theo đúng thứ tự thực hiện, mặc định do tao_quy_trinh tạo.
+        """
         self.config = config
+        self.quy_trinh = tao_quy_trinh() if quy_trinh is None else quy_trinh
         cfg = config.values
         self.tu_khoa = cfg['crossref']['tu_khoa'] + cfg['crossref'].get(
             'tu_khoa_bosung_tu_mau', [])
@@ -108,7 +129,7 @@ class BoChuanBi:
         if raw.empty:
             return None
         try:
-            df = lam_sach(raw)
+            df = self.quy_trinh.ap_dung(raw)
         except DuLieuRongError:  # cả lô không có DOI hợp lệ: tính vào "DOI sai dạng"
             return None
         self.thong_ke.update(thong_ke_lam_sach(raw, df))
@@ -123,6 +144,61 @@ class BoChuanBi:
 
     # ---- Toàn bộ ----
 
+    def _cong_thong_ke(self, lo: 'BoChuanBi') -> None:
+        """Gộp trạng thái của một lô độc lập sau khi kiểm tra DOI liên lô."""
+        self.da_gap.update(lo.da_gap)
+        self.thong_ke.update(lo.thong_ke)
+        self.ly_do_chu_de.update(lo.ly_do_chu_de)
+        self.doi_khong_hop_le += lo.doi_khong_hop_le
+        self.loai_ngoai_nam += lo.loai_ngoai_nam
+        self.loai_ngoai_chu_de += lo.loai_ngoai_chu_de
+        self.loai_rut_bai += lo.loai_rut_bai
+        self.bai_rut.extend(lo.bai_rut)
+
+    def _cac_lo_da_xu_ly(self, source: NguonCrossrefJson,
+                         ror: ChiMucRor | None) -> Iterator[pd.DataFrame | None]:
+        """Trả kết quả theo thứ tự nguồn, dù tiến trình con hoàn thành không theo thứ tự."""
+        n = self.config.values['crossref'].get('so_tien_trinh', 1)
+        if type(n) is not int or not 1 <= n <= 3:
+            raise LoiDuAn('crossref.so_tien_trinh phải là số nguyên từ 1 đến 3')
+        batches = source.chia_lo()
+        n = min(n, len(batches))
+        logger.info('lam-sach: %d lô, %d tiến trình', len(batches), n)
+        if n == 1:
+            for raw in source.cac_lo():
+                self.so_dong_tho += len(raw)
+                yield self._xu_ly_lo(raw, ror)
+            return
+
+        totals, workers = {}, Counter()
+        with ProcessPoolExecutor(max_workers=n, mp_context=get_context('spawn'),
+                                 initializer=_nhan_chi_muc, initargs=(ror,)) as pool:
+            # Giới hạn số lô đang xử lý hoặc đợi ghép, kể cả khi lô đầu chạy chậm.
+            def gui(paths):
+                return pool.submit(_xu_ly_doc_lap, paths, self.config, self.nam_thieu,
+                                   self.quy_trinh)
+
+            limit = 2 * n
+            pending = deque(gui(paths) for paths in batches[:limit])
+            for i, paths in enumerate(batches):
+                pid, pages, lo, df = pending.popleft().result()
+                if i + limit < len(batches):
+                    pending.append(gui(batches[i + limit]))
+                workers[pid] += 1
+                source.kiem_tra_tong(totals, pages)
+                self.so_dong_tho += lo.so_dong_tho
+                # da_gap bao gồm cả bài đã bị loại theo năm, chủ đề hoặc tiêu đề.
+                if self.da_gap.isdisjoint(lo.da_gap):
+                    self._cong_thong_ke(lo)
+                else:
+                    # Bỏ cả kết quả lẫn bộ đếm cục bộ. Lọc trùng trước mọi bộ lọc khác.
+                    logger.info('lam-sach: xử lý lại lô %d do DOI trùng lô trước', i + 1)
+                    raw, pages = source.doc_lo(paths)
+                    source.kiem_tra_tong(totals, pages)
+                    df = self._xu_ly_lo(raw, ror)
+                yield df
+        logger.info('lam-sach: số lô theo PID %s', dict(workers))
+
     def _loc_cac_lo(self, source: NguonCrossrefJson, ror: ChiMucRor | None,
                     out: Path) -> tuple[pd.DataFrame, dict[str, int]]:
         """Chạy _xu_ly_lo trên mọi lô, ghép kết quả, ghi bảng lý do lọc.
@@ -131,11 +207,9 @@ class BoChuanBi:
             DuLieuRongError: không còn bài. LoiDuAn: tổng giữ + loại khác số dòng thô.
         """
         parts = []
-        for i, raw in enumerate(source.cac_lo(), start=1):
-            self.so_dong_tho += len(raw)
+        for i, df in enumerate(self._cac_lo_da_xu_ly(source, ror), start=1):
             if i % 10 == 0:
                 logger.info('lam-sach: đã đọc %d bản ghi Crossref', self.so_dong_tho)
-            df = self._xu_ly_lo(raw, ror)
             if df is not None:
                 parts.append(df)
         if not parts:
@@ -238,12 +312,20 @@ class BoChuanBi:
         metadata = self._doc_metadata(crossref, external)
         self.nam_thieu = self.nam_chua_tai_du(metadata, self.nam_thieu)
         logger.info('lam-sach: năm chưa tải đủ theo metadata: %s', self.nam_thieu or 'không có')
+        logger.info('lam-sach: %d bước theo thứ tự %s', len(self.quy_trinh),
+                    repr(self.quy_trinh))
         ror_path = self.config.duong_dan('ror_zip')
         do_dai = (self.config.values.get('ror') or {}).get('do_dai_ten_toi_thieu')
         ror = ChiMucRor(ror_path, do_dai) if ror_path.exists() else None
         if ror is None:
             logger.warning('lam-sach: không có %s, bỏ qua bổ sung quốc gia bằng ROR',
                            ror_path.name)
+        elif len(ror) == 0:
+            # Không bỏ qua enrich vì trường place vẫn có thể cung cấp mã nước.
+            logger.warning('ror: %s không có ID hợp lệ, vẫn xét place. %s',
+                           ror_path.name, repr(ror))
+        else:
+            logger.info('ror: đã nạp %s từ %s', repr(ror), ror_path.name)
         logger.info('lam-sach: bắt đầu, đọc %s', source.path.relative_to(root).as_posix())
 
         cleaned, counts = self._loc_cac_lo(source, ror, bdir)
@@ -310,3 +392,15 @@ class BoChuanBi:
                 'quoc_gia_truoc_ror': int(cleaned.has_country_before.sum()),
                 'quoc_gia_sau_ror': int(cleaned.has_country_after_ror.sum()),
                 'quoc_gia_sau_cung': int(cleaned.has_country_final.sum()), 'ly_do_loc': counts}
+
+
+def _xu_ly_doc_lap(paths: list[Path], config: CauHinh, nam_thieu: list[int],
+                  quy_trinh: QuyTrinhLamSach) -> tuple[
+        int, list[tuple[Path, int]], BoChuanBi, pd.DataFrame | None]:
+    """Đọc tại tiến trình con. Dùng đúng hàm làm sạch tuần tự với bộ đếm riêng từng lô."""
+    raw, pages = NguonCrossrefJson.doc_lo(paths)
+    lo = BoChuanBi(config, quy_trinh)
+    lo.nam_thieu = nam_thieu
+    lo.so_dong_tho = len(raw)
+    df = lo._xu_ly_lo(raw, _ror_lo) if len(raw) else None
+    return os.getpid(), pages, lo, df

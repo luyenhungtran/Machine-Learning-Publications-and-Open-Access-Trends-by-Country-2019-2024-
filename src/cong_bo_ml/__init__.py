@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from .bieu_do import NguoiVeBieuDo
+from .cau_hinh import mac_dinh
 from .lam_sach import lam_sach, thong_ke_lam_sach
 from .nap import NguonCrossrefJson, NguonDoajCsv
 from .phan_tich import BoTongHop, BoTraLoiCauHoi
@@ -62,7 +63,7 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     Ngoai le:
         ThieuCotError: khi thiếu cột bắt buộc. DuLieuRongError: khi df rỗng.
     """
-    return BoTraLoiCauHoi().tra_loi(df)
+    return BoTraLoiCauHoi(mac_dinh()).tra_loi(df)
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
@@ -78,5 +79,8 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     Ngoai le:
         ThieuCotError: khi thiếu cột bắt buộc. DuLieuRongError: khi df rỗng.
     """
-    _, _, tables = BoTraLoiCauHoi().tao_bang(df)
-    return NguoiVeBieuDo().ve(*tables, thu_muc_ra)
+    config = mac_dinh()
+    bo = BoTraLoiCauHoi(config)
+    _, _, tables = bo.tao_bang(df)
+    renderer = NguoiVeBieuDo(config.values['plot']['dpi'], bo.so_nuoc_dan_dau)
+    return renderer.ve(*tables, thu_muc_ra)

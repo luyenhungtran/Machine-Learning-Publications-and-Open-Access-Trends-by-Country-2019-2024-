@@ -34,7 +34,6 @@ class NguonDuLieu(ABC):
         Tra ve:
             Bảng dữ liệu thô của nguồn.
         """
-        raise NotImplementedError
 
 
 class BuocLamSach(ABC):
@@ -50,4 +49,3 @@ class BuocLamSach(ABC):
         Tra ve:
             Bảng mới đã biến đổi.
         """
-        raise NotImplementedError

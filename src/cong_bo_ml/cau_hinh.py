@@ -66,6 +66,21 @@ class CauHinh:
             raise LoiDuAn(f'Khoá seed trong {path.name} phải là số nguyên')
         if not isinstance(data['crossref'], dict):
             raise LoiDuAn('Khoá crossref phải là một nhóm cấu hình')
+        for group, key in [('phan_tich', 'so_nuoc_dan_dau'), ('plot', 'so_nuoc_h5')]:
+            section = data.get(group, {})
+            if not isinstance(section, dict):
+                raise LoiDuAn(f'Khoá {group} phải là một nhóm cấu hình')
+            if key in section and (type(section[key]) is not int or section[key] < 1):
+                raise LoiDuAn(f'{group}.{key} phải là số nguyên dương')
+        plot = data.get('plot', {})
+        codes = plot.get('quoc_gia_h5', [])
+        if not isinstance(codes, list) or not all(
+                isinstance(c, str) and c.isascii() and c.isalpha() and len(c) == 3 for c in codes):
+            raise LoiDuAn('plot.quoc_gia_h5 phải là danh sách mã quốc gia ba chữ cái')
+        if codes:
+            plot['quoc_gia_h5'] = [c.upper() for c in codes]
+            if len(set(plot['quoc_gia_h5'])) != len(codes):
+                raise LoiDuAn('plot.quoc_gia_h5 không được lặp mã quốc gia')
         # Dùng thư mục chứa YAML để mọi đường dẫn ổn định khi đổi nơi chạy lệnh.
         return cls(data, path.resolve().parent)
 
@@ -89,8 +104,8 @@ class CauHinh:
         return self.root / (self.values.get('duong_dan') or {}).get(ten, DUONG_DAN_MAC_DINH[ten])
 
 
-def mac_dinh() -> CauHinh: #dùng trong pytest
-    """Đọc cau_hinh.yaml (dùng trong kiểm thử).
+def mac_dinh() -> CauHinh:
+    """Đọc cau_hinh.yaml của dự án cho giao diện không nhận đường dẫn cấu hình.
 
     Tra ve:
         Đối tượng CauHinh.

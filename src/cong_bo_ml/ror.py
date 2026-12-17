@@ -67,7 +67,7 @@ class ChiMucRor:
 
     def __repr__(self) -> str:
         """Mô tả ngắn: số ID và số tên đơn nghĩa."""
-        return f'ChiMucRor({len(self.by_id)} ID, {len(self.by_name)} tên đơn nghĩa)'
+        return f'ChiMucRor({len(self)} ID, {len(self.by_name)} tên đơn nghĩa)'
 
     def affiliation(self, aff: dict[str, Any]) -> tuple[set[str], set[str], bool, bool]:
         """Suy quốc gia của một affiliation Crossref.

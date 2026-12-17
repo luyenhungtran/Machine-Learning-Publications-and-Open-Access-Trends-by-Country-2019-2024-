@@ -147,10 +147,11 @@ class BoKetQua:
         trends = pd.read_csv(bdir / 'b_nhay_cam_affiliation_quoc_gia.csv')
         for name, table in zip((*BANG, 'b_nhay_cam_affiliation_quoc_gia'), [*tables, trends]):
             logger.info('bieu-do: vào %s (%d dòng)', name, len(table))
-        dpi = self.config.values['plot']['dpi']
-        paths = NguoiVeBieuDo(dpi).ve(*tables, out)
+        plot = self.config.values['plot']
+        dpi = plot['dpi']
+        paths = NguoiVeBieuDo(dpi, self.bo.so_nuoc_dan_dau).ve(*tables, out)
         extra = out / 'h5_nhay_cam_affiliation.png'
-        ve_nhay_cam(trends, extra, dpi)
+        ve_nhay_cam(trends, extra, dpi, plot=plot)
         rel = self.config.duong_dan('hinh').relative_to(self.config.root).as_posix()
         self.summary['hinh'] = [f'{rel}/{p.name}' for p in [*paths, extra]]
         logger.info('bieu-do: ra %d hình: %s', len(self.summary['hinh']),

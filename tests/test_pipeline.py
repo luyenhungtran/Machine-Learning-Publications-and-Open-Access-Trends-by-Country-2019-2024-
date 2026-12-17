@@ -1,14 +1,21 @@
 import json
+import logging
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
+import pandas as pd
 import yaml
 import pytest
 from cong_bo_ml.cau_hinh import CauHinh
-from cong_bo_ml.lop_co_so import LoiDuAn
+from cong_bo_ml.chuan_bi import BoChuanBi
+from cong_bo_ml.lam_sach import BuocChuanKieu, QuyTrinhLamSach, tao_quy_trinh
+from cong_bo_ml.lop_co_so import LoiApiError, LoiDuAn
+from cong_bo_ml.nap import NguonCrossrefJson
 from cong_bo_ml.pipeline import Pipeline
+from cong_bo_ml.ror import ChiMucRor
 from conftest import ROOT
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -107,8 +114,116 @@ def test_giai_doan_sai_thoat_ma_2():
 
 
 def test_nam_chua_tai_du_lay_tu_metadata():
-    from cong_bo_ml.chuan_bi import BoChuanBi
     meta = {'crossref_metadata': {'years': {'2023': {'not_downloaded': 0},
                                             '2024': {'not_downloaded': 5}}}}
     assert BoChuanBi.nam_chua_tai_du(meta, [2019]) == [2024]
     assert BoChuanBi.nam_chua_tai_du({}, [2024]) == [2024]
+
+
+def _ghi_trang(folder, i, rows, total=10):
+    page = {'message': {'items': rows, 'total-results': total}}
+    (folder / f'2019_{i:04}.json').write_text(json.dumps(page), encoding='utf-8')
+
+
+def test_lam_sach_ghi_quy_trinh_va_chi_muc_mot_lan(tmp_path, caplog):
+    cfg_path, _ = _tao_kho_tam(tmp_path)
+    config = CauHinh.tu_tep(cfg_path)
+    with caplog.at_level(logging.INFO, logger='cong_bo_ml.chuan_bi'):
+        Pipeline(config).run('lam-sach')
+    qt = tao_quy_trinh()
+    index = ChiMucRor(config.duong_dan('ror_zip'), config.values['ror']['do_dai_ten_toi_thieu'])
+    assert caplog.text.count(f'{len(qt)} bước theo thứ tự {qt!r}') == 1
+    assert caplog.text.count(repr(index)) == 1
+
+
+def test_lam_sach_chi_muc_rong_van_dung_place(tmp_path, caplog):
+    cfg_path, first = _tao_kho_tam(tmp_path)
+    config = CauHinh.tu_tep(cfg_path)
+    with zipfile.ZipFile(config.duong_dan('ror_zip'), 'w') as archive:
+        archive.writestr('ror.csv', 'id,locations.geonames_details.country_code\n')
+    row = {'DOI': '10.1234/place', 'title': ['Test'], 'issued': {'date-parts': [[2019]]},
+           'container-title': ['Test'], 'author': [{'affiliation': [{'place': 'Vietnam'}]}]}
+    _ghi_trang(first.parent, 0, [row], total=1)
+    with caplog.at_level(logging.WARNING, logger='cong_bo_ml.chuan_bi'):
+        Pipeline(config).run('lam-sach')
+    assert 'không có ID hợp lệ' in caplog.text
+    assert 'ChiMucRor(0 ID, 0 tên đơn nghĩa)' in caplog.text
+    works = pd.read_csv(config.duong_dan('processed') / 'works.csv')
+    assert works.country_codes.tolist() == ['VNM']
+
+
+def test_lam_sach_tien_trinh_con_dung_quy_trinh_duoc_truyen(tmp_path):
+    cfg_path, first = _tao_kho_tam(tmp_path)
+    config = CauHinh.tu_tep(cfg_path)
+    config.values['crossref']['so_tien_trinh'] = 2
+    for i in range(9):
+        row = {'DOI': f'10.1234/{i}', 'title': ['Hai  dấu cách'],
+               'issued': {'date-parts': [[2019]]}, 'author': []}
+        _ghi_trang(first.parent, i, [row], total=9)
+    # Không có bước gộp khoảng trắng trong quy trình riêng của phép thử này.
+    qt = QuyTrinhLamSach([BuocChuanKieu()])
+    bo = BoChuanBi(config, qt)
+    works, _ = bo._loc_cac_lo(NguonCrossrefJson(first.parent), None, tmp_path)
+    assert works.title.tolist() == ['Hai  dấu cách'] * 9
+
+
+def test_lam_sach_song_song_giu_doi_dau_va_dung_thu_tu(tmp_path):
+    """DOI bị loại ở lô đầu vẫn chặn bản trùng khớp từ khóa ở lô sau."""
+    cfg_path, first = _tao_kho_tam(tmp_path)
+    config = CauHinh.tu_tep(cfg_path)
+    config.values['loc_chu_de'] = True
+
+    def bai(doi, title='Machine learning', year=2019):
+        return {'DOI': doi, 'title': [title], 'issued': {'date-parts': [[year]]},
+                'author': [], 'container-title': ['Test journal'], 'ISSN': []}
+
+    rows = {
+        0: [bai('10.1234/A', 'Other'), bai('10.1234/b'), bai('10.1234/b')],
+        8: [bai('10.1234/a'), bai('10.1234/c'), bai('bad'), bai('10.1234/d', year=2017)],
+        16: [bai('10.1234/e', 'Retraction notice: Machine learning'), bai('10.1234/f')],
+        24: [bai('10.1234/d')],
+    }
+    for i in range(25):
+        _ghi_trang(first.parent, i, rows.get(i, []))
+    source = NguonCrossrefJson(first.parent)
+
+    def run(n):
+        config.values['crossref']['so_tien_trinh'] = n
+        out = tmp_path / str(n)
+        out.mkdir()
+        state = BoChuanBi(config)
+        state.nam_thieu = [2019]
+        table, counts = state._loc_cac_lo(source, None, out)
+        files = {p.name: p.read_bytes() for p in out.glob('*.csv')}
+        return table, counts, state.thong_ke, files
+
+    serial, *expected = run(1)
+    parallel, *actual = run(3)
+    pd.testing.assert_frame_equal(serial, parallel, check_exact=True)
+    assert expected == actual
+    assert parallel.doi.tolist() == ['10.1234/b', '10.1234/c', '10.1234/f']
+    assert parallel.nam_chua_du.all()
+    assert actual[0] == {'loai_doi_khong_hop_le': 1, 'loai_doi_trung': 3,
+                         'loai_nam_ngoai_pham_vi': 1, 'loai_ngoai_chu_de': 1,
+                         'loai_tieu_de_rut_bai': 1, 'giu': 3}
+
+
+def test_lam_sach_song_song_chan_tron_trang_giua_hai_lo(tmp_path):
+    cfg_path, first = _tao_kho_tam(tmp_path)
+    config = CauHinh.tu_tep(cfg_path)
+    config.values['crossref']['so_tien_trinh'] = 3
+    for i in range(9):
+        _ghi_trang(first.parent, i, [], total=100 if i < 8 else 101)
+    with pytest.raises(LoiApiError, match='2019_0008'):
+        Pipeline(config).run('lam-sach')
+    assert not list(tmp_path.glob('.pipeline-*'))
+    assert not (tmp_path / 'ket_qua/tom_tat.json').exists()
+
+
+@pytest.mark.parametrize('n', [0, -1, True, '3', 4])
+def test_lam_sach_tu_choi_so_tien_trinh_sai(tmp_path, n):
+    cfg_path, first = _tao_kho_tam(tmp_path)
+    config = CauHinh.tu_tep(cfg_path)
+    config.values['crossref']['so_tien_trinh'] = n
+    with pytest.raises(LoiDuAn, match='so_tien_trinh'):
+        BoChuanBi(config)._loc_cac_lo(NguonCrossrefJson(first.parent), None, tmp_path)

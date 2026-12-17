@@ -13,6 +13,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from .cau_hinh import mac_dinh
 from .lam_sach import doi_chuan
 
 COT_XU_HUONG = ['tap', 'nam', 'country_code', 'country_name', 'so_doi_trong_tap',
@@ -161,12 +162,15 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any, target: str | Path
         top = (wc.loc[wc.is_top10].groupby('country_code').doi.nunique()
                .sort_values(ascending=False, kind='stable').index.tolist())
     names = wc.drop_duplicates('country_code').set_index('country_code').country_name.to_dict()
+    # Chỉ mở rộng bảng độ nhạy cho nước chỉ định có dữ liệu, giữ nguyên nhóm B1/B3.
+    extra = config.values.get('plot', {}).get('quoc_gia_h5', [])
+    countries = top + [code for code in extra if code in names and code not in top]
     summary_rows, country_rows = [], []
     for cohort, frame in cohorts.items():
         for year in config.values['nam']:
             part = frame.loc[frame.publication_year.eq(year)]
             summary_rows.append(_dong_mau_so(cohort, year, part))
-            country_rows.extend(_dong_quoc_gia(cohort, year, part, wc, top, names))
+            country_rows.extend(_dong_quoc_gia(cohort, year, part, wc, countries, names))
     summary = pd.DataFrame(summary_rows)
     trends = pd.DataFrame(country_rows, columns=COT_XU_HUONG)
     summary.to_csv(target / 'b_nhay_cam_affiliation_mau_so.csv', index=False)
@@ -177,27 +181,43 @@ def nhay_cam(df: pd.DataFrame, wc: pd.DataFrame, config: Any, target: str | Path
     return summary, trends, common
 
 
-def ve_nhay_cam(trends: pd.DataFrame, out: str | Path, dpi: int) -> None:
-    """Hình H5: tỷ trọng phân số của CHN và USA theo năm trong ba tập (đứt khi không có mẫu).
+def ve_nhay_cam(trends: pd.DataFrame, out: str | Path, dpi: int,
+                *, plot: dict[str, Any] | None = None) -> None:
+    """Hình H5: so sánh tỷ trọng phân số của các nước theo năm trong ba tập.
 
     Tham so:
-        trends: bảng thị phần từ nhay_cam.
+        trends: bảng thị phần từ nhay_cam, giữ thứ tự xếp hạng của B1 trong từng năm.
         out: tệp PNG ra.
         dpi: độ phân giải (plot.dpi trong cau_hinh.yaml).
+        plot: cấu hình hình vẽ. Ưu tiên quoc_gia_h5, nếu trống lấy so_nuoc_h5 nước đầu.
+    Tra ve:
+        None. Tệp PNG được ghi vào out.
     """
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
+    if plot is None:
+        plot = mac_dinh().values['plot']
+    countries = plot.get('quoc_gia_h5')
+    if not countries:
+        ranked = trends.country_code.dropna().drop_duplicates().tolist()
+        countries = ranked[:plot.get('so_nuoc_h5')]
+    panels = countries or [None]
+    cols = min(3, len(panels))
+    rows = (len(panels) + cols - 1) // cols
+    fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 4.8 * rows),
+                             sharey=True, squeeze=False)
     labels = {'toan_bo': 'Toàn bộ mẫu', 'tap_chi_nam_day_du': 'Tạp chí đủ dữ liệu theo năm',
               'tap_chi_co_dinh': 'Nhóm tạp chí cố định'}
-    for ax, country in zip(axes, ['CHN', 'USA']):
+    for ax in axes.flat[len(panels):]:
+        ax.set_visible(False)
+    for ax, country in zip(axes.flat, panels):
         data = trends[trends.country_code.eq(country)]
         if data.empty:
-            ax.text(.5, .5, 'Không có dữ liệu trong nhóm 10 nước dẫn đầu',
+            ax.text(.5, .5, 'Không có dữ liệu trong bảng độ nhạy',
                     transform=ax.transAxes, ha='center', va='center', fontsize=9)
         for group, vals in data.groupby('tap'):
             vals = vals.sort_values('nam')
             ax.plot(vals.nam, vals.fractional_share * 100, marker='o',
                     label=labels.get(group, group))
-        ax.set_title(country)
+        ax.set_title(country or '')
         ax.set_xlabel('Năm xuất bản')
         ax.set_ylabel('Tỷ trọng theo cách đếm phân số (%)')
         ax.set_ylim(bottom=0, top=100)

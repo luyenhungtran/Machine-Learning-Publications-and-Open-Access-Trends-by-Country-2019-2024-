@@ -17,7 +17,7 @@ import pandas as pd
 import pycountry
 
 from .ghep_doaj import BoGhepNguon, issn_chuan
-from .lop_co_so import BuocLamSach, DuLieuRongError, ThieuCotError
+from .lop_co_so import BuocLamSach, DuLieuRongError, LoiDuAn, ThieuCotError
 
 # Thứ tự ưu tiên ngày: notebook mục 1 chốt dùng `issued` (không thiếu ô nào, khớp ngày
 # sớm nhất ở 99,98% bài); `published-print` lệch năm với `issued` ở 11,36% bài.
@@ -390,8 +390,13 @@ class QuyTrinhLamSach:
         if df.empty:
             raise DuLieuRongError('DataFrame rỗng')
         result = df.copy(deep=True)
-        for step in self.buoc:
-            result = step.ap_dung(result)
+        for i, step in enumerate(self.buoc, start=1):
+            try:
+                result = step.ap_dung(result)
+            except LoiDuAn as exc:
+                # Ghi vị trí trong traceback của nhật ký, giữ nguyên loại lỗi và thông báo.
+                exc.add_note(f'Bước {i}/{len(self)} ({type(step).__name__}) trong {self!r}')
+                raise
         if result.empty:
             raise DuLieuRongError('Không còn dòng nào có DOI hợp lệ (cột DOI/doi)')
         return result.reset_index(drop=True)
@@ -424,6 +429,62 @@ def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
     return tao_quy_trinh().ap_dung(df)
 
 
+class ThongKeLamSach:
+    """Đối chiếu bảng trước và sau làm sạch bằng cùng một dãy DOI đã chuẩn hóa."""
+
+    def __init__(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> None:
+        """Giữ hai bảng để đọc, chuẩn hóa khóa một lần cho cả đếm trùng và so văn bản."""
+        self.truoc = truoc
+        self.sau = sau
+        self.doi_tho = truoc['DOI' if 'DOI' in truoc else 'doi']
+        self.doi = self.doi_tho.map(doi_chuan)
+
+    def _dem_thieu(self) -> int:
+        """Đếm ô thiếu ở các cột ngày, số đếm và quốc gia sau làm sạch."""
+        cot = ['publication_date', 'citation_count', 'reference_count', 'num_countries']
+        return sum(int(self.sau[c].isna().sum()) for c in cot if c in self.sau)
+
+    def _dem_sai_kieu(self) -> int:
+        """Chỉ tính ô có giá trị nhưng không ép được về số."""
+        wrong = 0
+        for raw in ['is-referenced-by-count', 'references-count']:
+            if raw in self.truoc:
+                v = self.truoc[raw]
+                wrong += int((v.notna() & pd.to_numeric(v, errors='coerce').isna()).sum())
+        return wrong
+
+    def _dem_chuan_hoa(self) -> int:
+        """So DOI trên bảng thô và so văn bản của bản đầu tiên của mỗi DOI hợp lệ."""
+        count = int((self.doi_tho.notna() & self.doi.notna()
+                     & (self.doi_tho.astype(str).str.strip() != self.doi)).sum())
+        if 'DOI' not in self.truoc:
+            return count
+        trong = pd.Series(None, index=self.truoc.index, dtype=object)
+        tho = pd.DataFrame({'doi': self.doi,
+                            'journal_title': self.truoc.get('container-title', trong).map(first),
+                            'abstract': self.truoc.get('abstract', trong)})
+        tho = tho.dropna(subset=['doi']).drop_duplicates('doi').set_index('doi')
+        sach = self.sau.set_index('doi')
+        for cot in ['journal_title', 'abstract']:
+            if cot in sach.columns:
+                goc = tho[cot].reindex(sach.index)
+                co_goc = goc.map(lambda v: isinstance(v, str))
+                khac = goc.astype(object) != sach[cot].astype(object)
+                count += int((co_goc & khac).sum())
+        return count
+
+    def tinh(self) -> dict[str, int]:
+        """Tính thống kê khuyết tật cho cặp bảng đã nhận.
+
+        Tra ve:
+            Số ô thiếu, dòng trùng DOI, ô sai kiểu và ô chuẩn hóa theo mục 5.2.
+        """
+        return {'gia_tri_thieu': self._dem_thieu(),
+                'ban_ghi_trung': int(self.doi.dropna().duplicated().sum()),
+                'kieu_sai': self._dem_sai_kieu(),
+                'danh_muc_chuan_hoa': self._dem_chuan_hoa()}
+
+
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     """Đếm bốn loại khuyết tật đã xử lý, tính từ hai bảng.
 
@@ -440,35 +501,4 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     Tra ve:
         Từ điển bốn khóa trên, giá trị nguyên.
     """
-    missing = sum(int(sau[c].isna().sum()) for c in
-                  ['publication_date', 'citation_count', 'reference_count', 'num_countries']
-                  if c in sau)
-    cot_doi = 'DOI' if 'DOI' in truoc else 'doi'
-    raw_doi = truoc[cot_doi].map(doi_chuan)
-    duplicated = int(raw_doi.dropna().duplicated().sum())
-    wrong = 0
-    for raw in ['is-referenced-by-count', 'references-count']:
-        if raw in truoc:
-            v = truoc[raw]
-            wrong += int((v.notna() & pd.to_numeric(v, errors='coerce').isna()).sum())
-
-    # Danh mục: so ô gốc với ô sạch. DOI so trực tiếp trên bảng thô.
-    doi_tho = truoc[cot_doi]
-    danh_muc = int((doi_tho.notna() & raw_doi.notna()
-                    & (doi_tho.astype(str).str.strip() != raw_doi)).sum())
-    if 'DOI' in truoc:
-        # Ghép ô thô vào ô sạch qua DOI (mỗi DOI giữ bản đầu, như BuocBoTrung).
-        trong = pd.Series(None, index=truoc.index, dtype=object)
-        tho = pd.DataFrame({'doi': raw_doi,
-                            'journal_title': truoc.get('container-title', trong).map(first),
-                            'abstract': truoc.get('abstract', trong)})
-        tho = tho.dropna(subset=['doi']).drop_duplicates('doi').set_index('doi')
-        sach = sau.set_index('doi')
-        for cot in ['journal_title', 'abstract']:
-            if cot in sach.columns:
-                goc = tho[cot].reindex(sach.index)
-                co_goc = goc.map(lambda v: isinstance(v, str))
-                khac = goc.astype(object) != sach[cot].astype(object)
-                danh_muc += int((co_goc & khac).sum())
-    return {'gia_tri_thieu': missing, 'ban_ghi_trung': duplicated,
-            'kieu_sai': wrong, 'danh_muc_chuan_hoa': danh_muc}
+    return ThongKeLamSach(truoc, sau).tinh()

@@ -28,6 +28,59 @@ class NguonCrossrefJson(NguonDuLieu):
         """Ghi nhớ tệp .json hoặc thư mục chứa các trang .json."""
         self.path = Path(path)
 
+    def chia_lo(self, so_trang: int = 8) -> list[list[Path]]:
+        """Chia các đường dẫn Crossref theo thứ tự trang, chưa đọc nội dung.
+
+        Tham so:
+            so_trang: số trang tối đa trong một lô.
+        Tra ve:
+            Danh sách các lô dùng chung cho cả hai chế độ đọc.
+        Ngoai le:
+            DuLieuRongError: không có trang JSON.
+        """
+        paths = sorted(self.path.glob('*.json')) if self.path.is_dir() else [self.path]
+        if not paths:
+            raise DuLieuRongError(f'Không có trang Crossref: {self.path}')
+        return [paths[i:i + so_trang] for i in range(0, len(paths), so_trang)]
+
+    @staticmethod
+    def doc_lo(paths: list[Path]) -> tuple[pd.DataFrame, list[tuple[Path, int]]]:
+        """Đọc một lô và giữ thông tin kiểm tra giữa các trang.
+
+        Tham so:
+            paths: đường dẫn các trang theo thứ tự nguồn.
+        Tra ve:
+            Bảng thô và các cặp (đường dẫn, tổng kết quả Crossref).
+        """
+        rows, totals = [], []
+        for path in paths:
+            with path.open(encoding='utf-8') as f:
+                message = json.load(f)['message']
+            if message.get('total-results') is not None:
+                totals.append((path, message['total-results']))
+            rows.extend(message['items'])
+        return pd.DataFrame(rows), totals
+
+    @staticmethod
+    def kiem_tra_tong(totals: dict[str, int], pages: list[tuple[Path, int]]) -> None:
+        """Kiểm tra tổng kết quả theo năm, kể cả khi hai trang ở hai lô khác nhau.
+
+        Tham so:
+            totals: tổng từng năm đã gặp, được cập nhật theo thứ tự nguồn.
+            pages: thông tin từng trang do doc_lo trả về.
+        Tra ve:
+            None.
+        Ngoai le:
+            LoiApiError: các trang cùng năm báo tổng kết quả khác nhau.
+        """
+        for path, total in pages:
+            year, sep, page = path.stem.partition('_')
+            if sep and len(year) == 4 and year.isdigit() and page.isdigit():
+                if totals.setdefault(year, total) != total:
+                    raise LoiApiError(
+                        f'Crossref {year} có total-results khác nhau tại {path.name}. '
+                        'Kiểm tra các trang hoặc tải lại vào một thư mục riêng.')
+
     def cac_lo(self, so_trang: int = 8) -> Iterator[pd.DataFrame]:
         """Đọc lần lượt từng lô so_trang trang, theo thứ tự tên trang.
 
@@ -43,27 +96,12 @@ class NguonCrossrefJson(NguonDuLieu):
             DuLieuRongError: khi thư mục không có trang JSON nào.
             LoiApiError: khi các trang cùng năm báo tổng kết quả khác nhau.
         """
-        paths = sorted(self.path.glob('*.json')) if self.path.is_dir() else [self.path]
-        if not paths:
-            raise DuLieuRongError(f'Không có trang Crossref: {self.path}')
-        # Giữ bộ đếm qua các lô để phát hiện trang từ hai lần tải khác nhau.
         totals = {}
-        for i in range(0, len(paths), so_trang):
-            rows = []
-            for path in paths[i:i + so_trang]:
-                with path.open(encoding='utf-8') as f:
-                    message = json.load(f)['message']
-                year, sep, page = path.stem.partition('_')
-                total = message.get('total-results')
-                if sep and len(year) == 4 and year.isdigit() and page.isdigit() and total is not None:
-                    if totals.setdefault(year, total) != total:
-                        raise LoiApiError(
-                            f'Crossref {year} có total-results khác nhau tại {path.name}. '
-                            'Kiểm tra các trang hoặc tải lại vào một thư mục riêng.')
-                rows.extend(message['items'])
-            if rows:
-                # yield chỉ giữ lô hiện tại trong bộ nhớ khi bên gọi xử lý.
-                yield pd.DataFrame(rows)
+        for paths in self.chia_lo(so_trang):
+            raw, pages = self.doc_lo(paths)
+            self.kiem_tra_tong(totals, pages)
+            if len(raw):
+                yield raw
 
     def doc(self) -> pd.DataFrame:
         """Đọc toàn bộ các trang thành một bảng thô.

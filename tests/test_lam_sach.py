@@ -2,8 +2,32 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 from cong_bo_ml import lam_sach, thong_ke_lam_sach
-from cong_bo_ml.lam_sach import issn_chuan, countries
+from cong_bo_ml.lam_sach import (BuocChuanKieu, BuocChuanVanBan, QuyTrinhLamSach,
+                                ThongKeLamSach, countries, issn_chuan, tao_quy_trinh)
 from cong_bo_ml.lop_co_so import DuLieuRongError, ThieuCotError
+
+
+def test_quy_trinh_len_repr_phan_anh_dung_thu_tu():
+    quy_trinh = tao_quy_trinh()
+    assert len(quy_trinh) == 5
+    assert repr(quy_trinh) == (
+        'QuyTrinhLamSach(BuocChuanKieu, BuocChuanVanBan, BuocBoTrung, '
+        'BuocXuLyThieu, BuocChuanDanhMuc)')
+
+
+def test_quy_trinh_loi_co_vi_tri_va_giu_nguyen_ngoai_le():
+    quy_trinh = QuyTrinhLamSach([BuocChuanVanBan(), BuocChuanKieu()])
+    with pytest.raises(ThieuCotError, match='Thiếu DOI') as loi:
+        quy_trinh.ap_dung(pd.DataFrame({'khac': [1]}))
+    assert loi.value.__notes__ == [f'Bước 2/2 (BuocChuanKieu) trong {quy_trinh!r}']
+
+
+def test_thong_ke_lam_sach_lap_lai_khong_tich_luy(raw, clean):
+    truoc, sau = raw.copy(deep=True), clean.copy(deep=True)
+    thong_ke = ThongKeLamSach(raw, clean)
+    assert thong_ke.tinh() == thong_ke.tinh() == thong_ke_lam_sach(raw, clean)
+    assert_frame_equal(raw, truoc)
+    assert_frame_equal(clean, sau)
 
 
 def test_lam_sach_khong_sua_dau_vao(raw):

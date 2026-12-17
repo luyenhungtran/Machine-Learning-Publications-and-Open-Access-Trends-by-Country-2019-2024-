@@ -6,7 +6,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import numpy as np
-from .phan_tich import STATUSES
+from .phan_tich import SO_NUOC_DAN_DAU, STATUSES
 
 
 MAU = {
@@ -22,9 +22,7 @@ NHAN_STATUS = {
     'NOT_MATCHED_DOAJ': 'Không khớp DOAJ',
 }
 
-NHAN_NHOM = {'top10_any': 'Có quốc gia top 10',
-             'rest': 'Các nước còn lại',
-             'unknown': 'Không rõ quốc gia'}
+NHAN_NHOM = {'rest': 'Các nước còn lại', 'unknown': 'Không rõ quốc gia'}
 NHAN_QT = {True: 'nhiều quốc gia', False: 'một quốc gia'}
 
 
@@ -34,13 +32,16 @@ DPI_MAC_DINH = 180  # dùng khi không truyền dpi (cau_hinh.yaml: plot.dpi)
 class NguoiVeBieuDo:
     """Tạo hình từ các bảng đã tính (không tự tính lại)."""
 
-    def __init__(self, dpi: int = DPI_MAC_DINH) -> None:
-        """Ghi nhớ độ phân giải ảnh (đề yêu cầu từ 150 dpi).
+    def __init__(self, dpi: int = DPI_MAC_DINH,
+                 so_nuoc_dan_dau: int = SO_NUOC_DAN_DAU) -> None:
+        """Ghi nhớ độ phân giải ảnh và ngưỡng xếp hạng dùng khi phân tích.
 
         Tham so:
             dpi: số điểm ảnh mỗi inch của tệp PNG.
+            so_nuoc_dan_dau: số nước lấy từ đầu bảng B1 cho H1 và nhãn H3.
         """
         self.dpi = int(dpi)
+        self.so_nuoc_dan_dau = so_nuoc_dan_dau
 
     def _luu(self, fig, duong_dan):
         """Lưu hình vào duong_dan với self.dpi rồi đóng hình để giải phóng bộ nhớ."""
@@ -63,7 +64,7 @@ class NguoiVeBieuDo:
 
     def ve(self, b1: pd.DataFrame, b2: pd.DataFrame, b3: pd.DataFrame, b4: pd.DataFrame,
            thu_muc_ra: str | Path) -> list[Path]:
-        """Vẽ H1 (top 10 nước), H2 (OA theo năm), H3 (OA theo nhóm nước), H4 (trích dẫn).
+        """Vẽ H1 (nước dẫn đầu), H2 (OA theo năm), H3 (OA theo nhóm nước), H4 (trích dẫn).
 
         Tham so:
             b1, b2, b3, b4: bốn bảng kết quả từ BoTraLoiCauHoi.
@@ -76,20 +77,22 @@ class NguoiVeBieuDo:
         out.mkdir(parents=True, exist_ok=True)
         paths = []
 
-        # H1: top 10 quốc gia
-        fig, ax = plt.subplots(figsize=(10, 6))
-        x = b1.head(10).iloc[::-1]
+        # B1 đã xếp theo số bài giảm dần và mã quốc gia khi đồng hạng.
+        n = self.so_nuoc_dan_dau
+        x = b1.head(n).iloc[::-1]
+        fig, ax = plt.subplots(figsize=(10, max(6, len(x) * .5)))
         y = np.arange(len(x))
         ax.barh(y + .18, x['full'], height=.36, label='Full')
         ax.barh(y - .18, x['fractional'], height=.36, label='Fractional')
         ax.set_yticks(y, x['country_name'].tolist())
         ax.set(xlabel='Số bài / trọng số bài',
-               title='Top 10 quốc gia (xếp theo full counting): full và fractional')
+               title=f'Top {len(x)} quốc gia (xếp theo full counting): full và fractional'
+               if len(x) else 'Chưa xác định được quốc gia')
         for c in ax.containers:
             ax.bar_label(c, fmt='%.1f', padding=2, fontsize=7)
         ax.margins(x=.18)
         ax.legend()
-        paths.append(self._luu(fig, out / 'h1_top10_quoc_gia.png'))
+        paths.append(self._luu(fig, out / f'h1_top{n}_quoc_gia.png'))
 
         # H2: cơ cấu theo năm
         fig, ax = plt.subplots(figsize=(10, 6))
@@ -97,12 +100,16 @@ class NguoiVeBieuDo:
                         {s: b2[s + '_share'].fillna(0) * 100 for s in STATUSES})
         ax.set(ylabel='% bài', xlabel='Năm xuất bản',
                title='Cơ cấu DOAJ/APC theo năm (snapshot hiện tại)')
-        paths.append(self._luu(fig, out / 'h2_xu_huong_oa_2019_2024.png'))
+        years = b2['publication_year'].dropna()
+        period = f'_{int(years.min())}_{int(years.max())}' if len(years) else ''
+        paths.append(self._luu(fig, out / f'h2_xu_huong_oa{period}.png'))
 
         # H3: theo nhóm quốc gia và hợp tác quốc tế
         fig, ax = plt.subplots(figsize=(10, 6))
         b3 = b3.copy()
-        b3['group'] = (b3['country_group'].map(NHAN_NHOM)
+        # Giữ khóa top10_any trong CSV để tương thích với lược đồ đã công bố.
+        labels = {**NHAN_NHOM, 'top10_any': f'Có quốc gia top {n}'}
+        b3['group'] = (b3['country_group'].map(labels)
                            .fillna(b3['country_group'].astype(str))
                        + ' / '
                        + b3['is_international'].map(NHAN_QT)
@@ -114,7 +121,7 @@ class NguoiVeBieuDo:
         ax.tick_params(axis='x', rotation=25)
         ax.set(ylabel='% bài trong nhóm', xlabel='Nhóm quốc gia / hợp tác quốc tế',
                title='Cơ cấu DOAJ/APC theo nhóm quốc gia và hợp tác quốc tế')
-        paths.append(self._luu(fig, out / 'h3_co_cau_oa_top10_vs_con_lai.png'))
+        paths.append(self._luu(fig, out / f'h3_co_cau_oa_top{n}_vs_con_lai.png'))
 
         # H4: trích dẫn
         fig, ax = plt.subplots(figsize=(10, 6))

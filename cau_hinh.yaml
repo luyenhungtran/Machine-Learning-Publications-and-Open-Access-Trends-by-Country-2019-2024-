@@ -7,6 +7,8 @@ thanh_vien:
 seed: 42
 nam: [2019, 2020, 2021, 2022, 2023, 2024]
 crossref:
+  # Số tiến trình làm sạch theo lô. Đặt 1 để chạy tuần tự.
+  so_tien_trinh: 3
   # Giai đoạn nap: true thì tải hết mọi trang vào duong_dan.toan_bo_crossref.
   tai_toan_bo: true
   # Giai đoạn nap: true thì chỉ tải Crossref, bỏ qua DOAJ và ROR.
@@ -49,6 +51,9 @@ model:
   top_quantile: 0.8
 plot:
   dpi: 180
+  # H5 mặc định theo thứ hạng B1. Danh sách mã ISO-3 nếu có sẽ được ưu tiên.
+  so_nuoc_h5: 2
+  quoc_gia_h5: []
 # Giữ bài có từ khóa học máy trong tiêu đề, tóm tắt hoặc chủ đề.
 loc_chu_de: true
 # Chỉ dùng danh sách này khi không có metadata về số bản ghi còn thiếu.

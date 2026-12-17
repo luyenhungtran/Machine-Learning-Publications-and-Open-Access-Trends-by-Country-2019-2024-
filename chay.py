@@ -65,14 +65,16 @@ def nap(config: CauHinh) -> None:
     print('[xong] nap', flush=True)
 
 
-def bat_nhat_ky(path: Path) -> None:
+def bat_nhat_ky(path: Path, *, chay_day_du: bool = False) -> None:
     """Ghi logging mức INFO vào tệp path (UTF-8), thay cấu hình cũ (force).
 
     Tham so:
-        path: tệp nhật ký; thư mục cha được tạo nếu chưa có.
+        path: Tệp nhật ký, tự tạo thư mục cha nếu thiếu.
+        chay_day_du: Ghi nhật ký mới cho tat-ca, ghi nối cho từng bước chạy lẻ.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(filename=path, level=logging.INFO, encoding='utf-8', force=True,
+    logging.basicConfig(filename=path, filemode='w' if chay_day_du else 'a',
+                        level=logging.INFO, encoding='utf-8', force=True,
                         format='%(asctime)s %(levelname)s %(name)s %(message)s')
     logging.getLogger('matplotlib').setLevel(logging.WARNING)
 
@@ -92,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         if not path.is_file():
             raise LoiDuAn(f'Không tìm thấy tệp cấu hình: {args.cau_hinh}')
         config = CauHinh.tu_tep(path)
-        bat_nhat_ky(config.duong_dan('nhat_ky'))
+        bat_nhat_ky(config.duong_dan('nhat_ky'), chay_day_du=args.giai_doan == 'tat-ca')
         if args.giai_doan == 'nap':
             logging.info('nap: bắt đầu')
             nap(config)
