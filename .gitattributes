@@ -1,0 +1,3 @@
+# Giữ nguyên từng byte của dữ liệu thô để khớp SHA-256 trên mọi hệ điều hành (không đổi LF/CRLF)
+data/raw/crossref_works/** -text
+data/external/** -text

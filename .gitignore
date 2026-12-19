@@ -3,11 +3,10 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 *.pyc
-# Dữ liệu và kết quả sinh ra (đề mục 4.1)
-data/*
-!data/raw/
-data/raw/*
-!data/raw/CACH_LAY_DU_LIEU.md
+# Dữ liệu trung gian/đã xử lý và kết quả sinh ra; giữ dữ liệu thô data/raw/ và data/external/ trên Git
+data/interim/
+data/processed/
+data/toan_bo_crossref/
 ket_qua/
 .pipeline-*/
 # Tài liệu môn học tải về máy, không thuộc kho mã

@@ -2,21 +2,20 @@
 
 ## Chạy lại đúng bộ dữ liệu của báo cáo
 
-Gói `nhom08_du_lieu_2026-12-12.zip` do nhóm lưu riêng có 772 tệp, dung lượng 559.449.629 byte. SHA-256 của gói là `1a687eb3831f510ebd4995f73c4c17dd55801514cd90b1558543d3788674ed93`.
-
-Giải nén vào thư mục gốc của một bản sao dự án sạch. Gói đã chứa thư mục `data/`. Nếu đang có dữ liệu riêng, dùng một bản sao dự án khác để tránh trộn trang. Chạy từ thư mục chứa `chay.py` với Python 3.12 và các thư viện trong `requirements.txt`.
+Toàn bộ 772 tệp dữ liệu thô tham chiếu (767 trang JSON Crossref trong `data/raw/crossref_works/` cùng DOAJ, ROR và metadata trong `data/external/`) đã được lưu trực tiếp trong kho Git. Sau khi tải kho về, chạy trực tiếp từ thư mục chứa `chay.py` với Python 3.12 và các thư viện trong `requirements.txt` (không cần kết nối mạng):
 
 ```bash
-python -m zipfile -e nhom08_du_lieu_2026-12-12.zip .
 python tai_lieu/kiem_tra_du_lieu.py
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
+
+*(Bản nén tham chiếu `nhom08_du_lieu_2026-12-12.zip` có dung lượng 559.449.629 byte, SHA-256 `1a687eb3831f510ebd4995f73c4c17dd55801514cd90b1558543d3788674ed93`.)*
 
 Lệnh kiểm tra so sánh từng tệp với [danh sách SHA-256](../../tai_lieu/du_lieu_2026-12-12.sha256). Khi có tệp khác, hãy kiểm tra nguồn trước khi đối chiếu kết quả với báo cáo. Với bản mới tải từ API, các mã băm có thể thay đổi.
 
 ## Nguồn và vị trí tệp
 
-- [Crossref Works](https://api.crossref.org/works) cung cấp bài báo tạp chí qua truy vấn `machine learning`. Chương trình dùng `from-pub-date`, `until-pub-date` theo từng năm, `type:journal-article`, 1.000 dòng/trang, cursor và danh sách trường `crossref.select` trong YAML. Dữ liệu ngày 12/12/2026 nằm ở `data/toan_bo_crossref/data/raw/crossref_works/`. Metadata nằm ở `data/toan_bo_crossref/data/external/crossref_metadata.json`.
+- [Crossref Works](https://api.crossref.org/works) cung cấp bài báo tạp chí qua truy vấn `machine learning`. Chương trình dùng `from-pub-date`, `until-pub-date` theo từng năm, `type:journal-article`, 1.000 dòng/trang, cursor và danh sách trường `crossref.select` trong YAML. Dữ liệu ngày 12/12/2026 nằm ở `data/raw/crossref_works/`. Metadata nằm ở `data/external/crossref_metadata.json`.
 - [DOAJ CSV](https://doaj.org/csv) cung cấp 23.672 tạp chí ngày 28/11/2026. Tệp `data/external/doaj_journals.csv` có 26.044.241 byte.
 - [ROR v2.16](https://doi.org/10.5281/zenodo.24378467) cung cấp 152.297 tổ chức. Tệp `data/external/ror-v2.16.zip` có 40.861.154 byte. DOAJ và ROR có tệp metadata tương ứng trong `data/external/`.
 

@@ -21,7 +21,7 @@ def kiem_tra(root: Path) -> list[str]:
             if hashlib.file_digest(f, 'sha256').hexdigest() != digest:
                 errors.append(f'Sai SHA-256 {rel}')
 
-    raw = root / 'data/toan_bo_crossref/data/raw/crossref_works'
+    raw = root / 'data/raw/crossref_works'
     for path in raw.glob('*.json'):
         rel = path.relative_to(root).as_posix()
         if rel not in expected:
