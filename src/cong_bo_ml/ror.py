@@ -27,13 +27,13 @@ def normalize(value: str) -> str:
     Tra ve:
         Chuỗi đã chuẩn hóa.
     """
-    return re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', value).strip()).casefold()
+    return re.sub(r'\s+', ' ',unicodedata.normalize('NFKC', value).strip()).casefold()
 
 
 class ChiMucRor:
     """Chỉ mục ID và tên chính thức ROR, bỏ tên không đơn nghĩa theo quốc gia."""
 
-    def __init__(self, path: str | Path, do_dai_toi_thieu: int | None = None) -> None:
+    def __init__(self, path: str|Path,do_dai_toi_thieu: int | None = None) -> None:
         """Đọc snapshot ROR (zip chứa CSV) từng dòng, không giải nén ra đĩa.
 
         Tham so:
@@ -66,7 +66,7 @@ class ChiMucRor:
         return len(self.by_id)
 
     def __repr__(self) -> str:
-        """Mô tả ngắn: số ID và số tên đơn nghĩa."""
+        """Mô tả ngắn: in ra số ID và số tên đơn nghĩa."""
         return f'ChiMucRor({len(self.by_id)} ID, {len(self.by_name)} tên đơn nghĩa)'
 
     def affiliation(self, aff: dict[str, Any]) -> tuple[set[str], set[str], bool, bool]:
@@ -79,7 +79,7 @@ class ChiMucRor:
             aff: một phần tử của author['affiliation'].
 
         Tra ve:
-            (mã từ ROR, mã từ place, có khớp ROR ID, có khớp tên).
+            tuple (mã từ ROR, mã từ place, có khớp ROR ID, có khớp tên).
         """
         code_id = set()
         for entry in aff.get('id', []):
