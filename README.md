@@ -1,10 +1,10 @@
 # Phân tích công bố Học máy và xu hướng Truy cập mở theo quốc gia giai đoạn 2019–2024 (MTH10605 — Nhóm 08, lớp 24TTH)
 
-## Câu hỏi phân tích
+## Cau hoi phan tich
 
 Trong toàn bộ tập kết quả truy vấn `machine learning` trên Crossref giai đoạn 2019–2024 sau lọc chủ đề, sản lượng theo quốc gia, tỷ lệ hợp tác quốc tế, cơ cấu truy cập mở theo DOAJ/APC và phân bố trích dẫn khác nhau ra sao giữa các nhóm?
 
-## Nguồn dữ liệu
+## Nguon du lieu
 
 Dự án hợp nhất **3 nguồn dữ liệu mở độc lập** (không chứa thông tin định danh cá nhân nhạy cảm, cho phép sử dụng học thuật):
 
@@ -22,13 +22,13 @@ Dự án hợp nhất **3 nguồn dữ liệu mở độc lập** (không chứa
 | 2024 | 191,889 | 192 | 191,889 | 0 |
 | **Tổng** | **765,181** | **767** | **765,181** | **0** |
 
-## Cách chạy
+## Cach chay
 
 [Báo cáo](tai_lieu/BAO_CAO.pdf) · [Slide](tai_lieu/SLIDE.pdf) · [Từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md)
 
 Hai notebook [tổng quan](notebooks/1.0-khao-sat-ban-dau.ipynb) và [phân tích](notebooks/2.0-phan-tich-va-danh-gia.ipynb) đọc trực tiếp các bảng và hình đã lưu trong Git. Để chạy lại từ dữ liệu thô, xem [hướng dẫn lấy và kiểm tra dữ liệu](data/raw/CACH_LAY_DU_LIEU.md).
 
-### Cài đặt
+### Cai dat
 
 Tạo môi trường ảo bằng Python 3.12. Trên Windows PowerShell chạy `py -3.12 -m venv .venv` và `.venv\Scripts\Activate.ps1`. Trên Linux/macOS chạy `python3.12 -m venv .venv` và `source .venv/bin/activate`. Từ thư mục chứa `chay.py`, chạy
 
@@ -37,7 +37,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-### Tái lập số liệu của nhóm
+### Tai lap so lieu cua nhom
 
 Bản clone đầy đủ đã có 767 trang Crossref trong `data/raw/crossref_works/` và 5 tệp trong `data/external/`. Sau khi cài đặt, chạy lệnh sau từ thư mục gốc của kho để tạo lại kết quả ngoại tuyến.
 
@@ -54,7 +54,7 @@ Giai đoạn `tat-ca` chạy offline theo thứ tự `lam-sach`, `phan-tich`, `b
 - Mở 1.0 để xem lý do lọc và cỡ mẫu. Chạy 1.1 để tạo `data/interim/crossref_flags.csv.gz`, sau đó mới chạy 1.2 và 1.3.
 - Mở 2.0 để xem kết quả và giới hạn. Sau khi đổi nguồn dữ liệu, chạy lại các notebook và đối chiếu các nhận xét định lượng với bảng mới.
 
-## Cấu trúc thư mục
+## Cau truc thu muc
 
 ```text
 nhom08_cong_bo_hoc_may/
@@ -120,7 +120,7 @@ nhom08_cong_bo_hoc_may/
     `-- tu_dien_du_lieu.md
 ```
 
-## Danh sách lớp
+## Danh sach lop
 
 | Tên lớp | Tệp chứa | Trách nhiệm trong một câu |
 |---|---|---|
@@ -149,7 +149,7 @@ nhom08_cong_bo_hoc_may/
 | `BoKetQua` | `src/cong_bo_ml/ket_qua.py` | Điều phối giai đoạn `phan-tich` và `bieu-do`, kiểm tra bất biến số liệu và cập nhật bản tóm tắt. |
 | `Pipeline` | `src/cong_bo_ml/pipeline.py` | Điều phối chạy từng giai đoạn hoặc `tat-ca` qua thư mục tạm, phục hồi khi ghi lỗi và ghi `ket_qua/tom_tat.json`. |
 
-## Quyết định làm sạch dữ liệu
+## Quyet dinh lam sach du lieu
 
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó (và hệ quả của cách khác) |
 |---|---|---|
@@ -159,7 +159,7 @@ nhom08_cong_bo_hoc_may/
 | **Danh mục & văn bản chưa chuẩn hoá (`danh_muc_chuan_hoa`: 424.676 ô)**: tên tạp chí có xuống dòng/`™®©`, abstract chứa thẻ JATS, tên nước đa dạng (`USA`, `P.R. China`, `GA, USA`) | Gộp khoảng trắng, bỏ ký hiệu `™®©`, giải mã HTML và bỏ thẻ `<jats:...>`; ánh xạ bí danh nước về mã ISO-3 chuẩn (tránh nhầm bang `GA` thành Gabon). | Nếu giữ nguyên văn bản thô sẽ tách một tạp chí/quốc gia thành nhiều nhóm rời rạc và làm giảm khả năng khớp từ khoá chủ đề hoặc tên ROR. |
 | **Nhiễu ngoài chủ đề, bài rút & khoá không khớp DOAJ**: 428.618 bản ngoài chủ đề ML, 2.332 bài rút, 237.629 bài không khớp/mơ hồ ISSN | Lọc bài khớp từ khoá ML trên tiêu đề/tóm tắt/chủ đề (`loc_chu_de: true`), loại bài khớp tiền tố tiêu đề rút bài; gắn nhãn tường minh `NOT_MATCHED_DOAJ` và `ambiguous_issn` (không gán DOAJ). | Khoảng 56% bản ghi không khớp bộ từ khóa. Nếu loại các bài không khớp, mẫu sẽ mất 71,1% số bài và tỷ lệ OA sẽ bị sai lệch. |
 
-## Kết quả chính
+## Ket qua chinh
 
 Từ **765.181 DOI duy nhất**, nhóm giữ **334.231 bài** sau khi loại 428.618 bản ghi không khớp từ khóa và 2.332 tiêu đề khớp quy tắc rút bài. Số bài tăng từ 20.807 năm 2019 lên 96.953 năm 2024. Kết quả mô tả tập bài tìm được qua truy vấn Crossref.
 
@@ -171,13 +171,13 @@ Từ **765.181 DOI duy nhất**, nhóm giữ **334.231 bài** sau khi loại 428
 | Cơ cấu DOAJ và APC khác nhau thế nào? | Có 87.173 bài khớp tạp chí DOAJ thu APC, 9.429 bài khớp tạp chí không thu APC và 237.629 bài không khớp. Trong [B3](ket_qua/bang/b3_co_cau_oa_theo_nhom_quoc_gia.csv), tỷ lệ thuộc tạp chí thu APC ở nhóm hợp tác quốc tế ngoài top 10 là 55,4%, so với 39,8% khi có ít nhất một nước top 10. |
 | Trích dẫn thay đổi ra sao? | Trong từng năm, nhóm DOAJ có APC có trung vị cao nhất, kế đến là nhóm không khớp và nhóm DOAJ không có APC. [Bảng B4](ket_qua/bang/b4_trich_dan_theo_hinh_thuc.csv) dùng phân vị 80 của cùng năm. Đồng hạng có thể khiến tỷ lệ đạt ngưỡng vượt 20%. |
 
-### Độ nhạy và giới hạn
+### Do nhay va gioi han
 
 - 69,9% DOI còn thiếu quốc gia, với tỷ lệ thiếu khác nhau theo năm và tạp chí. Quy tắc nhận diện giữ tên mơ hồ như Georgia ở trạng thái chưa xác định khi chưa có bằng chứng khác.
 - Trong [97 tạp chí cố định](ket_qua/bang/b_nhay_cam_affiliation_panel.csv) có 36.974 DOI giai đoạn 2022–2024, tỷ trọng phân số của Trung Quốc tăng từ 30,0% lên 36,0%. Toàn mẫu và tập tạp chí đạt ngưỡng theo năm cũng có cùng chiều tăng.
 - Độ phủ tóm tắt thay đổi theo năm. [Đánh giá sơ bộ trên 100 DOI](ket_qua/bang/danh_gia_mau_loc.md) dùng cùng mẫu để điều chỉnh từ khóa nên cần một mẫu độc lập để đánh giá khả năng khái quát.
 - DOAJ và ROR phản ánh thời điểm lấy dữ liệu. Không khớp DOAJ chưa đủ để kết luận bài báo đóng. APC là chính sách của tạp chí. Dữ liệu chưa xác nhận khoản thực trả hay tác động nhân quả của APC lên trích dẫn.
 
-## Môi trường
+## Moi truong
 
 Python 3.12.10, các phiên bản thư viện trong [requirements.txt](requirements.txt). Kiểm thử offline dùng dữ liệu mẫu trong `tests/du_lieu_mau/` và đối chiếu bảng đã xuất khi có kết quả đầy đủ. Xem [từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md) để tra định nghĩa và mẫu số.
