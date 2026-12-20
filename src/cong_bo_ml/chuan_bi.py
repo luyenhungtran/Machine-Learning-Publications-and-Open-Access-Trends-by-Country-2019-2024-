@@ -221,7 +221,6 @@ class BoChuanBi:
 
     def chay(self, pdir: Path, bdir: Path) -> dict[str, Any]:
         """Chạy cả giai đoạn lam-sach.
-
         Tham so:
             pdir: thư mục ghi works, works_enriched, work_country, journal_lookup.
             bdir: thư mục ghi các bảng lý do lọc và kiểm tra quốc gia.
