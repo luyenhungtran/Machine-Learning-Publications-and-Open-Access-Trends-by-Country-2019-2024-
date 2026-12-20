@@ -8,7 +8,7 @@ Trong toàn bộ tập kết quả truy vấn `machine learning` trên Crossref 
 
 Dự án hợp nhất **3 nguồn dữ liệu mở độc lập** (không chứa thông tin định danh cá nhân nhạy cảm, cho phép sử dụng học thuật):
 
-1. **Crossref Works REST API** (`https://api.crossref.org/works`, giấy phép CC0 / dữ liệu thư mục mở): truy vấn `machine learning`, lọc `type:journal-article`, giai đoạn 2019–2024, phân trang bằng cursor (`rows=1000`, `tai_toan_bo: true` — tải đầy đủ **765.181** bản ghi thô trên **767** trang JSON, 3.090.289.097 byte, tải ngày 12/12/2026). Lưu nguyên trạng trong `data/toan_bo_crossref/data/raw/crossref_works/`.
+1. **Crossref Works REST API** (`https://api.crossref.org/works`, giấy phép CC0 / dữ liệu thư mục mở): truy vấn `machine learning`, lọc `type:journal-article`, giai đoạn 2019–2024, phân trang bằng cursor (`rows=1000`, `tai_toan_bo: true` — tải đầy đủ **765.181** bản ghi thô trên **767** trang JSON, 3.090.289.097 byte, tải ngày 12/12/2026). Lưu nguyên trạng trong `data/raw/crossref_works/`.
 2. **DOAJ Public Data Dump** (`https://doaj.org/csv`, giấy phép CC BY-SA 4.0): snapshot **23.672** tạp chí (~26,0 MB, tải ngày 28/11/2026, SHA-256 `ad2ab675f5a9df9938c16645d1a0b5b8491c8dd20f3feb3e5a8815892e07eba3`), ghép với bài báo Crossref qua ISSN/EISSN đã kiểm tra chữ số kiểm tra. Lưu tại `data/external/doaj_journals.csv`.
 3. **ROR Organization Dump v2.16-2026-11-19** (`https://doi.org/10.5281/zenodo.24378467`, giấy phép CC0): kho dữ liệu **152.297** tổ chức học thuật (~40,9 MB, MD5 `0769f596ca9e8ebf87224a1ad93a7722`, SHA-256 `40bdfe53bcf8c5216ce9f1af35ab07b4851aa6083738654ac6c570834f98136b`), dùng để bổ sung mã quốc gia ISO-3 cho các affiliation chưa ghi rõ tên nước. Lưu tại `data/external/ror-v2.16.zip`.
 
@@ -24,6 +24,8 @@ Dự án hợp nhất **3 nguồn dữ liệu mở độc lập** (không chứa
 
 ## Cách chạy
 
+[Báo cáo](tai_lieu/BAO_CAO.pdf) · [Slide](tai_lieu/SLIDE.pdf) · [Từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md)
+
 Hai notebook [tổng quan](notebooks/1.0-khao-sat-ban-dau.ipynb) và [phân tích](notebooks/2.0-phan-tich-va-danh-gia.ipynb) đọc trực tiếp các bảng và hình đã lưu trong Git. Để chạy lại từ dữ liệu thô, xem [hướng dẫn lấy và kiểm tra dữ liệu](data/raw/CACH_LAY_DU_LIEU.md).
 
 ### Cài đặt
@@ -37,10 +39,9 @@ python -m pytest -q
 
 ### Tái lập số liệu của nhóm
 
-Giải nén gói dữ liệu riêng vào thư mục gốc, sau đó chạy
+Bản clone đầy đủ đã có 767 trang Crossref trong `data/raw/crossref_works/` và 5 tệp trong `data/external/`. Sau khi cài đặt, chạy lệnh sau từ thư mục gốc của kho để tạo lại kết quả ngoại tuyến.
 
 ```bash
-python tai_lieu/kiem_tra_du_lieu.py
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
 
@@ -64,8 +65,9 @@ nhom08_cong_bo_hoc_may/
 |-- chay.py                        # Điểm vào duy nhất (argparse + logging)
 |-- .gitignore
 |-- data/
-|   |-- raw/                       # Hướng dẫn lấy dữ liệu, mẫu giới hạn nếu có
-|   |-- toan_bo_crossref/data/     # 767 trang JSON và metadata của bản đầy đủ
+|   |-- raw/
+|   |   |-- CACH_LAY_DU_LIEU.md    # Nguồn tải, dung lượng và SHA-256 của từng tệp
+|   |   `-- crossref_works/        # 767 trang JSON dùng trong báo cáo
 |   |-- external/                  # DOAJ CSV, ROR ZIP và metadata
 |   |-- interim/                   # Dữ liệu trung gian sinh từ notebook khảo sát
 |   `-- processed/                 # Bảng sạch: works, works_enriched, work_country, journal_lookup
@@ -113,8 +115,8 @@ nhom08_cong_bo_hoc_may/
 |   |-- chi_tiet_chay.json         # Chi tiết metadata, thời gian từng bước và panel độ nhạy
 |   `-- nhat_ky.log                # Nhật ký chi tiết lần chạy gần nhất
 `-- tai_lieu/
-    |-- du_lieu_2026-12-12.sha256
-    |-- kiem_tra_du_lieu.py
+    |-- BAO_CAO.pdf
+    |-- SLIDE.pdf
     `-- tu_dien_du_lieu.md
 ```
 
