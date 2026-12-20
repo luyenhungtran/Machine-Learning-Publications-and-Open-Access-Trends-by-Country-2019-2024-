@@ -10,5 +10,3 @@ pytest==9.2.0
 # Chạy lại notebook bằng jupyter nbconvert.
 nbconvert==7.18.0
 ipykernel==7.4.0
-# Mô hình tùy chọn
-scikit-learn==1.10.0

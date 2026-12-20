@@ -41,12 +41,6 @@ doaj:
   url: https://doaj.org/csv
 retraction_title_pattern: '^\s*(?:retracted(?: article)?\s*[:–-]|\[retracted\]|retraction notice|notice of retraction)'
 min_country: 5
-# Mô hình hồi cứu chỉ dùng khi gọi riêng.
-model:
-  train_years: [2019, 2020, 2021, 2022]
-  test_years: [2023, 2024]
-  random_forest_trees: 150
-  top_quantile: 0.8
 plot:
   dpi: 180
 # Giữ bài có từ khóa học máy trong tiêu đề, tóm tắt hoặc chủ đề.

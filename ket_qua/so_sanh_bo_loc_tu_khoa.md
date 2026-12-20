@@ -75,13 +75,6 @@ Trung vị trích dẫn gộp các năm giảm từ 28 xuống 20. Trung vị c�
 
 Trong 2019 và 2020, trung vị của nhóm DOAJ có APC thấp hơn nhóm không ghép DOAJ ở lần chạy cũ và cao hơn ở lần chạy mới.
 
-## Mô hình hồi cứu
-
-Các lần chạy dùng hai tập dữ liệu khác nhau. Ngưỡng trích dẫn theo năm cũng được tính lại trên từng tập.
-
-| Logistic | F1 có lọc từ khóa | F1 bỏ lọc từ khóa |
-|---|---:|---:|
-| A | 0,378 | 0,393 |
-| B | 0,382 | 0,393 |
+## Giới hạn khi so sánh
 
 Mẫu mở rộng có thể gồm các bản ghi ngoài chủ đề. Kết quả mô tả tập DOI truy vấn được trong giới hạn tải của Crossref. Nhóm DOAJ/APC phản ánh thời điểm tải danh mục.

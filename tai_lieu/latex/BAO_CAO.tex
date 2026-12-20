@@ -251,7 +251,7 @@ Trường lồng nhau \tep{issued} được làm phẳng thành ngày và năm. 
 
 \section{Thiết kế lớp}
 
-Gói \tep{src/cong_bo_ml} có 25 lớp. Hình~\ref{fig:lop} là sơ đồ quan hệ giữa các lớp, vẽ theo đúng mã nguồn. Danh sách đầy đủ có ở Phụ lục A.
+Gói \tep{src/cong_bo_ml} có 24 lớp. Hình~\ref{fig:lop} là sơ đồ quan hệ giữa các lớp, vẽ theo đúng mã nguồn. Danh sách đầy đủ có ở Phụ lục A.
 
 \begin{figure}[H]
 \centering
@@ -288,8 +288,7 @@ Các quan hệ còn lại là quan hệ phụ thuộc, vẽ bằng nét đứt. 
 và tạo \tep{BoKetQua} khi chạy giai đoạn kết quả.
 \tep{BoChuanBi} gọi các lớp nguồn, \tep{QuyTrinhLamSach}, \tep{ChiMucRor}
 và \tep{BoGhepNguon} để đọc, làm sạch và ghép dữ liệu.
-\tep{BoKetQua} gọi \tep{NguoiVeBieuDo} để vẽ hình và \tep{MoHinhDuBao}
-để dự báo (\tep{MoHinhDuBao} là phần mở rộng tùy chọn, mặc định tắt).
+\tep{BoKetQua} gọi \tep{NguoiVeBieuDo} để vẽ hình.
 
 \subsection{Đoạn mã minh họa}
 
@@ -586,7 +585,6 @@ Nhóm làm việc trên các nhánh riêng và hợp nhất qua pull request tr�
 \tep{NguoiVeBieuDo} & \tep{bieu_do.py} & Vẽ và lưu các biểu đồ PNG từ bảng kết quả. \\ \hline
 \tep{BoKetQua} & \tep{ket_qua.py} & Điều phối \tep{phan-tich} và \tep{bieu-do}, kiểm tra bất biến. \\ \hline
 \tep{Pipeline} & \tep{pipeline.py} & Điều phối từng giai đoạn hoặc \tep{tat-ca}, ghi \tep{tom_tat.json}. \\ \hline
-\tep{MoHinhDuBao} & \tep{mo_hinh.py} & Phần mở rộng tham khảo, chỉ chạy khi gọi riêng từ Python. \\ \hline
 \end{tabularx}
 \end{table}
 

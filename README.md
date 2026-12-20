@@ -84,8 +84,7 @@ nhom08_cong_bo_hoc_may/
 |       |-- nhay_cam.py            # Phân tích độ nhạy theo độ đầy đủ affiliation
 |       |-- bieu_do.py             # NguoiVeBieuDo: xuất biểu đồ PNG (180 dpi)
 |       |-- ket_qua.py             # BoKetQua: điều phối phan-tich, kiểm tra bất biến, bieu-do
-|       |-- pipeline.py            # Pipeline: điều phối toàn quy trình và ghi tom_tat.json
-|       `-- mo_hinh.py             # Phần mở rộng tham khảo ngoài phạm vi chấm điểm (mục 2.2)
+|       `-- pipeline.py            # Pipeline: điều phối toàn quy trình và ghi tom_tat.json
 |-- tests/
 |   |-- du_lieu_mau/               # Tệp mẫu thực Crossref/DOAJ/ROR (< 100 KB mỗi tệp)
 |   |-- conftest.py
@@ -147,7 +146,6 @@ nhom08_cong_bo_hoc_may/
 | `NguoiVeBieuDo` | `src/cong_bo_ml/bieu_do.py` | Vẽ và lưu bốn biểu đồ PNG chính (`H1–H4`) ở độ phân giải cấu hình từ các bảng kết quả. |
 | `BoKetQua` | `src/cong_bo_ml/ket_qua.py` | Điều phối giai đoạn `phan-tich` và `bieu-do`, kiểm tra bất biến số liệu và cập nhật bản tóm tắt. |
 | `Pipeline` | `src/cong_bo_ml/pipeline.py` | Điều phối chạy từng giai đoạn hoặc `tat-ca` qua thư mục tạm, phục hồi khi ghi lỗi và ghi `ket_qua/tom_tat.json`. |
-| `MoHinhDuBao` | `src/cong_bo_ml/mo_hinh.py` | Phần mở rộng tham khảo ngoài phạm vi chấm điểm (mục 2.2), chỉ chạy khi gọi riêng từ Python. |
 
 ## Quyết định làm sạch dữ liệu
 
