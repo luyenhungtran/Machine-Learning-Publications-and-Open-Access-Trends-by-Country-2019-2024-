@@ -1,7 +1,9 @@
-"""Điều phối các giai đoạn độc lập. Chỉ thay kết quả khi tính xong từng giai đoạn.
+"""
+Điều phối các giai đoạn độc lập. Chỉ thay kết quả khi tính xong từng giai đoạn.
 
 Mỗi giai đoạn ghi vào một thư mục tạm; chạy xong mới chuyển tệp sang data/processed,
 ket_qua/bang, ket_qua/hinh. Lỗi giữa chừng thì kết quả cũ vẫn nguyên.
+
 """
 import filecmp
 import json
@@ -22,7 +24,7 @@ logger = logging.getLogger(__name__)
 CAU_HOI = 'Quốc gia, hợp tác và trích dẫn theo DOAJ/APC trong mẫu truy vấn machine learning'
 # Khóa duong_dan (cau_hinh.yaml) của các thư mục ra; nội dung chuyển qua thư mục tạm.
 THU_MUC_RA = ('processed', 'bang', 'hinh')
-# Đúng các khóa cấp ngoài cùng của tom_tat.json theo đề mục 5.4; khóa khác vào chi_tiet.
+# List đúng các khóa cấp ngoài cùng của tom_tat.json theo đề mục 5.4; khóa khác vào chi_tiet.
 KHOA_TOM_TAT = ('nhom', 'thanh_vien', 'cau_hoi', 'nguon_du_lieu', 'so_dong_tho',
                 'so_dong_sach', 'thong_ke_lam_sach', 'ket_qua', 'hinh', 'bang', 'seed',
                 'phien_ban_python', 'thoi_gian_chay_giay')
