@@ -1,7 +1,6 @@
 """Ghép tạp chí DOAJ qua ISSN đã chuẩn hóa."""
 import re
 from typing import Any
-
 import pandas as pd
 from .lop_co_so import DuLieuRongError
 
@@ -36,7 +35,7 @@ class BoGhepNguon:
         """Gan trang thai APC DOAJ cho moi bai qua ISSN.
 
         Tham so:
-            works: bang bai da sach (cot issn noi bang '|').
+            works:bang bai da sach (cot issn noi bang '|').
 
         Tra ve:
             (bang bai them cot DOAJ, bang tap chi DOAJ).
